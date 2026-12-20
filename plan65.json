@@ -1,0 +1,5 @@
+{
+  "objective": "Validate the execution side of model 64 against official individual trades. No live orders or keys. Mechanism check only. Public data for all 41 symbol-days, not just winning or filled orders.",
+  "data": "For every USDC candidate of 64 that passed the prior turnover guard, verify the daily Binance trades archive using the official SHA-256, sequence, UTC day, and trade quantities and counts against the previously checked minute klines. Require complete coverage before any portfolio estimate.",
+  "replay": "Freeze 64 signals, sizing, fees, slip, latency, drawdown and close policy. Compare the original whole-minute blended VWAP to separate taker buy and taker sell VWAPs. Buyer maker false is taker buy. Simulate all three cost scenarios and omit the new best three days by full replay. Sell orders may still need multiple minutes. Do not equate observed trades with available order book depth. No promotion."
+}

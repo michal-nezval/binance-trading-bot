@@ -1,0 +1,5 @@
+{
+  "objective": "After observing unfinished inventory in 63, test a causal liquidity veto based on the weakest recent 30-minute turnover. This is post-hoc development, not new validation.",
+  "rule": "Keep the original relative-price signals and the BTC timing control. Veto a proposal unless the selected signal asset and the traded asset each traded enough taker-sell quote volume in every consecutive 30-minute window within the prior 1440 completed minutes to cover the 125 quote ticket at the plan40 thin participation rate of 0.5 percent. No substitution, no dependence on realized fills or subsequent liquidity. Use the same rule across scenarios and both quotes.",
+  "evaluation": "Repeat 63 without changing fees, latency, position limits, residual penalties or event clock. Audit earlier and later trades against raw sources. Compare event counts by period, eliminated risks, gross, costs and full and reduced portfolio nets. All plan40 gates on continuous accounts. No tuning or promotion."
+}

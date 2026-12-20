@@ -1,0 +1,6 @@
+{
+  "objective": "Explain the two-size paradox in model 89. Diagnostic after observing the failure. No change in orders, live inputs, forecasts or eligibility. Never use outcomes to choose a subgroup in advance.",
+  "source": "094e2640e65c73f109cbb61c8ad7a172d7d6c531bab44420d2407382cdac6bc1",
+  "scope": "Full unhalted flow account under each scenario, original tickets and entry times. Group by original small choice, both positive and big chosen, or nonpositive first 125 forecast with large choice. Show the prior 39-day split separately. Compare the two standalone ticket outcomes at identical entries. Do not treat the latter as a replay of a portfolio.",
+  "mechanism": "Because minute pricing has a common entry VWAP, larger size can change sign through liquidation capacity or an unsold residual. Decompose 1000 minus 125 net under fixed budgets into extra capital times the small order return and the change in proceeds due to a larger exit. Also show actual ledger gross and costs. Report full-grid and selected nonpositive-to-positive and reverse rates."
+}

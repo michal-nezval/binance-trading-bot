@@ -1,0 +1,8 @@
+{
+  "parent": "5028128e869a436af160dcdab4680b7301fe0336c1ec156f502505a598f84e8c",
+  "primary": "single",
+  "control": "Use every proposal of 80 at its actual time, even while occupied. For each proposal compare its fixed 125 net under rule 79 to equal-weight outcomes of all seven other assets. Also show the comparison restricted to original actual entries with original budgets. Missed orders return zero. Preserve the minute model on both sides.",
+  "accounts": "Independently replay the original, every constant symbol, and 1000 uniform random non-selected alternatives at identical proposal slots with their own calendars, locks, partial fills and budgets. Repeat for normal, late and thin. Random schedules paired across stresses. No asset promotion based on this panel. Compare original daily results to mean random daily results on 5000 circular 28-day blocks. Require positive lower bound, positive 2026 difference, beat at least 95 percent of random accounts, and pass original risk and concentration gates on all three scenarios.",
+  "draws": 1000,
+  "seed": 8311
+}

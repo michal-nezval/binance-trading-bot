@@ -1,0 +1,7 @@
+{
+  "objective": "Recheck full model 65 portfolio by consuming actual individual trades in chronological order, not the full minute price. Fixed signals, no live orders, no tuning, execution study only.",
+  "reference": "90ca486e6e8c62d301d7237c553bf7d3b99bd0e49e365b01c5d9183118dffd90",
+  "data": "Reuse the exact official 41 raw trade archives of 65 by digest and keep a local copy for repeated research. Reconcile all minute side sums with 65. Do not select only profitable trades.",
+  "orders": "One minute after the original signal, consume at most 1 percent of each taker buy in trade ID order until the submitted quote budget including fees and slippage is filled. Cancel any unfilled entry fraction after the original 60 s. Sell on the same exit rule applied to the new entry price by consuming a fraction of each taker sell starting at the same delay until complete or day end. Use actual trade times, never a later trade after the size limit. Retain ordinary fees, drawdown limits and minute close marks. Repeat plan40 late and thin settings. No order book or fill guarantees.",
+  "controls": "Rebuild ordinary 65 directional prices and ledgers. Reprice the same original entries with original budgets before comparing all portfolio paths including early stops, reduced runs excluding three best days, and year splits. Track time to first and final fill. Use 28-day calendar blocks for paired differences."
+}

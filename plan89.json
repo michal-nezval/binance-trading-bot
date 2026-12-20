@@ -1,0 +1,11 @@
+{
+  "objective": "New independent USDC day strategy. Can the minute path and simultaneous flow in two quote markets identify net-positive spot purchases on more days, after accounting for realistic size? Retrospective development only. No changes to account 86.",
+  "parent": "c2784928e0fa01a1eda391d7dc972e38bc8a8ab08758b1ad86278a4faceb8bdd",
+  "inputs": "Control uses the 33 fields in 40. Primary extends them with returns, efficiency, pressure, volume, recovery, drawdown and active fraction over 1/5/15/60 fully closed minutes for each asset in USDC and USDT, differences in pressure and returns, cross-sectional return vs peers and the USDC/USDT price gap relative to peers. USDT for information only. No future market conditions or historical opportunity maxima.",
+  "training": "At each quarter from 2025-01 fit expanding from 2024-04-02 with a blank UTC day before evaluation. For each feature set fit LightGBM regression with periodic27 parameters and 80 trees on the normal net USDC per 125 and separately incremental net per additional 875 from choosing 1000. Normalize each target by the larger of the pre-decision 15m ATR fraction and 0.003 and reverse at inference. Partial and missed orders and losses stay in training. Exact minute risk exits from 79. Never retrain on evaluation days within a quarter.",
+  "decision": "At each scheduled UTC quarter compare predicted net dollars of the eight 125 and eight 1000 alternatives including cash at zero. Select the single highest strictly positive value. Scale down at entry in proportion to any drawdown below 10000. No fallback or mandatory trades. Primary flow, control base, diagnostic flow125 disallows the larger size.",
+  "checks": "Require 2 percent account protection, no residual, profitable overall, 2026 and after removing best three days for each of normal, late and thin. Require 100 entry days and positive profit outside the original 39 development days. Also check account independently excluding those days rather than using that information in training or live. Compare paired daily profit to base and zero with 5000 circular 28-day blocks. Stop promotion unless all pass and both normal lower bounds are positive. Report unhalted replay separately as a diagnostic only, never leverage. Audit against raw archive.",
+  "trees": 80,
+  "primary": "flow",
+  "windows": [1,5,15,60]
+}

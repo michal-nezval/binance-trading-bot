@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTC / USDT · Obchodní deník</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b141a;color:#ecf3f5;font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1140px,94%);margin:auto;padding:28px 0 42px}
+header,.flex,nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;font-weight:650;font-size:19px;letter-spacing:-.4px}
+.logo b{background:#ffbf65;color:#171f26;border-radius:50%;font:700 24px/36px Arial;width:36px;text-align:center}
+.pill,button{background:#20323d;border:0;border-radius:7px;color:#b8cbd4;padding:7px 12px;font:600 13px "Segoe UI",sans-serif}
+button{cursor:pointer}button[aria-pressed=true],.pill{color:#67e5c4;background:#153b37}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1px;margin:32px 0 2px}h2{font-size:17px;margin:0;font-weight:600}
+p{margin:6px 0;color:#a6bbc7;font-size:14px}small,.muted,th{font-size:13px;color:#9eb4bf;font-weight:400}
+a{color:#76dfcc;text-decoration:none;font-size:13px}a:hover{text-decoration:underline}
+section,.card{background:#111f28;border:1px solid #253640;border-radius:14px;padding:20px;min-width:0}
+section,.grid{margin-top:16px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+strong{display:block;font-size:clamp(20px,2.1vw,28px);font-weight:600;letter-spacing:-.7px;margin:5px 0}
+.up{color:#66e3c2}.down{color:#ff9187}.gold{color:#ffc474}.scroll{overflow:auto;max-height:380px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:12px;font-size:14px}
+td,th{text-align:right;border-bottom:1px solid #253640;padding:11px 9px}td:first-child,th:first-child{text-align:left;padding-left:1px}
+th{position:sticky;top:0;background:#111f28}tr:last-child td{border:0}tbody tr:hover{background:#192d36}
+#plot{position:relative;margin:18px 0 4px}canvas{width:100%;height:265px;display:block;touch-action:pan-y}
+#tip{position:absolute;background:#243843;padding:7px 11px;font-size:13px;border-radius:8px;pointer-events:none;top:0;box-shadow:0 6px 16px #0004}
+#status{color:#ffbf65}footer{margin-top:22px}#legend{min-height:23px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr);gap:8px}section,.card{padding:14px}td,th{padding:10px 7px}main{padding-top:16px}nav{gap:6px}button{padding:7px 9px}canvas{height:215px}}
+</style>
+<main>
+<header><div class="logo"><b>₿</b> BTC / USDT <small>Binance Spot · 15 min</small></div><div class="pill">Pouze simulace</div></header>
+<h1 id="title"></h1><p id="period"></p><p id="status"></p>
+<div class="grid" id="cards"></div>
+<section>
+<div class="flex"><h2 id="chartTitle"></h2><nav><button id="solo">Bot</button><button id="wave">Vlnky</button><button id="both">Bot a držení BTC</button><button id="btc">Cena BTC</button></nav></div>
+<p id="legend"></p>
+<div id="plot"><canvas aria-label="Časový průběh hodnoty v USDT"></canvas><div hidden id="tip"></div></div>
+<p id="note"></p>
+</section>
+<section>
+<div class="flex"><h2>Porovnání strategií</h2><a id="comparison">Stáhnout CSV ↓</a></div>
+<div class="scroll" id="models"></div><p>Bot vybírá mezi třemi strategiemi. Samostatný účet Vlnky testuje menší pohyby s limitem jedné hodiny. Každá varianta má vlastní kapitál. Propad je největší pokles od předchozího maxima.</p>
+</section>
+<section>
+<h2>Kolik zůstalo po nákladech</h2><div class="scroll" id="costs"></div>
+<p>Jen uzavřené obchody v USDT. Hrubý výsledek používá stejná množství BTC a ceny před započtením skluzu.</p>
+</section>
+<section id="annual">
+<h2>Výnos po měsících</h2><div class="scroll" id="years"></div>
+<p>První a poslední měsíc zahrnují jen období simulace. Zisky i ztráty se převádějí do dalšího měsíce.</p>
+</section>
+<section>
+<div class="flex"><h2>Obchodní deník</h2><nav><button id="mainLog">Bot</button><button id="fastLog">Vlnky</button><a id="trades">CSV bota ↓</a><a id="waves">CSV Vlnek ↓</a></nav></div><div class="scroll" id="log"></div>
+<p>Čas označuje začátek svíčky v UTC. Zisk u prodeje zahrnuje náklady obou stran.</p>
+</section>
+<section>
+<div class="flex"><h2>Měsíční výběr pravidel</h2><a id="training">Stáhnout CSV ↓</a></div>
+<p>Vyhrává nejvyšší skóre za předchozích 60 dní. Od logaritmického výnosu odečítáme maximální propad. I nejlepší skóre může být záporné.</p>
+<div class="scroll" id="fits"></div>
+</section>
+<footer><div class="flex"><span class="muted" id="version"></span><a id="equity">Hodnota účtu v CSV ↓</a></div>
+<p>Modelový poplatek 0,10 % a skluz 0,05 % na každé straně. Otevřená pozice je oceněna po nákladech na prodej. Simulace nezaručuje budoucí výnos.</p></footer>
+</main>
+<script>
+const d=__DATA__;
+const $=id=>document.getElementById(id),paper=d.mode==="paper";
+const num=(n,k=2)=>n.toLocaleString("cs-CZ",{minimumFractionDigits:k,maximumFractionDigits:k});
+const pct=n=>(n>0?"+":"")+num(n*100)+" %", colored=(x,s)=>'<span class="'+(x<0?'down':x>0?'up':'')+'">'+s+'</span>';
+const card=(label,x,sub)=>'<div class="card"><small>'+label+'</small><strong>'+x+'</strong><small>'+sub+'</small></div>';
+const table=(cols,rows)=>'<table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const run=d.rows[0], price=d.price;
+$('title').textContent=paper?'Day trading · Testovací účet':'Day trading · Historický test';
+$('period').textContent=paper?'Začátek simulace '+d.start+' UTC  ·  Poslední data '+d.end+' UTC':d.start+' až '+d.end+' UTC  ·  Pouze uzavřené svíčky';
+if(paper){
+ function stale(){ $('status').textContent=Date.now()-d.now>180000?'Data jsou starší než tři minuty. Ověřte, že běží bot a připojení k Binance.':!d.curve.length?'Čekám na první novou svíčku. Historické obchody se do účtu nezapočítají.':'' }
+ stale();setInterval(stale,15000);setTimeout(()=>location.reload(),90000);
+}
+$('cards').innerHTML=card('Hodnota účtu · USDT',num(d.equity),'Start '+num(d.capital,0)+' USDT')+
+ card('Čistý výnos',colored(run[1],pct(run[1])),num(d.equity-d.capital)+' USDT')+
+ card('Největší propad',num(run[2]*100)+' %',run[3]+' uzavřených obchodů')+
+ card('Pozice · BTC',num(d.qty,6),d.qty?'Stop '+num(d.stop)+' USDT':'Hotovost '+num(d.cash)+' USDT');
+const detail=d.qty?'Cíl při uzavření nad '+num(d.target)+' USDT · Výstup nejpozději '+d.deadline+' UTC':'Pokles '+num(100*d.drop)+' % z požadovaných '+num(100*d.threshold)+' % · '+(d.rebound?'Potvrzený odraz':'Čeká na odraz');
+$('note').textContent=paper?'BTC '+num(price)+' USDT · '+d.model+' · '+detail+' · Dnešní vstupy '+d.entries+'/3 · '+(d.resume?'Pauza do '+d.resume+' UTC · ':'')+'Další svíčka '+d.next+' UTC':'Bot vstupuje po poklesu a potvrzeném odrazu. Pozici drží nejvýše čtyři hodiny. Po 23:00 UTC neotevírá nové pozice a ve 23:45 UTC uzavírá všechny zbývající.';
+$('models').innerHTML=table(['Strategie','Výnos','Max. propad','Uzavřeno','Ziskové','Poplatky USDT'],d.rows.map(([n,r,dd,c,w,f])=>[n,colored(r,pct(r)),num(dd*100)+' %',c??'—',c?num(w/c*100,1)+' %':'—',f===null?'—':num(f)]));
+function showLog(fast){
+ const list=fast?d.fast:d.trades;
+ $('mainLog').setAttribute('aria-pressed',!fast);
+ $('fastLog').setAttribute('aria-pressed',fast);
+ $('log').innerHTML=list.length?table(['Svíčka UTC','Směr','Cena USDT','BTC','Poplatek','Zisk USDT','Důvod','Model'],list.map(([t,s,p,q,f,g,r,m])=>[t,s==='BUY'?'<span class="up">Nákup</span>':'<span class="gold">Prodej</span>',num(p),num(q,6),num(f),g===null?'—':colored(g,num(g)),r,m])):'<p>Zatím žádný obchod.</p>';
+ $('log').scrollTop=0;
+}
+$('mainLog').onclick=()=>showLog(false);
+$('fastLog').onclick=()=>showLog(true);
+showLog(false);
+$('fits').innerHTML=table(['Měsíc od','Výběr','Korekce','Odraz','Výprodej'],d.selections.map(([t,m,...scores])=>[t,m,...scores.map(x=>num(x,4))]));
+$('annual').hidden=!d.months.length;
+$('costs').innerHTML=table(['Účet','Hrubý výsledek','Poplatky','Skluz','Čistý výsledek'],d.costs.map(([n,g,f,s,v])=>[n,colored(g,num(g)),num(f),num(s),colored(v,num(v))]));
+$('years').innerHTML=table(['Měsíc','Bot','Držení BTC','Účet na konci období · USDT'],d.months.map(([y,b,h,v])=>[y,colored(b,pct(b)),colored(h,pct(h)),num(v)]));
+$('version').textContent=d.version+'  ·  Zdroj cen Binance Spot';
+for(const id of ['equity','comparison','trades','waves','training']) $(id).href=d.mode+'-'+id+'.csv';
+const cv=document.querySelector('canvas'),ctx=cv.getContext('2d'),tip=$('tip');
+let mode=paper?'btc':'solo';
+function draw(mouse){
+ const btc=mode==='btc',both=mode==='both',a=btc?d.market:mode==='wave'?d.curve.map(v=>[v[0],v[3]]):d.curve;
+ const W=cv.clientWidth,H=cv.clientHeight,scale=window.devicePixelRatio||1;
+ cv.width=W*scale;cv.height=H*scale;ctx.scale(scale,scale);
+ const values=a.flatMap(row=>both?row.slice(1,3):[row[1]]);
+ if(!btc)values.push(d.capital);
+ let lo=values.reduce((a,b)=>Math.min(a,b),Infinity),hi=values.reduce((a,b)=>Math.max(a,b),-Infinity),pad=Math.max(1,(hi-lo)*.08);
+ lo-=pad;hi+=pad;
+ const w=W-72,h=H-38,x=i=>6+(w-6)*i/Math.max(1,a.length-1),y=v=>9+h*(hi-v)/(hi-lo);
+ function line(x1,y1,x2,y2,c){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=c;ctx.stroke()}
+ ctx.font='12px Segoe UI, sans-serif';ctx.fillStyle='#9eb4bf';ctx.lineWidth=1;
+ for(let j=0;j<=4;j++){let v=lo+(hi-lo)*j/4;line(6,y(v),w,y(v),'#273b46');ctx.fillText(num(v,0),w+9,y(v)+4)}
+ const date=i=>new Date(a[i][0]).toISOString().slice(0,16).replace('T',' ');
+ ctx.fillText(date(0).slice(btc?11:0,btc?16:10),6,H-3);ctx.fillText(date(a.length-1).slice(btc?11:0,btc?16:10),w-60,H-3);
+ function series(col,color){
+  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
+  a.forEach((v,i)=>ctx.lineTo(x(i),y(v[col])));ctx.stroke();
+  const i=a.length-1;ctx.beginPath();ctx.arc(x(i),y(a[i][col]),3,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()
+ }
+ if(both)series(2,'#ffc474');series(1,btc?'#ffc474':'#66e3c2');
+ tip.hidden=mouse===undefined;
+ if(!tip.hidden){
+  const i=Math.round(Math.max(0,Math.min(1,(mouse-6)/(w-6)))*(a.length-1));
+  ctx.lineWidth=1;line(x(i),7,x(i),h+9,'#94aab6');
+  tip.style.left=Math.max(0,Math.min(W-175,x(i)+12))+'px';
+  tip.innerHTML=date(i)+' UTC<br>'+(btc?'BTC ':mode==='wave'?'Vlnky ':'Bot ')+num(a[i][1])+(both?'<br>Držení '+num(a[i][2]):'');
+ }
+}
+function select(m){
+ mode=m;
+ for(const id of ['solo','wave','both','btc']){$(id).setAttribute('aria-pressed',id===m);$(id).hidden=!d.curve.length&&id!=='btc'}
+ $('chartTitle').textContent=m==='btc'?'BTC / USDT · posledních 24 hodin':'Hodnota účtu v USDT';
+ $('legend').innerHTML=m==='btc'?'<span class="gold">● BTC</span>':'<span class="up">● '+(m==='wave'?'Vlnky':'Bot')+'</span>'+(m==='both'?'　<span class="gold">● Držení BTC</span>':'');
+ draw()
+}
+for(const id of ['solo','wave','both','btc'])$(id).onclick=()=>select(id);
+cv.onpointermove=e=>draw(e.offsetX);cv.onpointerleave=()=>draw();window.onresize=()=>draw();select(mode)
+</script>
+</html>

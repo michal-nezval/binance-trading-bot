@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Účet 25 · Kdy ukončit obchod?</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:32px 4%;background:#0b141f;color:#e3edf8;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+a,small,.pos{color:#70e1c4}.neg{color:#ffa98e}a{margin-right:16px;display:inline-block}p,th,span{color:#b4c6dc}p{max-width:94ch}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:12px 0}h2{font-size:21px;margin:28px 0 8px}article{overflow:auto}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}button,select{cursor:pointer;color:inherit;border:1px solid #385267;border-radius:9px;padding:9px 13px;background:#142335;font:inherit}
+button[aria-pressed=true]{color:#102236;background:#70e1c4;font-weight:650}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:10px}
+section div,aside{background:#142335;border-radius:12px;padding:16px}strong{font-size:25px;display:block;margin:4px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #273952;padding:9px}
+th{font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left}footer{margin-top:30px}
+.axis{width:170px;height:12px;background:linear-gradient(to right,#1b3245 49.6%,#9fb5c8 49.6% 50.4%,#1b3245 50.4%);position:relative}
+.axis b{position:absolute;height:100%;background:#70e1c4}.axis .loss{background:#ffa98e}
+</style></head>
+<body><small>ÚČET 25 &nbsp; / &nbsp; HISTORICKÝ TEST &nbsp; / &nbsp; BINANCE SPOT</small>
+<h1>Kdy ukončit obchod?</h1>
+<p>ADA, LINK a DOGE proti USDT. Každý první den měsíce začíná s 10 000 virtuálními USDT. Výsledky zahrnují poplatek a rezervu na skluz. Z těchto oddělených dní nelze odvodit roční výnos.</p>
+<nav><button data-group="all">Všech 12 dní</button><button data-group="base">Původních 6 dní</button><button data-group="new">Dalších 6 dní</button></nav>
+<section id="cards"></section>
+<h2>Výsledek celého účtu v USDT</h2>
+<p>Kontrola používá vstupy účtu 23. Ostatní varianty žádají také převahu provedených nákupů. Při dřívějším prodeji může po půlhodinové přestávce přijít jiný vstup. Všechny varianty mají stejný stop-loss a cíl.</p>
+<article id="results"></article>
+<p>Pravidlo „Slabost po 15 min“ prodává jen při ceně pod vstupem a současné převaze agresivních prodejů. Standardní limit je 60 minut. Varianta se zpožděním používá tři sekundy pro příjem obchodů místo jedné.</p>
+<h2>Jak by dopadly stejné nákupy?</h2>
+<label for="rule">Výstup </label><select id="rule"><option value="5m">Po 5 minutách</option><option value="15m">Po 15 minutách</option><option selected value="30m">Po 30 minutách</option><option value="weak15">Slabost po 15 minutách</option></select>
+<p id="method"></p><article id="positions"></article>
+<h2>Odhady modelu po pěti minutách</h2>
+<aside id="model"></aside>
+<footer><a href="../paper.html">Živý účet 25</a><a href="totals.csv">Výsledky účtů</a><a href="paired.csv">Stejné nákupy</a><a href="prediction_check.csv">Odhady modelu</a></footer>
+<script>
+const d=__DATA__,$=id=>document.getElementById(id);
+let group='all';
+const n=(x,k=2)=>(+x).toLocaleString('cs-CZ',{minimumFractionDigits:k,maximumFractionDigits:k,signDisplay:'exceptZero'});
+const color=x=>+x>1e-8?'pos':+x< -1e-8?'neg':'';
+const fields={flow:'60 min · výchozí',control:'Kontrola bez filtru',late:'60 min · zpoždění',weak15:'Slabost po 15 min','5m':'5 min','15m':'15 min','30m':'30 min'};
+function table(id,head,rows){
+ const tbl=document.createElement('table');
+ for(const [i,row] of [head,...rows].entries()){
+  const tr=tbl.insertRow();
+  for(const field of row){const cell=document.createElement(i?'td':'th');
+   if(field instanceof Node)cell.append(field);else cell.textContent=field;tr.append(cell)}
+ }
+ $(id).replaceChildren(tbl)
+}
+function amount(v){const el=document.createElement('span');el.className=color(v);el.textContent=n(v);return el}
+function bar(x,scale){
+ const line=document.createElement('div'),b=document.createElement('b');line.className='axis';
+ b.style.width=Math.abs(x)/scale*50+'%';b.style[x<0?'right':'left']='50%';b.className=x<0?'loss':'';
+ line.append(b);return line
+}
+function card(name,value,note){
+ const box=document.createElement('div'),v=document.createElement('strong'),text=document.createElement('span');
+ v.className=color(value);v.textContent=n(value)+' USDT';text.textContent=note;box.append(name,v,text);$('cards').append(box)
+}
+function render(){
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===group)));
+ const rows=d.stats.filter(x=>x.period===group),scale=Math.max(.01,...rows.map(x=>Math.abs(x.net)));
+ const baseline=rows.find(x=>x.rule==='flow'),ctrl=rows.find(x=>x.rule==='control');
+ $('cards').replaceChildren();card('Tok obchodů · 60 min',baseline.net,baseline.wins+' ziskových z '+baseline.trades+' obchodů');
+ card('Přínos filtru obchodů',baseline.net-ctrl.net,'Ve srovnání s kontrolou');
+ card('Bez nejlepšího dne',baseline.without_best,'Tok obchodů s limitem 60 min');
+ table('results',['Pravidlo','Obchody','Ziskové','Čistě','Ztráta / zisk','Bez nejlepšího dne','Nejhorší den','Mezery v pozici'],
+ rows.map(r=>[fields[r.rule],r.trades,r.wins,amount(r.net),bar(+r.net,scale),amount(r.without_best),amount(r.worst_day),r.gaps]));
+ const rule=$('rule').value,info=d.matched.find(x=>x.period===group&&x.rule===rule);
+ $('method').textContent='Původní vstupy s filtrem obchodů a limitem 60 minut. Zisk se zvýšil u '+info.improved+' pozic a snížil u '+info.worse+'. Celkový rozdíl činí '+n(info.delta)+' USDT. Počet dvojic vyřazených kvůli mezeře v datech je '+info.gaps+'.';
+ const pairs=d.pairs.filter(x=>d.groups[group].includes(x.day)&&x.rule===rule&&x.gap==='0');
+ table('positions',['Nákup UTC','Pár','Původní výstup','Původní zisk','Nový zisk','Rozdíl'],pairs.map(r=>[
+ new Date(+r.entry).toISOString().slice(0,19).replace('T',' '),r.asset,r.normal_reason,amount(r.normal),amount(r.alternate),amount(r.delta)]))
+}
+const m=d.model[0],e=d.model[1];
+$('model').textContent='Samostatná kontrola ze září až listopadu. Z '+m.n+' dvojic připadlo '+e.n+' na vstupní signály. Nejvyšší odhad výhody prodeje činil '+n(+m.max_forecast*100,3)+' %, hranice je +0,10 %. Korelace odhadů se skutečným rozdílem byla '+n(m.correlation,3)+'. Model o prodeji nerozhoduje.';
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{group=b.dataset.group;render()});
+$('rule').onchange=render;render()
+</script></body></html>

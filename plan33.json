@@ -1,0 +1,17 @@
+{
+  "objective": "Attribution only, no promotion. Reproduce the normal 31 ledger. Separate selection of entries, target mismatch, execution and costs.",
+  "quote": "USDC",
+  "reference": "USDT",
+  "period": ["2025-01-01","2026-12-01"],
+  "cohort": "All normal adjusted entries, unchanged size and decision timestamps, including stops. Report missing future labels. Fixed-horizon marks are not a portfolio.",
+  "horizons_hours": [1,4,12,24],
+  "execution": "For USDC replay the original orders against 1-second turnover starting 60 seconds after decision. Allow 60 seconds for entry and 180 for exit. Cap by taker volume on the corresponding side and price at the same second VWAP. Do not top up missed buys. Keep unliquidated quantities visible at zero terminal value. Treat small fills as fractions of a larger order. No claim of book priority or execution at a guaranteed price.",
+  "delay_seconds": 60,
+  "entry_seconds": 60,
+  "sale_seconds": 180,
+  "scenarios": {
+    "normal": [0.01,0.0005],
+    "thin": [0.005,0.0015]
+  },
+  "fee": 0.001
+}

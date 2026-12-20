@@ -1,0 +1,7 @@
+{
+  "objective": "Replicate the unchanged minute discount rule 61 on the earlier shared spot history, with a predeclared BTC timing-only control. No search. These months were used by earlier projects but not for 61. No independent live claim.",
+  "reference": "fa9288a32931766358dde7b046243aec4005e0264ba533f165ed39bcf2030d0b",
+  "signal": "Use the identical active-peer median, prices, cost threshold, clock, and quote reversal of 61. Compare trading the discounted asset to buying BTC at exactly the same proposals, including cases where BTC itself was selected. No other changes. Both portfolios obey actual capacity, budgets and position availability. No target masking or retrospective signal skipping.",
+  "period": "Earlier interval 2024-04-02 to 2024-12-31 UTC. April 1 is warm-up. Separately reproduce January 2025 through November 2026 for both policies, requiring parity of all original ledgers. Also replay the entire timeline in one continuous account from April 2. Run all three costs on both quotes, remove best three days by replay, and check original plan40 gates on continuous accounts. No deployment.",
+  "checks": "Audit every purchase and sale in the earlier interval from raw ZIPs. Compare the earlier net with the known later result, daily concentration and cost sensitivity. Explicitly report unfinished inventory, no deletion or exclusion. No data from December 2026."
+}

@@ -1,0 +1,9 @@
+{
+  "objective": "Test whether the strongest direct forecasts retain enough net edge to pay one extra model round trip. Development replay only, no deployment.",
+  "control": "18b1b6b6f9cf811c4f9e3a5dc277d7171628df58c3883b2f8f2f692b903c4f01",
+  "primary": "joint",
+  "diagnostic": "For frozen USDC normal entries of 79 separate direct predicted net bp from the marginal score used for joint selection. Report forecast vs original quarter-stop and actual minute-stop outcomes. Use fixed bands (0,15], (15,30], (30,60], above 60 bp, splits by year. Also report net bp calibration on all proposed top assets before position availability.",
+  "rule": "Keep original top candidate of 79 for each arm, without fallback. Require direct predicted net strictly above 30 bp of 125, a margin equal to about one additional round trip. No retuning. This is a gate, never deduct extra charges in accounting.",
+  "reserve_bp": 30,
+  "assessment": "Repeat full plan40 normal, late and thin accounts in both markets, minute risk of 79, and replays excluding the best three days. Require all six gates for joint, improved 2026 and total net, and positive lower 95% block bounds for net and change against the same parent. 5000 circular 28-day blocks."
+}

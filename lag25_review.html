@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dohánějí altcoiny bitcoin?</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;padding:32px 4%;background:#0b141f;color:#e3edf8;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+a,small,.pos{color:#70e1c4}.neg{color:#ffa98e}a{margin-right:16px;display:inline-block}p,th,span{color:#b4c6dc}p{max-width:94ch}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:12px 0}h2{font-size:21px;margin:28px 0 8px}article{overflow:auto}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}select{max-width:100%;cursor:pointer;color:inherit;border:1px solid #385267;border-radius:9px;padding:9px;background:#142335;font:inherit;display:block}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:10px}
+section div{background:#142335;border-radius:12px;padding:16px}strong{font-size:25px;display:block;margin:4px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #273952;padding:9px}
+th{font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left}footer{margin-top:30px}
+tbody tr:first-child{background:#142335}label{color:#b4c6dc}select{color:#e3edf8}
+</style></head>
+<body>
+<a href="../paper.html">← Účet 25</a><small>VÝZKUM • BOD 5 • VIRTUÁLNÍ OBCHODY</small>
+<h1>Dohánějí altcoiny bitcoin?</h1>
+<p>Porovnáváme tři nákupy ve stejnou chvíli. Ze sedmi altcoinů vybíráme jeden, který za BTC nejvíc zaostal ve směru jeho pohybu, a jeden, který se pohnul nejvíc. Třetí možností je samotný bitcoin. I při poklesu simulujeme pouze nákupy.</p>
+<nav>
+<label>Období<select id="period"><option value="all">Leden 2022 – listopad 2026</option><option value="early">2022 – 2024</option><option value="check">Leden 2025 – listopad 2026</option></select></label>
+<label>Impuls<select id="side"><option value="up">Růst BTC</option><option value="down">Pokles BTC</option></select></label>
+<label>Provedení obchodů<select id="mode"><option value="normal">1 min · skluz 0,05 %</option><option value="late">3 min · skluz 0,05 %</option><option value="stress">1 min · skluz 0,20 %</option></select></label>
+</nav>
+<h2>Nákup zaostávající měny</h2>
+<section id="cards" aria-live="polite"></section>
+<p id="coverage"></p>
+<article><table>
+<thead><tr><th>Volba</th><th>Obchody</th><th>Ziskové</th><th>Hrubě</th><th>Náklady</th><th>Čistě v USDT</th><th>Nad 1 % objemu</th></tr></thead>
+<tbody id="ledger"></tbody></table></article>
+<p>Každá varianta začínala v lednu 2022 s 10 000 USDT. Vybrané období ukazuje příspěvek k výsledku průběžného účtu. Simulace účtuje na každé straně 0,10 % a zvolený skluz. Poslední sloupec počítá obchody, kde nákup nebo prodej přesáhl 1 % skutečného minutového obratu. Plnění může být optimistické.</p>
+<h2>Kdy se rozdíl mezi měnami mění?</h2>
+<p id="sample"></p>
+<article><table>
+<thead><tr><th>Interval</th><th>Zaostávající</th><th>Nejrychlejší</th><th>BTC</th><th>Rozdíl v p. b.</th><th>95% interval rozdílu</th></tr></thead>
+<tbody id="returns"></tbody></table></article>
+<p>Rozdíl počítáme odečtením nejrychlejší měny od zaostávající. Kladné číslo po růstu a záporné po poklesu BTC značí relativní dohánění. První řádek je důsledkem výběru měn. Druhý měří změnu před možným nákupem. Další horizonty se překrývají. Orientační interval vychází ze 2 000 opakovaných výběrů celých týdnů se signály.</p>
+<details><summary>Pravidla a omezení</summary>
+<p>BTC se za minutu pohnul alespoň o 0,20 % a nejméně 55 % obratu zahájili obchodníci ve směru pohybu. Jeden altcoin zůstal stát nebo zaostal aspoň o 0,10 procentního bodu ve stejném směru. Jiný dosáhl alespoň pohybu BTC. V obou posledních minutách musely mít všechny páry kladný obrat.</p>
+<p>Od 00.30 do 22.30 UTC vybíráme společně pro oba směry nejvýše tři signály denně, aspoň 100 minut od sebe. Pozice je omezena na 1,25 % hotovosti a 1 % posledního známého minutového obratu před nákupem. Signál k prodeji vzniká při minimu o 0,8 % pod nákupní cenou před náklady, při čistém růstu o 1,5 % na konci minuty nebo po 60 minutách. Zpoždění platí i při prodeji.</p>
+<p>Minutové svíčky nepokrývají pořadí příkazů v knize. Dny s neúplnými daty nebo rozdíly proti čtvrthodinovým záznamům vynecháváme. Časové rozdělení ukazuje stabilitu výsledků. Starší výzkum už tuto historii používal. Výsledky nejsou výnosem účtu 25.</p></details>
+<footer><a href="summary.csv">Souhrn</a><a href="orders.csv">Obchody</a><a href="paired.csv">Rozdíly</a><a href="responses.csv">Signály</a><a href="days.csv">Kalendář</a><a href="differences.csv">Neshody dat</a></footer>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id)
+const fmt=(x,n=2)=>x.toLocaleString("cs-CZ",{minimumFractionDigits:n,maximumFractionDigits:n})
+const color=x=>x>0?"pos":x<0?"neg":""
+const names={slow:"Zaostávající",fast:"Nejrychlejší",btc:"Bitcoin"}
+function render(){
+ const a=data[el("period").value+"_"+el("side").value],s=a.stats
+ const rows=a.rows.filter(r=>r.mode===el("mode").value),r=rows[0]
+ el("cards").innerHTML=[["Obchody",fmt(r.trades,0)],["Hrubý výsledek",fmt(r.gross),color(r.gross)],["Náklady",fmt(r.costs)],["Čistý výsledek",fmt(r.net),color(r.net)]].map(([label,v,c],i)=>'<div><span>'+label+'</span><strong class="'+(c||"")+'">'+v+'</strong>'+(i?"USDT":"z "+fmt(a.signals,0)+" signálů")+'</div>').join("")
+ el("coverage").textContent="Počet použitých dní je "+fmt(a.days,0)+". Při nedostatečném objemu může některý účet nákup vynechat."
+ el("ledger").innerHTML=rows.map(o=>'<tr><td>'+names[o.role]+'</td><td>'+o.trades+'</td><td>'+o.wins+'</td><td>'+fmt(o.gross)+'</td><td>'+fmt(o.costs)+'</td><td class="'+color(o.net)+'">'+fmt(o.net)+'</td><td>'+o.thin+'</td></tr>').join("")
+ el("sample").textContent=s?"Průměrné cenové změny pro "+fmt(s.count,0)+" úplných trojic ze "+s.weeks+" týdnů. Vždy počítáme s minutou čekání, bez poplatků a bez předčasných prodejů. Volba provedení mění jen tabulku obchodů výše.":"Chybí úplné trojice."
+ el("returns").innerHTML=s?["Minuta impulsu","Minuta čekání","1 min od vstupu","5 min od vstupu","30 min od vstupu","60 min od vstupu"].map((label,i)=>'<tr><td>'+label+'</td>'+s.means.map(m=>'<td>'+fmt(m[i],4)+' %</td>').join("")+'<td>'+fmt(s.diff[i],4)+'</td><td>'+fmt(s.lo[i],4)+' až '+fmt(s.hi[i],4)+'</td></tr>').join(""):""
+}
+document.querySelectorAll("select").forEach(s=>s.onchange=render)
+render()
+</script></body></html>

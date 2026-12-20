@@ -1,0 +1,8 @@
+{
+  "objective": "Measure how often random thinning can match the small numbers of favorable trades in 75. Retrospective diagnosis only. Both up and market advantage, normal USDC.",
+  "draws": 1000,
+  "seed": 7600,
+  "same_day": "For each observed date preserve the exact number of approved signals, randomly choose which eligible signals receive approval without replacement. Replay independent capital, latency, costs, exits and availability. Quantity approved need not equal number of positions opened.",
+  "same_count": "Across all eligible days use a fair independent Bernoulli draw at each decision, probability 1/16 market, 1/32 up, chosen for approximate previous trade counts. Retain the first 1000 paths matching the strategy's actual count, not screening on net. Keep attempt counts. No deployment.",
+  "interpretation": "These are conditional historical controls with hindsight of counts and/or days, not implementable strategies or p-values. Compare 28-day block bounds vs mean controls. Attribute results to shared entries and later replacements separately."
+}

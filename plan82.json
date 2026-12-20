@@ -1,0 +1,9 @@
+{
+  "parent": "5028128e869a436af160dcdab4680b7301fe0336c1ec156f502505a598f84e8c",
+  "primary": "single",
+  "days": 20,
+  "seed": 8201,
+  "draws": 1000,
+  "method": "For each original USDC proposal of experiment 81 find the same asset's closest past contexts in 32 standardized continuous inputs (no identifier or quote). Use Euclidean distance scaled per asset on expanding data from 51, freeze each quarter with a full day gap. Pick one nearest per historical UTC day then 20 nearest days. Only afterwards inspect historical 15-minute labels. Keep when more past top 1% wins than symmetric losses or residuals and mean net positive. Include partial and missing fills. No fallback.",
+  "evaluation": "Unmodified chronological print replay 81 on all scenarios including replay without best three days. Compare paired days against 81. Secondary joint. Randomly keep the same counts per quarter among parent proposals and replay normal USDC. Development only. Require all account gates, positive lower block bounds for net and change, positive 2026 change, and beat at least 95% of random thinnings on primary. No tuning."
+}

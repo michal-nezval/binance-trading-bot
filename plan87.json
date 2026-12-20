@@ -1,0 +1,9 @@
+{
+  "parent": "5028128e869a436af160dcdab4680b7301fe0336c1ec156f502505a598f84e8c",
+  "scope": "Research only. Never change frozen 81 single, running forward86, timing, rankings or the actual paper budget. All 699 development days. Never promote a size.",
+  "tickets": [125,250,500,1000,2500,5000,10000],
+  "capital": 10000,
+  "target": 3000,
+  "bound": "Keep all original proposal times, symbols, normal latency, one position and UTC day end. A new decision may spend only after last sale minute. Allow hindsight, no loss, no risk halt and no cash constraint except ticket maximum. Buy at the cheapest taker buy of the allowed minute and sell any time from the earliest possible minute stop plus sale delay. Unlimited volumes and no costs for first bound. Second bound charges fee and slippage, restricts total paid to the observed 1% of entry turnover plus costs and takes at most 1% of each seller print, best prices first. Both bounds ignore the difficulty of executing at selected prices. Verify by independent forward and backward optimization.",
+  "diagnostic": "For each ticket re-execute all buys and sells chronologically using prints81 and min(ticket,cash*ticket/10000) with original fees, entry and exits. Three independent scenarios each. Primary retains 2% halt. Separate stress calculation omits the drawdown halt, still stops on inventory. Show 2025, Jan-Nov 2026, min/max rolling 365 day net over a continuous account, ex3 from an independent replay, costs, partial fills, risk and whether a 20% peak drawdown was reached. Baseline must match 81 daily. No leverage. These budgets do not change predictions trained on smaller orders. Rolling totals are expressed against original 10000 and are not annualized."
+}

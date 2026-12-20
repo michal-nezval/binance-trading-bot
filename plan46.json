@@ -1,0 +1,6 @@
+{
+  "objective": "Test whether BTC futures pressure adds timing information to frozen spot-only BTC experiment 45. No derivative positions, only simulated spot trades.",
+  "control": "f15e2a3eee3530d2b685c8abf370b783188d23a7f75ae57192db908c698ba3e0",
+  "features": "BTCUSDT USD-M perpetual versus BTCUSDT spot. Closed minute ending one minute before decision at latest. Log basis, 5 and 60 minute basis changes, taker buy share and difference from spot and relative quote turnover on 5, 15 and 60 minutes. Require both series to trade throughout the last 61 included minutes.",
+  "evaluation": "Unchanged target, dates, fitting procedure, execution and six gates from 45. Rebuild the control exactly. Also compare both models' errors on common eligible BTCUSDC dates and report exclusions. No optimization or live trading."
+}

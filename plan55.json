@@ -1,0 +1,8 @@
+{
+  "objective": "Test whether the last minute and last five minutes of actual trades provide direction on the full matched corpus. This is separate from L2 depth. No trading on an exchange.",
+  "control": "807544a58c7c1778336cb12d1c1c110de384019ed431932143bd71ef9fd6ec03",
+  "reference": "e54853f91c3f852b67d7dee3eec51aef0ab203824ed6e7a4a42b4bc8c2d8c473",
+  "features": "For each horizon of 1 and 5 closed minutes ending before the quarter-hour decision, include log price change, log quote volume, signed taker imbalance, share of 15-minute turnover, deviation from its own VWAP and fraction of minutes with no trades. Zero turnover yields neutral imbalance and deviation plus explicit empty flag. Same rule across quotes.",
+  "training": "Keep all expanding folds, exclusions, winner labels, matched pair order, training parameters and the original veto logic of 53. Compare incremental pair accuracy and account results against 53 over Jan 2025 through Nov 2026 with plan40 execution, six gates and all stresses. Report all outcomes. No threshold tuning.",
+  "admission": "Require higher accuracy on ungrouped pairs plus better USDC account net for full period and 2026, as well as all six original gates. Development sample, no deployment."
+}

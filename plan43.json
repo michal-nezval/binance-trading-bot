@@ -1,0 +1,6 @@
+{
+  "scope": "Binance Spot USDC. Every quarter hour in completed archive blocks, all eight assets, regardless of earlier scores. Only validated segments with verified raw and aggregate trades. No bridging hours without joined IDs or crossing midnight.",
+  "inputs": "Book received by t-1 ms and t-30 seconds. Latest event age at most 3000 ms. Visible buy and sell depth within 10 bp of midpoint, imbalance, changes, mid, spread and round-trip cost for a 125 quote order. Keep missing or stale statuses explicit. Never use later depth as an input.",
+  "outcomes": "Separate file. At t+60 seconds and t+16 minutes walk visible asks then bids for a fixed 125 quote order including 0.1 percent fee each side, no extra slippage. Measure same-time break-even cost at t+60 seconds and realized 15-minute gross midpoint move and net on the matched sample. No order placement or profitability inference.",
+  "evaluation": "Compare cost MAE of the pre-decision book and the fixed plan40 friction for t+60 s, on paired observable rows. Report coverage, no imputations. Also report one-quarter returns on the subset known at execution. No fitting to this sample."
+}

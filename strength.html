@@ -1,0 +1,825 @@
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Síla růstu BTC · Historická simulace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e8eff3;background:#0d151c;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1060px,94%);margin:38px auto}header,.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.03em}h2{font-size:19px}
+p,small,th{color:#aabfcb}small{font-size:13px}a{color:#70e1c0;text-decoration:none}
+button{color:#bacbd6;background:#21303e;border:none;padding:10px 15px;border-radius:8px;cursor:pointer;font:inherit}
+button[aria-pressed=true]{background:#8ee8cd;color:#112c27;font-weight:650}section,article{border:1px solid #293845;border-radius:14px;background:#131f29;padding:20px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}b{font-size:14px}strong{display:block;font-size:30px}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}input{width:100%;accent-color:#70e1c0}
+#marks{display:flex;gap:20px;flex-wrap:wrap}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:10px 6px;border-bottom:1px solid #293845;text-align:right}td:first-child,th:first-child{text-align:left}th{font-weight:500;font-size:14px}.scroll{overflow:auto}footer{margin:20px 0}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:6px;margin-top:14px}article{padding:12px;margin:0}strong{display:inline;font-size:22px;margin-left:12px}article small{display:block}section{padding:13px}main{margin-top:22px}#marks{gap:4px 12px}button{padding:9px 10px}td,th{font-size:13px}}
+#periodRule{font:inherit;background:#203541;color:#e8eff3;border:1px solid #496276;border-radius:6px;padding:7px;max-width:100%}
+#monthMap{font-size:13px;border-spacing:3px;border-collapse:separate}#monthMap td{border-radius:4px;padding:8px 6px}
+#monthMap .up{color:#97f2d6;background:#17443c}#monthMap .down{color:#ffd2c3;background:#492d32}
+</style>
+<main>
+<header><div><small>HISTORICKÁ SIMULACE  /  1. 1. 2022 – 30. 11. 2026</small><h1>Kdy obchodovat růst bitcoinu?</h1></div>
+<div><button id="normal" aria-pressed="true">Běžné plnění</button> <button id="thin" aria-pressed="false">Horší plnění</button></div></header>
+<p>Každý účet začíná s 10 000 USDT. Jedenáctý účet posuzuje růst BTC i podle jeho kolísání. Desátý používá pevné hranice 5 % za týden a 10 % za 30 dní. Při slabším růstu oba hledají odrazy po propadu.</p>
+<div class="grid" id="cards"></div>
+<section><div class="row"><h2>Hodnota účtu v USDT</h2><a href="balances.csv">Měsíční údaje ↓</a></div>
+<svg id="chart" viewBox="0 0 910 260" role="img" aria-label="Měsíční vývoj hodnoty účtů a drženého bitcoinu"></svg>
+<input type="range" min="0" max="59" value="59" aria-label="Zobrazit zůstatky ke konci měsíce" id="month">
+<div class="row"><b id="date"></b><div id="marks"></div></div></section>
+<section><h2>Výnos po nákladech</h2><div class="scroll"><table id="years"></table></div>
+<small>Poslední rok končí 30. listopadu. Bitcoin je nakoupen jednou na začátku. Zůstatky odpovídají hodnotě po případném prodeji. Propad u botů vychází z minutových ocenění, u BTC z dostupných patnáctiminutových závěrů.</small></section>
+<section><h2>Co ukázalo 48 různých začátků?</h2>
+<p>Znovu spouštíme simulaci každý měsíc na 12 měsíců s původním kapitálem. Období se překrývají, takže výsledky nejsou nezávislé.</p>
+<div class="scroll"><table id="risk"></table></div>
+<p id="skip"></p>
+<small>Cíl vyžaduje alespoň 30 % za 12 měsíců a maximální propad do 20 %. Při vynechání listopadu 2024 zůstává účet celý měsíc v hotovosti.</small></section>
+<section id="frequency" hidden><h2>Vyplatilo se obchodovat každý den?</h2>
+<p>Pokud první přijde dodatečný signál, účet využije nejvýše 10 % kapitálu k nákupu ETH, SOL, XRP nebo DOGE. Večerní varianta vybírá podle čtyřhodinového pohybu v 19.30 UTC. Poklesové varianty čekají na hodinový pokles při alespoň dvojnásobném obratu.</p>
+<div class="scroll"><table id="activity"></table></div>
+<p>Poslední dvě varianty po poklesu o 2 % čekají na růst ceny v další čtvrthodině. První vyžaduje převahu agresivních nákupů. Druhá vyžaduje převahu agresivních prodejů a závěr v horní polovině cenového rozpětí.</p>
+<small>Celkem 1 795 kalendářních dnů. Poslední sloupec skládá výnosy pouze ve dnech s dodatečným vstupem za celé období. Tyto vstupy mohou vytlačit pozdější původní signál.</small>
+<h2 style="margin-top:24px">Čekání na první nákup</h2>
+<p>Účet Síla růstu BTC při běžném plnění. Každý start je v 07.10 UTC s alespoň 60 dny následných dat. Čekání měříme od spuštění k prvnímu simulovanému nákupu.</p>
+<div class="scroll"><table id="waiting"></table></div>
+<small>Starty se překrývají. Z 87 startů při silném měsíčním poklesu pochází 78 z let 2022 a 2026. Údaje slouží k orientaci a nepředpovídají datum obchodu.</small></section>
+<section id="daily" hidden><h2>Kolik dní skončilo v zisku?</h2>
+<p>Na dodatečný nákup připadá nejvýše 2,5 % účtu. Večer bot vybírá nejslabší ze čtyř měn za poslední čtyři hodiny. Model může nakoupit i dřív podle odhadu z předchozího roku. Obě varianty dávají přednost původnímu signálu, pokud přišel včas.</p>
+<div class="scroll"><table id="dailyRows"></table></div>
+<p id="eveningCosts"></p>
+<small>Hranice +0,6 % spustí postupný prodej před započtením nákladů. Poslední sloupec skládá výnosy z dodatečných vstupů za celé období. Častější malé zisky u večerního výběru nestačily pokrýt ztráty. <a href="../daily/targets.csv">Všechny výsledky ↓</a></small></section>
+<section id="switchTest" hidden><h2>Co když po večerním nákupu přijde silnější signál?</h2>
+<p>První účet ponechá večerní obchod. Druhý se ho pokusí uzavřít, aby mohl po uplynutí čekací doby využít pozdější původní signál. Za den se dvěma vstupy počítáme jediný čistý výsledek.</p>
+<div class="scroll"><table id="priorityRows"></table></div>
+<p id="streak"></p>
+<p id="paired"></p>
+<small>Citlivost vychází z poměru konečných zůstatků. Z obou výpočtů vynecháváme stejné dny s největší relativní výhodou nové varianty a ostatní denní výnosy ponecháváme. Termíny známe až zpětně. Večerní vstupy jsou uvedeny za celé sledované období.
+<a href="../daily/switch.csv">Srovnání ↓</a> · <a href="../daily/switch_trades.csv">Obchody ↓</a></small></section>
+<section id="dailyChecks" hidden>
+<h2>Rozšíření ranního výběru</h2>
+<p>Pokud byl medián včerejšího růstu 32 měn alespoň 2 % a chyběl původní ranní signál, simulace zkusila koupit týdenního lídra z vybraného počtu měn. Pozici omezila na 10 % účtu. Poslední sloupec skládá pouze výnosy z těchto nových obchodů za celé období.</p>
+<div class="scroll"><table id="poolTest"></table></div>
+<small>Roční výnosy končí v listopadu 2026. Použitá sada měn je pevná a nemusí reprezentovat všechny tehdejší možnosti. <a href="../daily/cross/combined.csv">Podrobnosti ↓</a></small>
+<h2 style="margin-top:24px">Samostatný test od 1. do 18. prosince 2026</h2>
+<p id="decResult"></p>
+<p id="decCosts"></p>
+<div class="scroll"><table id="stopTest"></table></div>
+<small>První řádek odpovídá provozovanému pravidlu. Roční výnosy a počty zásahů jsou za leden 2022 až listopad 2026. Po stop-lossu bot na sedm dní sníží částku pro stejnou měnu na polovinu. Oddělená varianta omezuje jen stejný typ vstupu. Prosincový sloupec ukazuje celkový výsledek za 18 dní. Alternativní hranice jsme vyzkoušeli až po zjištění prosincové ztráty. <a href="../daily/december/trades.csv">Prosincové obchody ↓</a> · <a href="../daily/stops.csv">Hranice ztráty ↓</a></small>
+</section>
+<section id="passive" hidden>
+<h2>Kolik stojí ztrátový den u limitních obchodů?</h2>
+<p id="passiveCount"></p>
+<div class="scroll"><table id="passiveRows"></table></div>
+<p>Ukázky používají nákupní hranici 1 % pod referenční cenou. V řádcích „Podle trhu“ se cena při poklesu ostatních tří měn snižuje. Při obnově po dvou minutách zůstává mezi zadáním a možným provedením jedna minuta. Zkrácené varianty zahájí prodej dříve, pokud se do té doby neprodalo za cílovou cenu.</p>
+<small>Samostatné simulace bez původních signálů. Denní průměry i kumulativní výnos vyjadřují změnu celého účtu po nákladech. Na každý ze čtyř párů připadá nejvýše 2,5 % kapitálu. Cena musí projít za limit, objem se odhaduje z protistrany v minutové svíčce. Pořadí příkazů v knize neznáme. <a href="../daily/limits/audit.csv">Všechny varianty ↓</a></small>
+</section>
+<section id="premium" hidden><h2>Pomohl prémiový index při výběru nákupu?</h2>
+<p>Porovnáváme hodinový průměr prémiového indexu ETH, SOL, XRP a DOGE s indexem BTC. Při vysokém rozdílu může denní účet místo večerního vstupu zkusit dřívější spotový nákup. Původní signály mají stále přednost. Měníme pouze zdroj signálu, veškeré nákupy zůstávají virtuální a bez páky.</p>
+<div class="scroll"><table id="premiumRows"></table></div>
+<small>Pevný rozdíl je 0,20 procentního bodu. Ostatní hranice se měří od mediánu v násobcích obvyklé odchylky za 30 dní. Roční výnosy končí v listopadu 2026. Poslední sloupec porovnává konečné zůstatky po vynechání stejných tří dní s největší výhodou každé nové varianty proti účtu 14. <a href="../daily/premium/combined.csv">Podrobnosti ↓</a></small></section>
+<section id="weekly" hidden>
+<h2>Denní a týdenní obchodování</h2>
+<p>Účet 18 sleduje hlavní signály každý den. Při startu a poté nejdříve sedmý den UTC od posledního nákupu může otevřít večerní obchod za nejvýše 1,25 % účtu. Simulace pokrývá leden 2022 až listopad 2026. Poslední dva sloupce rozlišují nejdelší řadu celých dnů bez nákupu a počet sedmidenních úseků bez nákupu bez ohledu na den v týdnu.</p>
+<div class="scroll"><table id="weeklyActivity"></table></div>
+<small>Celé kalendářní týdny běží od pondělí do neděle UTC. Týden bez nákupu nepočítáme mezi výhry ani prohry. Dvě sousední aktivní období mohou mít mezi nákupy mezeru delší než týden.</small>
+<h3>Výnos po nákladech</h3>
+<div class="scroll"><table id="weeklyReturns"></table></div>
+<p id="weeklyChange"></p>
+<small>Nedělní varianta využívá večerní nákup jen na konci týdne bez obchodu. Další čtyři experimenty hledají první výrazně opožděnou reakci měny po růstu nebo pohybu BTC v obou směrech. Po nákupu do konce týdne vynechávají další doplňkové vstupy. Hlavní signály zůstávají aktivní. Doplňkové obchody ukazují složený příspěvek za celé období. Přepočet od roku 2025 znovu začíná s 10 000 USDT.
+<a href="../daily/weekly/summary.csv">Účty ↓</a> · <a href="../daily/weekly/weeks.csv">Týdny ↓</a> · <a href="../daily/weekly/trades.csv">Obchody ↓</a> · <a href="../reversal/paper.html#weeklyPanel">Virtuální účet 18</a></small>
+</section>
+<section id="weeklyWindows" hidden>
+<h2>Jak dlouho čekáme mezi dvěma nákupy?</h2>
+<p>Účet 18 může po nákupu vstoupit do dalšího večerního obchodu od sedmého dne UTC. Účet 19 už od šestého dne. Třetí varianta posouvá večerní výběr dopředu pouze tehdy, když by příští večerní termín přesáhl 168 hodin od předchozího nákupu. Hlavní signály zůstávají aktivní každý den.</p>
+<div class="scroll"><table id="weeklySpacing"></table></div>
+<small>Souvislý běh od ledna 2022 do listopadu 2026. Odstup měříme od nákupu k nákupu v hodinách. Souběžné nákupy počítáme jednou. V řádcích s omezením knihou přidáváme horší rozpětí cen a menší dostupné množství z 598 snímků z 18. a 19. prosince 2026. Je to zátěžový scénář bez historické knihy.</small>
+<h3>48 překrývajících se ročních testů</h3>
+<p>Každý první den měsíce od ledna 2022 do prosince 2025 začínáme s novými 10 000 USDT, bez pozic a historie nákupů. Každý test trvá 12 měsíců. Sloupce s počty uvádějí, v kolika ze 48 testů byla podmínka splněna.</p>
+<div class="scroll"><table id="weeklyAnnual"></table></div>
+<small>Cíl vyžaduje výnos alespoň 30 % a propad nejvýše 20 %. Při vynechání tří nejlepších dní zachováváme následující obchody. Poslední sloupec počítá testy se ziskem ze samotných doplňkových pozic. Překrývající se testy jsou vzájemně závislé.</small>
+<p id="weeklyOutside"></p>
+<small><a href="../daily/weekly/spacing.csv">Odstupy ↓</a> · <a href="../daily/weekly/windows.csv">Roční výsledky ↓</a> · <a href="../daily/weekly/extensions.csv">Kratší období ↓</a> · <a href="../reversal/paper.html#weeklyEarlyPanel">Virtuální účet 19</a></small>
+</section>
+<section id="weeklyExecution" hidden>
+<h2>Jak citlivý je účet 19 na čas plnění?</h2>
+<p>Historický test počítá stop-loss od ceny před skluzem. Virtuální účet vychází z nákupu se skluzem bez poplatku. V první čtvrthodině vidí jen snímky knihy, protože minimum celé svíčky mohlo nastat ještě před nákupem. Jako přibližnou náhradu těchto snímků používáme závěrečné ceny jednotlivých minut.</p>
+<div class="scroll"><table id="executionLimits"></table></div>
+<small>Výchozí odklad je jedna minuta. U obou změn dohromady zkoušíme i nákup ve stejné minutě jako plánovaný čas a odklad dvou minut. Počítáme rozdíly v čase posledního prodeje nebo důvodu ukončení, včetně odlišně zařazených pozic. Nákup a prodej ve stejném čase mohou mít odlišnou cenu.</small>
+<h3>Odhad vstupu podle sekundových cen</h3>
+<p id="quoteTimes"></p>
+<div class="scroll"><table id="executionPrices"></table></div>
+<small>Pro tuto tabulku vždy používáme běžný poplatek a skluz bez ohledu na přepínač. Poslední známou cenu v předchozí sekundě bereme jako odhad středu knihy. Pokud v ní nebyl obchod, burzovní data mohou opakovat dřívější cenu. Pro obě strany přidáme polovinu rozpětí. Nákup omezujeme stejným výpočtem jako virtuální účet, prodej dále modelujeme po minutách. Sloupec „Omezené“ počítá nákupy snížené kvůli knize. Historické nabídky a poptávky v okamžiku obchodu neznáme.
+<a href="../daily/weekly/execution/changes.csv">Změny prodejů ↓</a> · <a href="../daily/weekly/execution/quotes.csv">Scénáře ↓</a> · <a href="../daily/weekly/execution/quote_trades.csv">Nákupy ↓</a></small>
+</section>
+<section id="weeklyRetry" hidden>
+<h2>Pomůže po minutě dokoupit zbytek pozice?</h2>
+<p>U hlavních nákupů účtu 19 zkoušíme jeden další pokus ze zbytku původní částky. Po zásahu stop-lossu ani po úplně zamítnutém nákupu se nedokupuje. Večerní pravidla se nemění. První tabulka používá odklad 13 sekund a stejnou odhadovanou hloubku a rozpětí při obou pokusech.</p>
+<div class="scroll"><table id="retryTable"></table></div>
+<small>Rozdíly uvádíme v procentních bodech ročně oproti jednomu nákupu při stejné likviditě. Poslední sloupec vynechává tři dny, kdy dokoupení nejvíc pomohlo. Změny zůstatku ovlivňují i další objednávky. Počty dokoupení jednotlivých variant se proto nemusí sčítat.</small>
+<h3>Když se hloubka knihy mezi pokusy změní</h3>
+<p>Každému termínu přidělíme dvojici skutečně pozorovaných hloubek, rozpětí a zpoždění. Postupným posunem pořadí vyzkoušíme v každém termínu všechny dvojice. Poslední tři sloupce počítají scénáře podle změny počtu ziskových týdnů.</p>
+<div class="scroll"><table id="retryPairs"></table></div>
+<small>Obě tabulky používají běžné náklady bez ohledu na přepínač. Dvojice pocházejí z krátkého vzorku z prosince 2026 a scénáře sdílejí stejnou historii cen. Nelze z nich vyčíst pravděpodobnost budoucího zisku.
+<a href="../daily/weekly/execution/retry.csv">Výsledky ↓</a> · <a href="../daily/weekly/execution/retry_trades.csv">Dokoupení ↓</a> · <a href="../daily/weekly/execution/paired_retry.csv">Dvojice ↓</a></small>
+</section>
+<section id="weeklySession" hidden>
+<h2>Které týdny vydělávaly a kdy zkusit doplňkový nákup?</h2>
+<p>Účet 19 v simulaci s mediánem hloubky knihy a odkladem 13 sekund. Každý celý týden UTC započteme podle uskutečněných nákupů. Oba testy končí v listopadu 2026 a každý začíná s 10 000 USDT. Tato tabulka používá běžné náklady při obou polohách přepínače.</p>
+<div class="scroll"><table id="sessionSource"></table></div>
+<h3>Dřívější vstup a delší čekání na odraz</h3>
+<p>Porovnáváme šest časů nákupu se stejnou šestidenní lhůtou a limitem 1,25 % účtu. Při čtyřhodinovém limitu zahájíme prodej po 3,5 hodinách. Při delším držení začíná časový výstup ve 23:15 UTC. Cíl +0,6 %, stop-loss nebo hlavní signál mohou prodej spustit dříve. Půlnoční výběr s delším držením sleduje <a href="../reversal/paper.html#weeklyMidnightPanel">virtuální účet 20</a>.</p>
+<div class="scroll"><table id="sessionTable"></table></div>
+<small>Celkový roční výnos a propad zahrnují hlavní signály. Výnos doplňku počítáme z jeho změn hodnoty účtu za celé období. Průměrný zisk a ztrátu měříme z vložené částky jednotlivého doplňkového obchodu po nákladech. Vyšší úspěšnost může doprovázet větší ztráta. Zde používáme minutové plnění a společně vynecháváme doplňkové nákupy ve dnech s nespolehlivými daty nebo neúplnou historií. Proto se výsledky od předchozí tabulky liší. Horší plnění přidává i menší hloubku a širší rozpětí. Sloupec mezer počítá odstupy nákupů delší než 168 hodin.
+<a href="../daily/weekly/session/source.csv">Původní týdny ↓</a> · <a href="../daily/weekly/session/summary.csv">Scénáře ↓</a> · <a href="../daily/weekly/session/audit.csv">Kontrola ztrát ↓</a> · <a href="../daily/weekly/session/trades.csv">Obchody ↓</a></small>
+</section>
+<section id="midnightRisk" hidden>
+<h2>Kdy prodat půlnoční nákup účtu 20?</h2>
+<p>Nejprve zkoušíme snížit stop-loss z 8 % nebo prodat při prvním minutovém závěru pod nákupní cenou po uplynutí daného počtu hodin. Hlavní signály mají stále přednost. Každý scénář mění jen jedno pravidlo doplňkových pozic.</p>
+<div class="scroll"><table id="midnightExits"></table></div>
+<small>Celý účet zahrnuje i hlavní signály. U nejhorších 5 % půlnočních nákupů uvádíme průměrnou ztrátu ze zaplacené částky. Počty dřívějších prodejů, ztracené zisky a rozdíl v USDT měříme při totožných nákupech jako u původního pravidla. Ztracený zisk znamená případ, kdy by dřívější prodej změnil ziskový obchod na nulový nebo ztrátový. Při simulaci celého účtu se navíc po stop-lossu mění rozpočet dalších hlavních obchodů.
+<a href="../daily/weekly/session/risk/matched.csv">Shodné nákupy ↓</a> · <a href="../daily/weekly/session/risk/summary.csv">Výsledky ↓</a></small>
+<h3>Vyplatí se čekat na vyšší cenu?</h3>
+<p>Stop-loss zůstává 8 %. Proměnný cíl odpovídá polovině odhadu denního kolísání z předchozích 96 čtvrthodin. Omezujeme ho na 0,6 až 2,4 %. Součty zisků a ztrát v USDT patří pouze půlnočním nákupům za celé období od ledna 2022 do listopadu 2026.</p>
+<div class="scroll"><table id="midnightTargets"></table></div>
+<small>Sloupce doplňku měří kumulativní dopad na účet po nákladech. Každý test začíná s 10 000 USDT. Rok 2021 zahrnuje únor až prosinec, kvůli kvalitě dat vynecháváme doplňkové signály v 68 dnech. Prosinec 2026 pokrývá první až osmnáctý den a jen tři nákupy. U těchto dvou kratších období zahrnuje horší plnění vyšší skluz a omezení objemem. Od roku 2022 přidáváme při horším plnění i odhad menší hloubky knihy a širšího rozpětí.
+<a href="../daily/weekly/session/risk/targets.csv">Cíle ↓</a> · <a href="../daily/weekly/session/risk/target_trades.csv">Obchody ↓</a> · <a href="../daily/weekly/session/risk/extensions.csv">Kratší období ↓</a></small>
+</section>
+<section id="midnightChoices" hidden>
+<h2>Kterou měnu nakoupit v 00:15 UTC?</h2>
+<p>Účet 20 vybírá ve čtyřhodinovém okně nejslabší z ETH, SOL, XRP a DOGE. Porovnáváme ho s dalšími devíti možnostmi. Vždy používáme jen data do půlnoci. Obrat během čekání na nákup může snížit částku. Pořadí měn už se nemění.</p>
+<div class="scroll"><table id="midnightSelections"></table></div>
+<small>Výnos účtu, propad a počet ziskových týdnů zahrnují hlavní signály. Další sloupce se týkají jen doplňkových pozic. Částka na 100 USDT je součet čistých výsledků dělený součtem všech zaplacených částek a vynásobený 100. Rozpětí ukazuje 5. až 95. percentil v 10 000 opakovaných výběrech tříměsíčních bloků od ledna 2022 do listopadu 2026. Start od roku 2025 se překrývá s delším testem. Rok 2021 začíná únorem.
+<a href="../daily/weekly/session/choice/summary.csv">Všechna období ↓</a> · <a href="../daily/weekly/session/choice/audit.csv">Kontrola výsledků ↓</a> · <a href="../daily/weekly/session/choice/trades.csv">Obchody ↓</a></small>
+<h3>Pomáhá pokles po předchozím růstu i v ostatních dnech?</h3>
+<p>Přednost dostane největší čtyřhodinový pokles mezi měnami, které v předchozích dvaceti hodinách rostly. Pokud žádná taková měna neklesla, zůstává původní volba. Porovnáváme pouze rozdílné volby. Na každou připadá nejvýše 125 USDT. Výsledek bez tří dnů vynechá tři nejpříznivější rozdíly.</p>
+<div class="scroll"><table id="midnightSwitches"></table></div>
+<small>Termíny vycházejí ze simulace účtu 20 v daném období včetně pokusů bez nákupu. Ostatní dny slouží ke kontrole, zda výhoda závisí na kalendáři. Každý pokus se vyhodnocuje zvlášť, bez převodu kapitálu mezi dny. Chybějící plnění má nulový zisk. <a href="../daily/weekly/session/choice/switches.csv">Jednotlivé volby ↓</a></small>
+</section>
+<section id="confirmation" hidden>
+<h2>Jak záleží na dni spuštění účtu 20?</h2>
+<p id="startResults"></p>
+<div class="scroll"><table id="startCoverage"></table></div>
+<small>Každý test trvá 12 měsíců. Začíná s 10 000 USDT v jednom z prvních šesti dnů měsíce od ledna 2022 do listopadu 2025 nebo 1. prosince 2025. Testy se překrývají. Týden počítáme od pondělí do neděle UTC, pouze pokud je celý v daném období. Rozestupy měříme mezi uskutečněnými nákupy. <a href="../daily/weekly/session/confirmation/starts.csv">Všechny starty ↓</a></small>
+<h3>Pomůže nakupovat dřív při odrazu?</h3>
+<p>Od ledna 2022 do listopadu 2026 sledujeme půlnoční nákupy a výsledek celého účtu. Odraz znamená pokles za čtyři hodiny a následný růst během 15 minut. Při splnění podmínky se může nakoupit už třetí až pátý den po minulém nákupu. Od šestého dne platí původní pravidla.</p>
+<div class="scroll"><table id="earlyBuys"></table></div>
+<small>Počty nákupů a částky v USDT se týkají jen doplňkových pozic. Týdny, složený roční výnos a největší propad zahrnují i hlavní signály. <a href="../daily/weekly/session/confirmation/by_year.csv">Výsledky po letech ↓</a> · <a href="../daily/weekly/session/confirmation/trades.csv">Obchody ↓</a></small>
+</section>
+<section id="midnightExecution" hidden>
+<h2>Kolik zbude po poplatcích a skluzu?</h2>
+<p>Porovnáváme půlnoční nákupy účtu 20 od ledna 2022 do listopadu 2026. Sloupce ziskových týdnů a ročního výnosu zahrnují i hlavní signály. Peněžní částky v USDT měří jen půlnoční obchody. Hrubý výsledek ponechává stejné časy, množství a ceny včetně případného rozpětí knihy a cenových skoků při stop-lossu.</p>
+<div class="scroll"><table id="midnightFees"></table></div>
+<small>Limitní nákup zkoušíme 0,05 nebo 0,15 % pod závěrem první minuty. Po neúspěchu se přechází na nákup za tržní cenu v 00:27 UTC. Prodejní limit je 0,6 % nad nákupní cenou. Poplatek je vždy 0,1 % za každou stranu. U plnění za limitní cenu nepřidáváme skluz. Základní odhad vyžaduje průchod ceny o více než 0,01 % za limit. Přísný odhad vyžaduje také minutový závěr více než 0,05 % za limitem. Pořadí v knize neznáme. Sloupce limitů počítají i částečná plnění. 
+<a href="../daily/weekly/session/execution/summary.csv">Scénáře ↓</a> · <a href="../daily/weekly/session/execution/orders.csv">Rozpis nákladů ↓</a> · <a href="../daily/weekly/session/execution/trades.csv">Celý účet ↓</a></small>
+<h3>Pomůže samotný odklad nákupu?</h3>
+<p>Každý vstup má tentokrát samostatný rozpočet až 125 USDT. V termínech účtu 20 zkoušíme všechny minuty od 00:16 do 00:29 UTC. Zvlášť porovnáváme vstup v 00:27 s původním časem i v dalších dnech, kdy byl možný půlnoční signál. Odklad nemění zvolenou měnu. Neprovedený nákup má nulový výsledek.</p>
+<div class="scroll"><table id="midnightMinutes"></table></div>
+<small>Rozdíl bez tří dnů vynechá tři nejvyšší denní rozdíly oproti 00:16. Všechna srovnání vycházejí z minutových svíček. Časy představují začátek minuty použité k odhadu ceny. 
+<a href="../daily/weekly/session/execution/clock.csv">Všechny časy ↓</a> · <a href="../daily/weekly/session/execution/clock_trades.csv">Jednotlivé dny ↓</a></small>
+</section>
+<section id="weeklyFlow" hidden>
+<h2>Pomůže po poklesu návrat kupujících?</h2>
+<p>Od ledna 2022 do listopadu 2026 zkoušíme, kdy uspíšit půlnoční nákup účtu 20 ze šestého dne na čtvrtý nebo pátý. Podmínkou poklesu je ztráta za čtyři hodiny výrazně větší než u BTC. Převaha kupujících vyžaduje obrat poměru agresivních nákupů přes polovinu při vyšším hodinovém objemu.</p>
+<div class="scroll"><table id="flowTiming"></table></div>
+<p>První dvě částky oddělují zisky a ztráty dřívějších nákupů. Jejich součet a změny výsledku ostatních obchodů vysvětlují rozdíl proti účtu 20 v USDT. Každý nákup posouvá termín dalšího a může změnit rozpočet hlavních obchodů.</p>
+<small><a href="../daily/weekly/session/flow/trades.csv">Obchody ↓</a> · <a href="../daily/weekly/session/flow/effects.csv">Dopad na účet ↓</a> · <a href="../daily/weekly/session/flow/summary.csv">Všechna období ↓</a></small>
+</section>
+<section id="weeklyLock" hidden>
+<h2>Vyplatí se po zisku vynechat další nákup?</h2>
+<p>Od ledna 2022 do listopadu 2026 sledujeme čistý výsledek od pondělí 00:00 UTC. Filtr využívá pouze zúčtované prodeje. Rozhoduje o doplňkových růstových nákupech. Jedině varianta „Všechny doplňky“ může vynechat i pravidelný půlnoční nákup. Hlavní signály mají vždy přednost.</p>
+<div class="scroll"><table id="weekLockRules"></table></div>
+<small>Rezervou rozumíme zisk alespoň 0,125 % účtu od začátku týdne. Sloupec „Mezery“ udává počet rozestupů nad 168 hodin mezi nákupy. Změny zůstatku jsou v USDT. Rozpětí změny ročního výnosu proti účtu 21 v procentních bodech zahrnuje prostředních 90 % z 10 000 přepočtů po tříměsíčních blocích. <a href="../daily/weekly/session/trend/risk/weekly/summary.csv">Všechny výsledky ↓</a> · <a href="../daily/weekly/session/trend/risk/weekly/decisions.csv">Rozhodnutí ↓</a></small>
+<h3>Jak se změnil kalendář při omezení všech doplňků?</h3>
+<p>Porovnáváme variantu „Všechny doplňky“ s účtem 21. U odebraných nákupů je dopadem ušetřená ztráta nebo ušlý zisk. Společné nákupy ve stejný den na stejné měně se mohou lišit částkou podle zůstatku a předchozích ztrát.</p>
+<div class="scroll"><table id="weekLockEffect"></table></div>
+<small>Peněžní částky jsou v USDT po nákladech. <a href="../daily/weekly/session/trend/risk/weekly/effects.csv">Rozklad dalších pravidel ↓</a> · <a href="../daily/weekly/session/trend/risk/weekly/weeks.csv">Výsledky po týdnech ↓</a></small>
+</section>
+<section id="trendStarts" hidden>
+<h2>Jak často účty 20 a 21 vydělávaly?</h2>
+<p id="trendWeeksInfo"></p>
+<div class="scroll"><table id="trendWeeks"></table></div>
+<small>Od ledna 2022 do listopadu 2026 počítáme celé týdny od pondělí do neděle UTC. Klouzavá období začínají každý den a překrývají se. Medián v USDT je přepočtený na 10 000 USDT na začátku týdne. <a href="../daily/weekly/session/trend/risk/weekly-pairs.csv">Porovnat jednotlivé týdny ↓</a></small>
+<h3>Stejný začátek a stejných 10 000 USDT</h3>
+<p id="trendYearsInfo"></p>
+<p id="trendDecember"></p>
+<small>Roční testy začínají stejně jako u účtu 20 a vzájemně se překrývají. Prosincová kontrola má společný konec 18. prosince 2026 a různě dlouhá období. <a href="../daily/weekly/session/trend/risk/starts.csv">Roční výsledky ↓</a> · <a href="../daily/weekly/session/trend/risk/december.csv">Prosincové výsledky ↓</a></small>
+</section>
+<section id="trendRisk" hidden>
+<h2>Jak ochránit hlavní obchody po stop-lossu?</h2>
+<p>Účet 21 zkouší dodatečné růstové nákupy s cílem 2,4 %. Po stop-lossu vynechá tuto měnu pro doplňkový růst na dalších sedm dní UTC. Ostatní nákupy se řídí pravidly účtu 20. Oba účty běží s virtuálními penězi. <a href="../reversal/paper.html#weeklyTrendPanel">Průběžná simulace účtu 21</a></p>
+<div class="scroll"><table id="trendProtection"></table></div>
+<small>Historický test od ledna 2022 do listopadu 2026. Částky jsou v USDT. Sloupec bez tří nejlepších obchodů ukazuje zbytek zisku z nových nákupů. Poslední tři sloupce ukazují změnu konečného zůstatku celého účtu proti účtu 20 při samostatném startu v lednu 2022, lednu 2025 a únoru 2021. Starší test končí v prosinci 2021. Podle jeho výsledků jsme pravidla upravovali. <a href="../daily/weekly/session/trend/risk/summary.csv">Výsledky ↓</a> · <a href="../daily/weekly/session/trend/risk/stops.csv">Následné nákupy ↓</a> · <a href="../daily/weekly/session/trend/risk/trades.csv">Deníky ↓</a></small>
+</section>
+<section id="weeklyTrend" hidden>
+<h2>Kdy stačí růst BTC na jednom horizontu?</h2>
+<p>Pokud je od posledního hlavního nebo plánovaného nákupu jeden až pět dnů, zkoušíme další nákup do 1,25 % účtu. Silný týden vyžaduje růst přes 5 %, silný měsíc přes 10 %. V obou případech musí pohyb překročit i práh podle kolísání BTC. Dny se souběhem obou signálů zůstávají hlavní strategii.</p>
+<div class="scroll"><table id="trendRegimes"></table></div>
+<h3>Jak načasovat prodej při silném týdnu a kladném měsíci?</h3>
+<p>Ve všech řádcích nakupujeme ve stejných termínech nejsilnější měnu za sedm dní z BTC, ETH, SOL, XRP a DOGE s kladným výnosem. Zkoušíme postupný výstup v různých časech, při dosažení cíle, po poklesu od maxima nebo při poklesu pod nákupní cenu po určeném počtu hodin.</p>
+<div class="scroll"><table id="trendSales"></table></div>
+<small>Částky jsou v USDT. Sloupce od roku 2022 do listopadu 2026, bez tří nejlepších obchodů, od ledna 2025 a za únor až prosinec 2021 měří jen přidané nákupy. Časová období od let 2022 a 2025 se překrývají. V roce 2021 bylo pro nové vstupy vyřazeno 68 dní. Týdny, roční výnos, propad a změna zůstatku vůči účtu 20 zahrnují všechny obchody v testu od roku 2022. <a href="../daily/weekly/session/trend/audit.csv">Dopad na účet ↓</a> · <a href="../daily/weekly/session/trend/exits/years.csv">Prodeje po letech ↓</a> · <a href="../daily/weekly/session/trend/exits/trades.csv">Obchody ↓</a></small>
+</section>
+<section id="weeklyReversals" hidden>
+<h2>Nákup při prudkém poklesu mezi pravidelnými obchody</h2>
+<p>Od prvního do pátého dne UTC po nákupu zkoušíme zachytit denní odraz na BTC, ETH, SOL, XRP nebo DOGE. Při prvním vhodném poklesu počkáme celou čtvrthodinu a lze nakoupit za nejvýše 1,25 % účtu. Hlavní signál má vždy přednost. Srovnání začíná v lednu 2022 a končí v listopadu 2026.</p>
+<p>V původní stupnici stačí pokles o 8 % za hodinu, 10 % za čtyři hodiny nebo zaostání o 4 procentní body za hodinovým průměrem osmi měn. Číslo ¾ nebo ½ snižuje všechny tři hranice. Násobek u objemu porovnává poslední čtvrthodinu s průměrem předchozích 96 čtvrthodin. Potvrzení vyžaduje růst a nadpoloviční podíl nákupů na obratu během čekání. Cíl 0,6 % spustí postupný prodej.</p>
+<div class="scroll"><table id="reversalWeekRows"></table></div>
+<small>Nové obchody posouvají šestidenní lhůtu pro půlnoční nákup. Ve čtyřech posledních řádcích se lhůta po novém typu obchodu nemění. Změny zisku oproti účtu 20 v USDT zahrnují i vliv rozdílných zůstatků a snížených limitů po stop-lossu. Nové obchody v posledních dvou sloupcích sledujeme při samostatném startu od ledna 2025 a v únoru až prosinci 2021.
+<a href="../daily/weekly/session/reversals/summary.csv">Všechny varianty ↓</a> · <a href="../daily/weekly/session/reversals/audit.csv">Dopady ↓</a> · <a href="../daily/weekly/session/reversals/independent/trades.csv">Pevný kalendář ↓</a></small>
+</section>
+<section id="weeklyOpportunity" hidden>
+<h2>Nákup po pohybu bitcoinu před šestým dnem</h2>
+<p>Na účtu 19 zkoušíme od třetího dne UTC po nákupu využít první výrazné zaostání měny za pohybem BTC. Pokud takový signál nepřijde, platí původní večerní pravidlo od šestého dne. Při stejném signálu srovnáváme výběr podle odhadované reakce, nejslabší měnu a BTC. Hlavní signály mají stále přednost.</p>
+<div class="scroll"><table id="opportunityRows"></table></div>
+<small>Od ledna 2022 do listopadu 2026 sledujeme 256 úplných týdnů. Přidané a ztracené výhry porovnávají týdny se ziskem proti účtu 19. Částka v USDT je součtem výsledků pouze nových vstupů po nákladech. Roční výnos a propad patří celému účtu.</small>
+<h3>Má smysl signál znovu ověřit před nákupem?</h3>
+<div class="scroll"><table id="opportunityDelay"></table></div>
+<p>Testujeme nákupy po růstu BTC. První kontrola ruší nákup, pokud cena od signálu už stoupla alespoň o 0,6 %. Druhá znovu počítá odchylku od očekávané reakce a požaduje, aby stále dosahovala 0,006 v logaritmickém výnosu. Oddělená ochrana sleduje stop-lossy nových nákupů zvlášť, takže nemění velikost následných hlavních pozic.</p>
+<small>Čekání jednu minutu používá zvolené podmínky plnění. Tři minuty zkoušíme vždy s běžnými náklady a pouze u nových nákupů. Výsledek nových nákupů skládáme za celé období. Tyto experimenty na virtuálních účtech neběží.
+<a href="../daily/weekly/opportunity/summary.csv">Účty ↓</a> · <a href="../daily/weekly/opportunity/weeks.csv">Týdny ↓</a> · <a href="../daily/weekly/opportunity/confirmation.csv">Ověření vstupu ↓</a> · <a href="../daily/weekly/opportunity/confirmed_trades.csv">Deník ↓</a></small>
+</section>
+<section id="consistency" hidden>
+<div class="row"><h2>Jak pravidelně účet vydělával?</h2>
+<select id="periodRule" aria-label="Strategie pro kalendář výnosů"><option value="original">Účet 16 · denní obchod</option><option value="both">Účet 16 · mediány knihy</option><option value="stress">Účet 16 · přísnější kniha</option><option value="strength">Účet 11 · hlavní signály</option></select></div>
+<p id="periodIntro"></p>
+<div class="scroll"><table id="monthMap" aria-label="Měsíční výnosy v procentech"></table></div>
+<div class="scroll"><table id="periodRows"></table></div>
+<h3>Co kdybychom minuli nejlepší dny?</h3>
+<div class="scroll"><table id="missedDays"></table></div>
+<small>Výnosy v tabulce vycházejí z nepřerušené simulace od ledna 2022 do listopadu 2026. Úsek od roku 2025 přebírá tehdejší kapitál a omezení po předchozích ztrátách. Při vynechání nejsilnějších dnů nastavíme jejich výnos na nulu a ostatní denní výnosy ponecháme. Zahrnujeme jen celé týdny od pondělí do neděle a celé měsíce.
+<a href="../daily/consistency/periods.csv">Týdny a měsíce ↓</a> · <a href="../daily/consistency/calendar.csv">Denní zůstatky ↓</a> · <a href="../daily/consistency/concentration.csv">Nejlepší dny ↓</a></small>
+<div id="annualPanel" hidden>
+<h3>Samostatné roční starty denní strategie</h3>
+<p id="annualCount"></p>
+<div class="scroll"><table id="annualRows"></table></div>
+<small>Každý měsíc začínáme znovu s 10 000 USDT na 12 měsíců. Období se překrývají, takže podíl úspěšných startů nelze číst jako pravděpodobnost budoucího úspěchu. Největší propad sleduje hodnotu účtu po minutách. <a href="../daily/consistency/windows.csv">Všechny roční starty ↓</a></small>
+</div></section>
+<section id="interest" hidden><h2>Pomohl po propadu BTC pokles počtu otevřených kontraktů?</h2>
+<p>Po rychlém poklesu BTC sledujeme nejslabší ze čtyř měn. Pokud počet jejích otevřených kontraktů za 15 minut klesl alespoň o 1 %, simulujeme nákup na spotovém trhu. Účet 16 dál běží bez tohoto filtru.</p>
+<div class="scroll"><table id="interestRows"></table></div>
+<small>Samostatné nákupy mají limit 125 USDT. Výsledek v USDT je součet po nákladech, vedle něj součet bez tří nejlepších nákupů. Na účtu mají hlavní signály přednost. Obě hranice propadu za pět minut se testují zvlášť a některé dny se překrývají.</small>
+<h3>Které obchody změnily zůstatek proti účtu 16?</h3>
+<div class="scroll"><table id="interestPnl"></table></div>
+<small>Rozdíl v USDT za celé období při filtru s čekáním 5 minut. Každý účet začíná s 10 000 USDT. Velikost dalších nákupů závisí na zůstatku a předchozích stop-lossech. Proto se mění i zisk z hlavních obchodů, ačkoli jejich signály zůstávají stejné.</small>
+<h3>Roční výnos celého účtu od ledna 2022 do listopadu 2026</h3>
+<div class="scroll"><table id="interestRates"></table></div>
+<small>Čekání trvá do nejbližší pětiminutové hranice včetně a dalších 5 nebo 10 minut. Varianta „Vynechat“ při splnění filtru vynechá večerní nákup. Poslední dva sloupce ukazují, co navíc přinesl nákup s filtrem po 5 minutách v procentních bodech ročně. Ve druhém srovnání vyřazujeme na obou stranách tři dny nejvýhodnější pro filtr.
+<a href="../daily/open-interest/combined-0.01.csv">Propad o 1 % ↓</a> · <a href="../daily/open-interest/combined-0.005.csv">Propad o 0,5 % ↓</a></small>
+</section>
+<section id="bookRisk" hidden><h2>Kolik z plánu by šlo nakoupit?</h2>
+<p id="bookPeriod"></p>
+<div class="scroll"><table id="bookLimits"></table></div>
+<p>Počet omezení ukazuje, kdy hloubka knihy snížila limit hlavního nákupu po započtení obratu. Využití je poměr celkových útrat k plánovaným částkám hlavních nákupů. Výnos a propad zahrnují i večerní obchody. Přísná varianta používá 10. percentil hloubky a 90. percentil rozpětí každé měny.</p>
+<h3>Doplnění hlavního nákupu ve druhé minutě</h3>
+<div class="scroll"><table id="bookRetries"></table></div>
+<p id="bookPairs"></p>
+<small>Horní tabulka nakupuje hlavní pozice s minutovým zpožděním. Spodní začíná hned v první minutě a při nedostatečné hloubce může provést jeden další nákup ve druhé minutě. Porovnávejte vždy varianty se stejným časem vstupu. Výnosy končí v listopadu 2026.
+<a href="../daily/book-stress/book.csv">Vzorek knihy ↓</a> · <a href="../daily/book-stress/trades.csv">Limity ↓</a> · <a href="../daily/book-stress/retry.csv">Doplnění ↓</a> · <a href="../daily/book-stress/paired.csv">Dvojice snímků ↓</a></small></section>
+<section id="positionRisk" hidden><h2>Kolik vyčlenit na večerní nákup?</h2>
+<p id="eveningImpact"></p>
+<div class="scroll"><table id="sizingRows"></table></div>
+<p>Účet 16 používá limit 1,25 % pro každý večerní nákup. Další varianty testují změnu jen po propadu dané měny o alespoň 8 % v předchozím dni UTC. Vyšší nákup znamená až o polovinu vyšší plánovanou částku při zachování stropu na měnu a celý účet. Po stop-lossu má přednost původní snížený limit.</p>
+<small>Roční výnosy, propad a počty dní končí v listopadu 2026. Poslední dva sloupce ukazují celkové výnosy kratších kontrolních období. Řádky se zvýšeným rizikem jsou historické testy.
+<a href="../daily/btc-lead/fall/turn/size.csv">Výsledky ↓</a> · <a href="../daily/btc-lead/fall/turn/size_years.csv">Po letech ↓</a> · <a href="../daily/btc-lead/fall/turn/size_trades.csv">Obchody ↓</a></small></section>
+<section id="eveningRank" hidden><h2>Co přinesl častější zisk?</h2>
+<p id="rankImpact"></p>
+<div class="scroll"><table id="rankRows"></table></div>
+<p>Všechny varianty mají stejná pravidla jako účet 16 kromě výběru jedné ze čtyř měn v 19.30 UTC. Modely se každý měsíc učí z výsledků předchozích večerů po nákladech. U třetího modelu omezujeme vliv extrémů pouze při učení.</p>
+<small>Počty dnů a roční výnos platí pro celý účet od ledna 2022 do listopadu 2026. Sloupec Večery ukazuje složený výnos večerních vstupů za celé období. Poměr porovnává velikost průměrné večerní ztráty s průměrným večerním ziskem v procentech účtu. Rozdíl ročních výnosů vůči účtu 16 vynechává tři dny nejvýhodnější pro daný model. Prosinec uvádí výnos za 18 dní.
+<a href="../daily/evening-rank/summary.csv">Výsledky ↓</a> · <a href="../daily/evening-rank/audit.csv">Zisky a ztráty ↓</a> · <a href="../daily/evening-rank/december_trades.csv">Prosincové obchody ↓</a></small></section>
+<section id="bidTest" hidden><h2>Vyplatilo se čekat na levnější večerní nákup?</h2>
+<p>Od 19.47 do 19.56 UTC zkoušíme nakoupit 0,15 % pod závěrem minuty 19.45. Pokud se limit nevyplní, po minutě na zrušení následuje pokus za tržní cenu v 19.57. Stejný čas používá i samotný odklad. Účet 16 v provozu nakupuje dál podle původního pravidla.</p>
+<div class="scroll"><table id="bidAccount"></table></div>
+<small id="bidSource"></small>
+<h3>Samostatné večerní nákupy s limitem 125 USDT</h3>
+<div class="scroll"><table id="bidCosts"></table></div>
+<small>Součty v USDT za leden 2022 až listopad 2026 zachovávají počty, velikosti a časy plnění dané varianty. Hrubý výsledek odstraňuje poplatky a skluz jen pro rozklad nákladů. Částečně vyplněný limit už nedoplňujeme.
+<a href="../daily/evening-bid/checked.csv">Celý účet ↓</a> · <a href="../daily/evening-bid/costs.csv">Náklady ↓</a> · <a href="../daily/evening-bid/seconds.csv">Ověřené objemy ↓</a></small>
+<h3>Odkud pochází rozdíl v USDT?</h3>
+<div class="scroll"><table id="bidEffects"></table></div>
+<small>U každé dvojice nejdřív počítáme se stejnou částkou podle menšího nákupu. Změnu nakoupeného množství oceníme původní prodejní cenou po nákladech. Pak zohledníme novou prodejní cenu. Zbytek připadá na rozdílné částky a neuskutečněné nákupy. Tento rozklad vysvětluje výsledek zpětně. Původní prodej mohl proběhnout ještě před pozdějším nákupem.</small>
+</section>
+<section id="adaptiveTarget" hidden><h2>Kdy vybrat večerní zisk?</h2>
+<p>Od ledna 2022 do listopadu 2026 měníme pouze cílový růst ceny večerní pozice. Účet 16 používá 0,60 %. Proměnlivý cíl vybíráme v 19.30 UTC podle kolísání ceny za posledních 24 hodin. Prodej začíná po potvrzení na konci minuty a probíhá po částech.</p>
+<div class="scroll"><table id="profitAccounts"></table></div>
+<small>Poslední sloupec ukazuje, jak se mění rozdíl ročního výnosu oproti účtu 16 při opakovaném výběru tříměsíčních bloků. Uvádíme 5. až 95. percentil v procentních bodech. Rozmezí zahrnující nulu připouští zlepšení i zhoršení.</small>
+<h3>Kolik zůstane po odečtení nákladů</h3>
+<p id="profitSample"></p>
+<div class="scroll"><table id="profitCosts"></table></div>
+<p id="profitCheck"></p>
+<small>Proměnlivý cíl zatím nepoužíváme. <a href="../daily/adaptive-target/summary.csv">Celé účty ↓</a> · <a href="../daily/adaptive-target/audit.csv">Náklady ↓</a> · <a href="../daily/adaptive-target/matched.csv">Jednotlivé nákupy ↓</a></small>
+</section>
+<section id="entryModel" hidden><h2>Nakoupit teď, nebo počkat?</h2>
+<p>V šesti časech postupně odhadujeme, jestli je lepší přijmout aktuální signál. Bez dřívějšího vstupu zůstává poslední možnost v 19.45 UTC. Model pro každý měsíc zná jen výsledky starších měsíců. První trénink využívá rok 2022, srovnání začíná v lednu 2023 a končí v listopadu 2026.</p>
+<div class="scroll"><table id="modelAccounts"></table></div>
+<small>Celý účet začíná s 10 000 USDT, při přepočtu od roku 2025 znovu se stejnou částkou. Sledujeme největší propad uvnitř dne i propad měřený pouze podle večerních zůstatků. Varianta s rezervou vyžaduje odhadovanou výhodu přes 0,1 % rozpočtu.</small>
+<h3>Samostatné nákupy do 125 USDT</h3>
+<div class="scroll"><table id="modelRandom"></table></div>
+<p id="randomNote"></p>
+<h3>Vliv jednoho stop-lossu na propad účtu</h3>
+<div class="scroll"><table id="modelRisk"></table></div>
+<small>Dne 24. 11. 2024 skončil doplňkový nákup XRP ztrátou a prodloužil omezení velikosti dalšího nákupu. Zkoušíme oddělit ochranu hlavních a doplňkových pozic nebo vrátit jen pro tento den původní večerní pravidlo. Jde o zpětné vysvětlení rozdílu. Model v provozu nepoužíváme.
+<a href="../daily/entry-clock/learn/summary.csv">Účty ↓</a> · <a href="../daily/entry-clock/learn/random.csv">Náhodné rozvrhy ↓</a> · <a href="../daily/entry-clock/learn/diagnostic.csv">Kontrola propadu ↓</a></small>
+</section>
+<section id="entryClock" hidden><h2>Kdy během dne zkusit doplňkový nákup?</h2>
+<p>V každé variantě si bot 15 minut před plánovaným nákupem vybere nejslabší ze čtyř měn podle posledních čtyř hodin. Pravidla prodeje, velikost nákupu i přednost hlavního signálu se nemění. Porovnáváme leden 2022 až listopad 2026.</p>
+<div class="scroll"><table id="clockAccounts"></table></div>
+<small>U doplňkových nákupů vynecháváme všechny dny s rozdíly v datech pro libovolnou měnu, výpadky a následující dny. Proto se výsledky pro 19.45 UTC mírně liší od původní simulace. Poslední sloupec skládá jen výnosy doplňkových nákupů.</small>
+<h3>Samostatné nákupy ve stejných dnech</h3>
+<p id="clockSample"></p>
+<div class="scroll"><table id="clockPairs"></table></div>
+<small>Částky v USDT jsou součty za celé období. Hrubý výsledek zachovává nakoupené množství i čas prodeje a odečítá vliv poplatků a skluzu.
+<a href="../daily/entry-clock/summary.csv">Účty ↓</a> · <a href="../daily/entry-clock/common.csv">Stejné dny ↓</a> · <a href="../daily/entry-clock/matched.csv">Jednotlivé nákupy ↓</a></small>
+</section>
+<section id="learnedExit" hidden><h2>Pomohl model poznat, kdy prodat?</h2>
+<p>Po jedné, dvou a třech hodinách od plánovaného večerního vstupu model vyhodnocuje otevřené pozice. Odhaduje, zda dřívější prodej vydělá víc než čekání podle původních pravidel. Každý měsíc se učí jen z dřívějších měsíců.</p>
+<div class="scroll"><table id="learningSales"></table></div>
+<small>Počty dnů, roční výnosy a propad patří celému účtu. Poslední sloupec sčítá samostatné večerní nákupy s limitem 125 USDT od ledna 2022 do konce listopadu 2026. Varianta s rezervou vyžaduje odhad přínosu nad 0,1 % vložené částky.</small>
+<p id="learningAccuracy"></p>
+<h3>Kolik prostoru ke zlepšení zbývá při stejném čase nákupu?</h3>
+<p><b>Zpětný výběr se znalostí budoucnosti.</b> U každého večerního signálu jsme spočítali nejlepší možný výsledek z testovaných variant. Tato čísla slouží jen k posouzení limitů strategie. Bot budoucí ceny nezná.</p>
+<div class="scroll"><table id="learningCeiling"></table></div>
+<small>Výsledky v USDT po nákladech. Zkoušíme ETH, SOL, XRP a DOGE ve stejný večer a čtyři pravidla prodeje včetně původního. Při výběru měny vyžadujeme nákup vždy, když se mohl vyplnit. Dny bez výhry jsou ty, kdy žádná kombinace neskončila v plusu. Řádek se stejnou částkou zahrnuje pouze dny, kdy každá ze čtyř měn umožnila nákup za 125 USDT. Rok 2026 končí listopadem.
+<a href="../daily/exit-learning/summary.csv">Simulace účtu ↓</a> · <a href="../daily/exit-learning/scores.csv">Odhady ↓</a> · <a href="../daily/exit-learning/hindsight.csv">Zpětný výběr ↓</a></small>
+</section>
+<section id="exitTime" hidden><h2>Co se stane po dosažení cíle 0,6 %?</h2>
+<p id="saleTiming"></p>
+<div class="scroll"><table id="saleRows"></table></div>
+<small>Počty dnů, roční výnosy a propad patří celému účtu. Poslední tři sloupce ukazují samostatné večerní obchody s limitem 125 USDT. Rozdíl měříme proti pěti částem. Poslední sloupec vynechává tři dny nejvýhodnější pro změnu. Časové varianty vybírají zisk jako původní účet, dokud nenastane dřívější prodej.</small>
+<p id="saleCosts"></p>
+<small>Živý virtuální účet 17 vyžaduje při prodeji celé pozice i dostatečnou hloubku knihy. V historických minutových datech ji neznáme. <a href="../reversal/paper.html#quickProfitPanel">Srovnání v provozu →</a> · <a href="../daily/evening-time/summary.csv">Celý účet ↓</a> · <a href="../daily/evening-time/matched.csv">Stejné nákupy ↓</a></small>
+</section>
+<section id="partialExit" hidden><h2>Má smysl prodat jen polovinu?</h2>
+<p>Po růstu o 0,6 % zkoušíme prodat polovinu večerní pozice. Zbytek můžeme držet do časového výstupu nebo začít prodávat, když cena odevzdá polovinu dosavadního růstu. Poslední dva řádky vyžadují i růst za pět minut a alespoň 55 % obratu na uvedené straně.</p>
+<div class="scroll"><table id="partialRows"></table></div>
+<small>Večery jsou složený výnos večerních vstupů za leden 2022 až listopad 2026. Poslední dva sloupce ukazují, kolik USDT by změna prodeje přidala při totožných nákupech s limitem 125 USDT. Poslední sloupec vynechává tři nejpříznivější dny pro danou změnu.
+<a href="../daily/evening-exit/summary.csv">Výsledky ↓</a> · <a href="../daily/evening-exit/matched.csv">Stejné nákupy ↓</a></small></section>
+<section id="wider" hidden><h2>Odrazy na dalších 24 měnách</h2>
+<p>Při prudkém výprodeji s alespoň čtyřnásobným obratem může nákup po poklesu nahradit večerní obchod. Testujeme tři skupiny po osmi měnách a jejich kombinaci. Hlavní signály mají stále přednost.</p>
+<div class="scroll"><table id="widerRows"></table></div>
+<p id="widerSkip"></p>
+<small>Nové dny počítají jen vstupy na přidaných měnách. Rozdíl ročních výnosů vůči účtu 16 vynechává tři dny nejvýhodnější pro změnu. Neprodané zbytky mají v simulaci nulovou hodnotu. Období končí v listopadu 2026. Jde o vývojové testy.
+<a href="../daily/wider-reversal/summary.csv">Výsledky ↓</a> · <a href="../daily/wider-reversal/trades.csv">Obchody ↓</a> · <a href="../daily/wider-reversal/omissions.csv">Náhodná vynechání ↓</a> · <a href="../daily/wider-reversal/december_dates.csv">Prosincové signály ↓</a></small></section>
+<section id="response" hidden><h2>Dohánějí ostatní měny pohyb bitcoinu?</h2>
+<p>Po prudkém pohybu BTC při vysokém objemu hledáme měnu, která za svou obvyklou reakcí zaostává alespoň o 0,6 procentního bodu a dvě směrodatné odchylky. Vztah k bitcoinu odhadujeme z 288 předchozích pětiminutových výnosů. Porovnáváme období od ledna 2022 do listopadu 2026.</p>
+<h3>Stejný čas nákupu a stejných 125 USDT</h3>
+<div class="scroll"><table id="responsePairs"></table></div>
+<small>Součty po nákladech zahrnují jen situace, kdy šlo nakoupit za celou částku ve všech pěti měnách. Sloupec „Jiná volba“ počítá případy, kdy se vybraná měna lišila od nejslabší podle prostého pětiminutového výnosu. První signál dne může nastat při růstu i poklesu.</small>
+<h3>Co se změní na denním účtu</h3>
+<div class="scroll"><table id="responseAccounts"></table></div>
+<p>První vyhovující signál dne nahrazuje večerní nákup. Hlavní signály mají stále přednost. Novou pozici prodáváme po 210 minutách, při zásahu ochrany nebo před hlavním nákupem. Jedna varianta vybírá zisk také po růstu o 0,6 %.</p>
+<small>Poslední sloupec porovnává roční výnos s kontrolou, která při stejném signálu vynechá večerní nákup a ponechá peníze na účtu. Rozdíl zahrnuje i dopad na pozdější obchody. Pravidlo zůstává ve výzkumu.
+<a href="../daily/btc-lead/response/checks.csv">Stejné nákupy ↓</a> · <a href="../daily/btc-lead/response/summary.csv">Účty ↓</a> · <a href="../daily/btc-lead/response/stress.csv">Srovnání s hotovostí ↓</a></small>
+</section>
+<section id="impulses" hidden><h2>Vyplatil se nákup po rychlém poklesu BTC?</h2>
+<p id="impulseScreen"></p>
+<p>Při prvním poklesu BTC o alespoň 1 % za pět minut s dvojnásobným obratem a převahou prodejců vybereme nejslabší z ETH, SOL, XRP a DOGE. Přísnější varianta vyžaduje, aby vybraná měna klesla více než BTC. Hlavní signály mají stále přednost.</p>
+<div class="scroll"><table id="impulseRows"></table></div>
+<p id="impulseControl"></p>
+<small>Roční výnosy a propad vycházejí z historie do listopadu 2026. Poslední sloupec ukazuje samostatný výsledek od 1. do 18. prosince 2026. Pravidla jsme hledali na stejných datech, takže výsledek může být příliš optimistický.
+<a href="../daily/btc-lead/fall/combined.csv">Denní účet ↓</a> · <a href="../daily/btc-lead/fall/control.csv">Vynechání nákupu ↓</a> · <a href="../daily/btc-lead/fall/years.csv">Jednotlivé roky ↓</a> · <a href="../daily/btc-lead/fall/december/trades.csv">Prosincové obchody ↓</a></small></section>
+<section id="turnPanel" hidden><h2>Pomohlo počkat na obrat?</h2>
+<p>Porovnáváme stejné výprodeje, při kterých vybraná měna klesla více než BTC. Po výprodeji vždy vynecháme večerní nákup. Čekáme nejvýše 15 minut, dokud BTC i vybraná měna společně nerostou. Přísnější varianta navíc vyžaduje převahu kupujících na obou trzích. Původní hlavní signály zůstávají aktivní.</p>
+<div class="scroll"><table id="turnRows"></table></div>
+<p id="turnImpact"></p>
+<small>Část „Bez 3 dní“ ukazuje rozdíl ročního výnosu v procentních bodech vůči vynechání nákupu po odebrání tří nejpříznivějších dní pro danou změnu. Rok 2021 zahrnuje únor až prosinec. Při kontrole pouze z minutových dat se výběr měny a limity dodatečných nákupů počítají bez porovnání s čtvrthodinami.
+<a href="../daily/btc-lead/fall/turn/summary.csv">Výsledky ↓</a> · <a href="../daily/btc-lead/fall/turn/sensitivity.csv">Citlivost ↓</a> · <a href="../daily/btc-lead/fall/turn/minutes.csv">Minutová kontrola ↓</a></small></section>
+<section id="retry" hidden><h2>Pomohl druhý pokus o nákup?</h2>
+<p>Večerní pravidla jsou stejná jako na účtu 14. U hlavního signálu porovnáváme původní čekání jednu minutu, nákup v první minutě a doplnění nevyužitého rozpočtu ve druhé minutě po částečném nákupu. Účet 15 zkouší doplnění s původní velikostí. Vyšší částky při růstu zůstávají historickým testem.</p>
+<div class="scroll"><table id="retryRows"></table></div>
+<p id="retryImpact"></p>
+<p id="retryDepth" hidden></p>
+<small>Historické plnění odhadujeme z minutových cen a objemů do listopadu 2026. V živé simulaci rozhoduje skutečný čas přijetí knihy. Po opožděném prvním nákupu se další pokus nekoná. <a href="../daily/retry/summary.csv">Výsledky ↓</a> · <a href="../daily/retry/purchases.csv">Doplněné nákupy ↓</a> · <a href="../daily/retry/sensitivity.csv">Citlivost ↓</a></small></section>
+<section id="morning" hidden><h2>Vyplatilo se nakoupit po průrazu ranního pásma?</h2>
+<p>Od 08.00 UTC do večerního výběru sledujeme překonání ranního maxima nebo návrat nad ranní minimum. U variant s potvrzením musí zároveň převážit kupující a obrat dosáhnout alespoň dvojnásobku obvyklé hodnoty. Sloupce s částkami v USDT zahrnují jen nové obchody. Roční výnos a počet ziskových dní se vztahují na celý virtuální účet.</p>
+<div class="scroll"><table id="morningRows"></table></div>
+<small>Od ledna 2022 do listopadu 2026. Cíl 0,6 % spouští prodej před náklady, nejpozději se začne prodávat po 3,5 hodinách. Druhá varianta čeká až na závěr dne UTC. Obě umožňují dřívější prodej při stop-lossu nebo při novém hlavním signálu. Hrubý výsledek používá stejná množství a okamžiky obchodů bez poplatků a skluzu.
+<a href="../daily/morning/costs.csv">Náklady ↓</a> · <a href="../daily/morning/combined.csv">S cílem ↓</a> · <a href="../daily/morning/close/combined.csv">Do závěru dne ↓</a></small></section>
+<section id="execution" hidden><h2>Kolik času dát nákupu?</h2>
+<p>Tento test počítá vstup po sekundách od desáté sekundy po plánovaném čase. Pracuje se stejnými 330 příležitostmi na osmi párech. K prodeji používá minutové objemy.</p>
+<div class="scroll"><table id="entryRows"></table></div>
+<small>Poslední sloupec ukazuje podíl využitého rozpočtu. Větší nákup zvyšuje váhu pouze u růstových obchodů, až o polovinu. Dvanáctý účet ponechává původní velikost a kontroluje skutečnou knihu jednou za minutu, takže jeho plnění se bude lišit.</small></section>
+<section><h2>Omezení výsledků</h2>
+<p id="costs"></p><p id="checks"></p><p id="later"></p>
+<small>Jde o vývojové testy na známých datech. Historická hloubka knihy není k dispozici. Skutečné virtuální obchody z veřejné knihy se evidují odděleně.</small></section>
+<footer class="row"><a href="../reversal/paper.html">Živé virtuální účty →</a><a href="summary.csv">Všechny scénáře ↓</a><a href="checks.csv">Starší období a jiné měny ↓</a></footer>
+</main>
+<script>
+const data=__DATA__,id=x=>document.getElementById(x),names=['Síla růstu BTC','Prodej s předstihem','Držení BTC'],keys=['both','fixed','btc'],colors=['#73e8c3','#90afff','#f4bd63'];
+const fmt=(x,n=0)=>x.toLocaleString('cs-CZ',{minimumFractionDigits:n,maximumFractionDigits:n}),pct=x=>(x>0?'+':'')+fmt(x*100,2)+' %';
+let sets;
+function table(node,header,rows){
+ id(node).innerHTML='<thead><tr>'+header.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody>';
+}
+function paint(){
+ const k=+id('month').value,wide=id('chart').clientWidth>610,w=wide?910:510,h=wide?260:285;
+ id('chart').setAttribute('viewBox','0 0 '+w+' '+h);
+ const max=Math.ceil(Math.max(...sets.flatMap(s=>s.bal))/5000)*5000,x=i=>64+(w-76)*i/59,y=v=>h-31-(h-48)*v/max;
+ let html='';
+ for(let v=0;v<=max;v+=5000)html+='<path stroke="#304050" d="M64 '+y(v)+' H'+(w-12)+'"/><text fill="#aabfcb" text-anchor="end" x="56" y="'+(y(v)+4)+'" font-size="13">'+fmt(v)+'</text>';
+ for(let i=0;i<59;i+=12)html+='<text x="'+x(i)+'" y="'+(h-7)+'" fill="#aabfcb" font-size="14">'+(2022+i/12)+'</text>';
+ html+='<path stroke="#aabfcb" stroke-dasharray="3 4" d="M'+x(k)+' 12 V'+(h-31)+'"/>';
+ for(const i of [2,1,0])html+='<polyline stroke="'+colors[i]+'" fill="none" stroke-width="'+(i?2.3:3.3)+'" points="'+sets[i].bal.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/><circle cx="'+x(k)+'" cy="'+y(sets[i].bal[k])+'" r="4" fill="'+colors[i]+'"/>';
+ id('chart').innerHTML=html;
+ id('date').textContent=k?((k-1)%12+1)+' / '+(2022+Math.floor((k-1)/12)):'Začátek';
+ id('month').setAttribute('aria-valuetext',id('date').textContent);
+ id('marks').innerHTML=sets.map((s,i)=>'<span style="color:'+colors[i]+'">'+names[i]+' '+fmt(s.bal[k])+'</span>').join('');
+}
+function render(mode){
+ const d=data[mode];sets=keys.map(k=>d[k]);
+ if(d.frequency){
+  id('frequency').hidden=false;
+  const labels={original:'Síla růstu BTC',leader:'Večer nejsilnější',laggard:'Večer nejslabší',dip2:'Pokles 2 %',dip3:'Pokles 3 %',dip4:'Pokles 4 %',recovery:'Odraz s převahou nákupů',absorb:'Odraz při prodejním tlaku'};
+  table('activity',['Varianta','Obchodní dny','Ročně','Max. propad','Dodatečné dny celkem'],Object.entries(d.frequency.models).map(([k,[days,rate,loss,extra]])=>[labels[k],fmt(days),pct(rate),fmt(100*loss,2)+' %',k==='original'?'—':pct(extra)]));
+  const periods={all:'Všechny starty',recent:'Od ledna 2025',down_week_month:'BTC klesá za týden i měsíc',down_week_month20:'Týden v minusu, měsíc ≤ −20 %'};
+  table('waiting',['Situace při spuštění','Startů','Medián ve dnech','Do 7 dnů','Do 30 dnů'],Object.entries(d.frequency.waits).map(([k,[count,days,p7,p30]])=>[periods[k],fmt(count),fmt(days,1),fmt(p7*100,1)+' %',fmt(p30*100,1)+' %']));
+ }
+ id('daily').hidden=!d.daily?.length;
+ id('eveningCosts').textContent='';
+ if(d.eveningCosts){
+  const [count,gross,fees,slip,net]=d.eveningCosts;
+  id('eveningCosts').textContent='Večerní výběr s hranicí +0,6 % měl '+fmt(count)+' nákupů. Výsledek před náklady činil '+fmt(gross,2)+' USDT. Po odečtení poplatků '+fmt(fees,2)+' USDT a skluzu '+fmt(slip,2)+' USDT vyšel na '+fmt(net,2)+' USDT. Částky vycházejí ze skutečné velikosti simulovaných pozic v kombinovaném účtu.';
+ }
+ if(d.daily?.length){
+  table('dailyRows',['Výběr','Dřívější prodej','Ziskové dny / aktivní','Úspěšnost','Ročně','Max. propad','Dodatečné dny celkem'],
+   d.daily.map(([rule,take,n,w,rate,loss,extra])=>[rule==='evening'?'Večer':'Model',take?pct(take):'Bez cíle',
+    fmt(w)+' / '+fmt(n),n?fmt(100*w/n,1)+' %':'—',pct(rate),fmt(100*loss,2)+' %',pct(extra)]));
+ }
+ id('switchTest').hidden=!d.switchTest;
+ if(d.switchTest){
+  const {day,relative,rows,streak}=d.switchTest;
+  id('streak').textContent=streak?'U varianty s předností původního signálu trvala nejdelší série ztrát '+streak.length+' dní v řadě ('+streak.start+' až '+streak.end+' UTC). Za tu dobu se hodnota účtu změnila o '+pct(streak.net)+'.':'';
+  table('priorityRows',['Večerní pozice','Období','Ziskové dny / aktivní','Ročně','Max. propad','Večerní vstupy'],
+   rows.map(([mode,period,n,w,rate,loss,extra])=>[mode==='1'?'Uvolnit':'Ponechat',period==='full'?'Od 2022':'Od 2025',
+    fmt(w)+' / '+fmt(n),pct(rate),fmt(100*loss,2)+' %',pct(extra)]));
+  id('paired').textContent='Za celé období činí rozdíl konečných zůstatků '+pct(relative[0])+' ve srovnání s původním denním účtem. Po vynechání dne '+day+' činí '+pct(relative[1])+', po vynechání tří nejpříznivějších dnů '+pct(relative[2])+'.';
+ }
+ id('dailyChecks').hidden=!d.dailyChecks;
+ if(d.dailyChecks){
+  const {widths,stops,dec}=d.dailyChecks;
+  table('poolTest',['Počet měn','Ziskové dny / aktivní','Ročně od 2022','Ročně od 2025','Nové obchody'],
+   widths.map(([w,n,v,rate,recent,extra])=>[w?fmt(w):'Původní účet 14',fmt(v)+' / '+fmt(n),pct(rate),pct(recent),w?pct(extra):'—']));
+  const [wins,filled,net,btc,bal,gross,fees,slip]=dec;
+  id('decResult').textContent='Oba denní účty měly v historické simulaci shodné signály. Počet ziskových obchodů byl '+fmt(wins)+' z '+fmt(filled)+'. Zůstatek z počátečních 10 000 USDT činil '+fmt(bal,2)+' USDT ('+pct(net)+'). Držení BTC za celý účet vyšlo na '+pct(btc)+'. Bot použil na večerní nákup nejvýše 2,5 % účtu.';
+  id('decCosts').textContent='Výsledek před náklady činil '+fmt(gross,2)+' USDT. Poplatky představovaly '+fmt(fees,2)+' USDT a skluz '+fmt(slip,2)+' USDT.';
+  table('stopTest',['Stop-loss','Zásahy','Nejhorší večer','Ročně společně','Ročně odděleně','1.–18. prosince'],
+   stops.map(([s,h,w,r,sep,dec])=>[fmt(s*100,1)+' %',fmt(h),pct(w),pct(r),pct(sep),pct(dec)]));
+ }
+ id('passive').hidden=!d.passive;
+ if(d.passive){
+  const {rows,n,positive}=d.passive;
+  const names={quarter:'Po 15 min',plain:'Po 2 min',relative:'Podle trhu'};
+  id('passiveCount').textContent='Počet ziskových variant od ledna 2022 do listopadu 2026 při zvoleném plnění byl '+positive+' z '+n+'. Každý den s více nákupy se počítá pouze jednou.';
+  table('passiveRows',['Obnova ceny','Cíl','Ziskové dny / aktivní','Úspěšnost','Prům. zisk','Prům. ztráta','Celkem'],
+   rows.map(([k,hold,t,days,wins,win,loss,net])=>[names[k]+(hold?' · prodej po '+hold+' min':''),pct(t),
+    fmt(wins)+' / '+fmt(days),fmt(100*wins/days,1)+' %',fmt(100*win,4)+' %',fmt(100*loss,4)+' %',pct(net)]));
+ }
+ id('premium').hidden=!d.premium;
+ if(d.premium){
+  const labels={original:'Účet 14',fixed20:'Pevný rozdíl',scaled2:'Odchylka 2×',scaled3:'Odchylka 3×',scaled5:'Odchylka 5×'};
+  table('premiumRows',['Hranice','Nové vstupy','Ziskové dny / aktivní','Ročně od 2022','Ročně od 2025','Rozdíl bez 3 dní'],
+    d.premium.map(([k,count,wins,n,rate,recent,diff])=>[labels[k],fmt(count),fmt(wins)+' / '+fmt(n),pct(rate),pct(recent),k==='original'?'—':pct(diff)]));
+ }
+ id('weekly').hidden=!d.weekly;
+ if(d.weekly){
+  const c=d.weekly,labels={selective:'11 · Výběrový',daily:'16 · Denní',rolling:'18 · Týdenní',sunday:'Jen v neděli',up:'Růst BTC + neděle',first:'Oba směry + neděle',up_only:'Jen růst BTC',first_only:'Oba směry bez nedělního doplnění'};
+  table('weeklyActivity',['Varianta','Aktivní týdny','Ziskové','Ztrátové','Nejdelší pauza ve dnech','Prázdné úseky'],
+   c.rows.map(([k,n,a,w,l,m,e,s])=>[labels[k],fmt(a)+' / '+fmt(n),fmt(w),fmt(l),fmt(m),fmt(e)+' / '+fmt(s)]));
+  table('weeklyReturns',['Varianta','Ročně od 2022','Ročně od 2025','Max. propad','Doplňkové obchody celkem'],
+   c.rows.map(r=>[labels[r[0]],pct(r[8]),pct(r[10]),fmt(r[9]*100,2)+' %',pct(r[11])]));
+  id('weeklyChange').textContent='Rozdíl v ročním výnosu mezi účty 18 a 16 činí '+fmt(c.delta*100,2)+' procentního bodu. Při opakovaném výběru tříměsíčních bloků se prostředních 90 % rozdílů pohybovalo od '+fmt(c.low*100,2)+' do '+fmt(c.high*100,2)+' procentního bodu. Jde o vývojovou simulaci.';
+ }
+ id('weeklyWindows').hidden=!d.weeklyWindows;
+ if(d.weeklyWindows){
+  const c=d.weeklyWindows, label=r=>({rolling:'18 · Sedmý den',clock:'Podle času',reserve:'19 · Šestý den'}[r[1]])+(r[0]==='stress'?' + kniha':'');
+  table('weeklySpacing',['Varianta','Ročně','Max. propad','Ziskové týdny','Odstupy nad 168 h','Nejdelší v h'],
+   c.rows.map(r=>[label(r),pct(r[2]),fmt(r[3]*100,2)+' %',fmt(r[4])+' / '+fmt(r[5]),fmt(r[6]),fmt(r[7],1)]));
+  table('weeklyAnnual',['Varianta','V zisku','Medián','Nejslabší rok','Splněný cíl','Do 168 h','V zisku bez 3 dní','Doplňky v zisku'],
+   c.rows.map(r=>[label(r),fmt(r[8]),pct(r[9]),pct(r[10]),...r.slice(11).map(x=>fmt(x))]));
+  const early=c.other.find(r=>r[0]==='2021'&&r[1]==='reserve'),dec=c.other.find(r=>r[0]==='2026'&&r[1]==='reserve');
+  id('weeklyOutside').textContent='Samostatně od února do prosince 2021 dosáhl účet 19 výnosu '+pct(early[2])+'. V tomto období chybělo 68 dnů pro doplňkové nákupy kvůli kvalitě dat. Odstup překročil týden '+fmt(early[3])+'× a dosáhl až '+fmt(early[4],2)+' hodiny. Od 1. do 18. prosince 2026 vyšel výnos na '+pct(dec[2])+'. Oba výnosy uvádíme bez přepočtu na rok.';
+ }
+ id('weeklyExecution').hidden=!d.weeklyExecution;
+ if(d.weeklyExecution){
+  const c=d.weeklyExecution,labels={reference:'Výchozí test',buffer:'Stop-loss se skluzem',observed:'Závěry minut',both:'Obě změny',first:'Obě změny · bez odkladu',last:'Obě změny · odklad 2 min',price:'Bez knihy',median:'Medián knihy',stress:'Slabší kniha'};
+  table('executionLimits',['Varianta','Ročně od 2022','Ročně od 2025','Max. propad','Stop-lossy','Změněné pozice','Ziskové týdny'],
+    c.rows.map(([k,a,b,x,n,m,w])=>[labels[k],pct(a),pct(b),fmt(x*100,2)+' %',fmt(n),fmt(m),fmt(w)]));
+  id('quoteTimes').textContent='Ve vzorku z 18. a 19. prosince 2026 jsme zachytili '+fmt(c.count)+' prvních použitelných snímků po začátku čtvrthodiny. Medián zpoždění byl '+fmt(c.median,2)+' s. Zkoušíme medián, 90. percentil, nejdelší prodlevu zaokrouhlenou na sekundy nahoru a zvlášť 90 sekund. Ověřili jsme '+fmt(c.verified)+' tříminutových úseků proti minutovým archivům.';
+  table('executionPrices',['Odklad','Odhad knihy','Ročně od 2022','Ročně od 2025','Max. propad','Ziskové týdny','Omezené','Bez obchodu v minulé sekundě'],
+    c.priced.map(([s,k,a,b,x,w,n,v])=>[fmt(s)+' s',labels[k],pct(a),pct(b),fmt(x*100,2)+' %',fmt(w),fmt(n),fmt(v)]));
+ }
+ id('weeklyRetry').hidden=!d.weeklyRetry;
+ if(d.weeklyRetry){
+  const c=d.weeklyRetry,labels={none:'Bez doplnění',all:'Všechny páry',ada:'Jen ADA',others:'Kromě ADA'};
+  const points=x=>(x>0?'+':'')+fmt(x*100,2)+' p. b.';
+  table('retryTable',['Kniha','Dokoupit','Počet','Ročně od 2022','Ročně od 2025','Max. propad','Ziskové týdny','Rozdíl','Bez 3 dnů'],
+    c.rows.map(([b,k,n,a,r,x,w,d,e])=>[b==='median'?'Medián':'Horší',labels[k],fmt(n),pct(a),pct(r),fmt(x*100,2)+' %',fmt(w),points(d),points(e)]));
+  table('retryPairs',['Od roku','Scénářů','Vyšší výnos','Nejmenší rozdíl','Medián','Největší rozdíl','Méně ziskových týdnů','Stejně','Více'],
+    c.samples.map(([p,n,u,l,m,h,a,b,c])=>[p==='full'?'2022':'2025',fmt(n),fmt(u),points(l),points(m),points(h),fmt(a),fmt(b),fmt(c)]));
+ }
+ id('weeklySession').hidden=!d.weeklySession;
+ if(d.weeklySession){
+  const c=d.weeklySession,labels={main:'Pouze hlavní',extra:'Pouze doplňkové',mixed:'Oba typy'};
+  table('sessionSource',['Od roku','Nákupy','Týdnů','Ziskové','Hlavní · USDT','Doplňkové · USDT'],
+    c.breakdown.map(([p,k,n,w,m,e])=>[p==='full'?'2022':'2025',labels[k],fmt(n),fmt(w),fmt(m,2),fmt(e,2)]));
+  table('sessionTable',['Vstup UTC','Limit','Ziskové / 256','Od 2025 / 99','Ročně od 2022','Ročně od 2025','Max. propad','Výnos doplňku','Ziskové doplňky','Prům. zisk','Prům. ztráta','Mezer'],
+    c.rows.map(([t,h,w,r,a,b,d,e,x,n,g,l,j])=>[t,h==='four'?'4 h':'Do večera',fmt(w),fmt(r),pct(a),pct(b),fmt(d*100,2)+' %',pct(e),fmt(x)+' / '+fmt(n),pct(g),pct(l),fmt(j)]));
+ }
+ id('midnightRisk').hidden=!d.midnightRisk;
+ if(d.midnightRisk){
+  const c=d.midnightRisk,labels={original:'Původní 8 %',stop6:'Stop 6 %',stop4:'Stop 4 %',stop2:'Stop 2 %',red6:'Pod cenou po 6 h',red12:'Pod cenou po 12 h',red18:'Pod cenou po 18 h'};
+  table('midnightExits',['Výstup','Ziskové / 256','Celý účet ročně','Doplněk od 2022','Nejhorších 5 %','Dřív prodáno','Ztracené zisky','Rozdíl USDT','Doplněk od 2025','Doplněk 2021'],
+    c.risk.map(([k,w,a,e,t,n,l,u,r,y])=>[labels[k],fmt(w),pct(a),pct(e),pct(t),fmt(n),fmt(l),fmt(u,2),pct(r),pct(y)]));
+  const targets={original:'0,6 %',double:'1,2 %',triple:'1,8 %',quad:'2,4 %',vol:'Proměnný'};
+  table('midnightTargets',['Cíl','Ziskové / 256','Celý účet ročně','Zisky USDT','Ztráty USDT','Doplněk od 2022','Doplněk od 2025','Doplněk 2021','Doplněk 12/2026'],
+    c.levels.map(([k,w,a,g,l,e,r,y,m])=>[targets[k],fmt(w),pct(a),fmt(g,2),fmt(-l,2),pct(e),pct(r),pct(y),fmt(m*100,3)+' %']));
+ }
+ id('midnightChoices').hidden=!d.midnightChoices;
+ if(d.midnightChoices){
+  const c=d.midnightChoices,labels={original:'Účet 20',half:'Poloviční částka',inverse:'Menší nákup při kolísání',leader:'Nejsilnější',adjusted:'Pohyb dělený kolísáním',quiet:'Nejmenší kolísání',buyers:'Nejvyšší podíl nákupů',pullback:'Pokles po růstu',two:'Dvě nejslabší',four:'Všechny čtyři'};
+  table('midnightSelections',['Výběr','Ziskové / 256','Celý účet ročně','Max. propad','Dnů s nákupem','Zaplaceno USDT','Zisk USDT','Na 100 od 2022','Na 100 od 2025','Na 100 v 2021','Rozpětí na 100'],
+    c.choices.map(([k,w,a,x,n,b,p,u,r,y,l,h])=>[labels[k],fmt(w),pct(a),fmt(x*100,2)+' %',fmt(n),fmt(b,2),fmt(p,2),fmt(u,3),fmt(r,3),fmt(y,3),fmt(l,3)+' až '+fmt(h,3)]));
+  table('midnightSwitches',['Období','Dny','Změny','Obě plnění','Lepší','Horší','Původní USDT','Po růstu USDT','Rozdíl USDT','Bez 3 dnů'],
+    c.rows.map(([p,s,n,b,w,l,o,a,d,t])=>[p==='full'?'Od 2022':p==='recent'?'Od 2025':'2021',s?'Termíny účtu 20':'Ostatní',fmt(n),fmt(b),fmt(w),fmt(l),fmt(o,2),fmt(a,2),fmt(d,2),fmt(t,2)]));
+ }
+ id('confirmation').hidden=!d.confirmation;
+ if(d.confirmation){
+  const [total,positive,worst,median,best,dd,ex3,extra,full,gaps,target]=d.confirmation.annual;
+  id('startResults').textContent='Z '+total+' ročních testů skončilo v plusu '+positive+'. Medián výnosu byl '+pct(median)+', nejhorší rok '+pct(worst)+' a nejlepší '+pct(best)+'. Největší propad dosáhl '+fmt(dd*100,2)+' %.';
+  table('startCoverage',['Roční testy','Zisk bez 3 nejlepších dnů','Zisk půlnočních nákupů','Nákup každý týden','Rozestupy do 168 h','Výnos ≥ 30 % a propad ≤ 20 %'],[[total,ex3,extra,full,gaps,target]]);
+  const labels={original:'Účet 20 · 6 dní',third:'Každé 3 dny',daily:'Denně',bounce:'Odraz',demand:'Odraz · nákupy nad 50 %',absorption:'Odraz · nákupy pod 50 %',breadth:'Odraz · roste aspoň 5 měn',recovery:'Odraz přes 0,3 %'};
+  table('earlyBuys',['Pravidlo','V plusu / nákupy','Zisky USDT','Ztráty USDT','Čistě USDT','Ziskové týdny / 256','Ročně','Propad'],
+    d.confirmation.rules.map(([k,n,w,g,l,p,weeks,a,x])=>[labels[k],fmt(w)+' / '+fmt(n),fmt(g,2),fmt(l,2),fmt(p,2),fmt(weeks),pct(a),fmt(x*100,2)+' %']));
+ }
+ id('midnightExecution').hidden=!d.midnightExecution;
+ if(d.midnightExecution){
+  const c=d.midnightExecution,labels={original:'Původní 00:16',delayed:'Odklad na 00:27',near:'Nákup −0,05 %',far:'Nákup −0,15 %',strict:'Nákup −0,15 % přísně',offer:'Limitní prodej',offer_strict:'Prodej přísně',both:'Oba limity · nákup −0,15 %',both_strict:'Oba limity přísně'};
+  table('midnightFees',['Plnění','Nákupů','Limit nákup','Limit prodej','Ziskové / 256','Celý účet ročně','Hrubý zisk','Poplatky','Skluz','Čistý zisk','Na 100 USDT','Čistý od 2025','Čistý 2021'],
+    c.scenarios.map(([k,n,b,s,w,a,g,f,l,p,u,r,y])=>[labels[k],fmt(n),fmt(b),fmt(s),fmt(w),pct(a),fmt(g,2),fmt(f,2),fmt(l,2),fmt(p,2),fmt(u,3),fmt(r,2),fmt(y,2)]));
+  table('midnightMinutes',['Období','Dny','Čas UTC','Pokusy','Obě plnění','Ziskové','V 00:16 USDT','Nově USDT','Rozdíl USDT','Bez 3 dnů'],
+    c.clock.map(([p,s,m,n,b,w,o,a,d,t])=>[p==='full'?'Od 2022':p==='recent'?'Od 2025':'2021',s?'Termíny účtu 20':'Ostatní','00:'+m,fmt(n),fmt(b),fmt(w),fmt(o,2),fmt(a,2),fmt(d,2),fmt(t,2)]));
+ }
+ id('weeklyFlow').hidden=!d.weeklyFlow;
+ if(d.weeklyFlow){
+  const label={original:'Účet 20',four:'Vždy od 4. dne',drop:'Pokles',buyers:'Kupující',both:'Obě podmínky'};
+  table('flowTiming',['Pravidlo','Týdny v plusu','Dřívější v plusu','Ročně','Propad','Zisky','Ztráty','Dřívější celkem','Změna pravidelných','Změna hlavních','Proti 20'],
+    d.weeklyFlow.map(([k,w,n,p,t,a,x,...amounts])=>[label[k],w+' / '+n,t?p+' / '+t:'—',pct(a),fmt(x*100,2)+' %',...amounts.map(v=>fmt(v,2))]));
+ }
+ id('weeklyLock').hidden=!d.weeklyLock;
+ if(d.weeklyLock){
+  const rules={original:'Účet 20',own_cooldown:'Účet 21',lock_trend:'Vynechat při zisku',lock_all:'Všechny doplňky',room:'Bez zisku nebo s rezervou',settled_room:'Při ztrátě nebo s rezervou',room_only:'Jen s rezervou',negative:'Jen při ztrátě'};
+  table('weekLockRules',['Pravidlo','V plusu / 256','Zisk ≥ 0,1 %','Mezery','Nové růstové','Vynecháno','Ročně','Propad','Proti 20','Proti 21','Rozpětí v p. b.'],
+    d.weeklyLock.rows.map(([k,w,t,g,n,s,a,x,u,v,l,h])=>[rules[k],w,t,g,n,s,pct(a),fmt(x*100,2)+' %',fmt(u,2),fmt(v,2),fmt(l*100,3)+' až '+fmt(h*100,3)]));
+  const kinds={base:'Hlavní signály',extra:'Půlnoční výběr',impulse:'Doplňkový růst'};
+  table('weekLockEffect',['Nákupy','Odebráno','Přidáno','Společné','Dopad odebrání','Dopad přidání','Změna společných','Celkem'],
+    d.weeklyLock.changes.map(([k,r,a,s,...values])=>[kinds[k],r,a,s,...values.map(x=>fmt(x,2))]));
+ }
+ id('trendStarts').hidden=!d.trendStarts;
+ if(d.trendStarts){
+  const {annual,weeks,outcomes,dec}=d.trendStarts;
+  const [n,higher,delta,more,less,both,target]=annual;
+  id('trendWeeksInfo').textContent='Oproti účtu 20 získal účet 21 dalších '+outcomes[0]+' ziskových týdnů a o '+outcomes[1]+' jiných přišel. Tabulka ukazuje výsledky po nákladech včetně týdnů bez obchodu.';
+  table('trendWeeks',['Účet','Období','Zisk / celkem','S nákupem','Medián USDT','Zisk ≥ 0,1 %','Zisk ≥ 1 %','Nejhorší','Nejlepší','Ztráty v řadě'],
+    weeks.map(([a,k,n,w,t,median,ten,hundred,low,high,streak])=>[a,k==='week'?'Kalendářní týden':'Klouzavých 7 dnů',w+' / '+n,t,fmt(10000*median,2),ten,hundred,pct(low),pct(high),k==='week'?streak:'—']));
+  const frequency=more?'Počet ziskových týdnů vzrostl '+more+'× a klesl '+less+'×.':'Počet ziskových týdnů klesl '+less+'× a ani jednou nevzrostl.';
+  id('trendYearsInfo').textContent='Účet 21 vydělal víc ve '+higher+' z '+n+' ročních testů. Medián rozdílu proti účtu 20 byl '+fmt(delta*100,3)+' procentního bodu. '+frequency+' Vyšší výnos při alespoň stejném počtu ziskových týdnů zaznamenal účet 21 celkem '+both+'×. Cíl 30 % s propadem do 20 % splnil '+target+'×.';
+  id('trendDecember').textContent='Při startu 1. prosince 2026 oba účty skončily se stejným výsledkem '+fmt(dec[0],2)+' USDT. Při šesti startech od 1. do 6. prosince se výsledek pohyboval od '+fmt(Math.min(...dec),2)+' do '+fmt(Math.max(...dec),2)+' USDT. Nový růstový signál se v tomto období neobjevil.';
+ }
+ id('trendRisk').hidden=!d.trendRisk;
+ if(d.trendRisk){
+  const rules={original:'Účet 20',shared:'Společné omezení',separate:'Oddělené omezení',cooldown:'Společné s pauzou',own_cooldown:'Účet 21 · vlastní pauza',range:'Rozpětí pod 8 %',drawdown:'Propad pod 8 %',volatility:'Kolísání pod 8 %'};
+  table('trendProtection',['Pravidlo','V plusu / nové','Zisk nových','Bez 3 nejlepších','Ziskové týdny / 256','Ročně','Propad','Změna od 2022','Od 2025','Rok 2021'],
+   d.trendRisk.map(([k,n,w,p,q,weeks,a,x,delta,recent,old])=>[rules[k],n?w+' / '+n:'—',fmt(p,2),q==null?'—':fmt(q,2),weeks,pct(a),fmt(x*100,2)+' %',fmt(delta,2),fmt(recent,2),fmt(old,2)]));
+ }
+ id('weeklyTrend').hidden=!d.weeklyTrend;
+ if(d.weeklyTrend){
+  const regime={original:'Účet 20',fast:'Silný týden, měsíc v plusu',slow:'Silný měsíc, týden v plusu',relief:'Silný týden, měsíc ≤ 0',dip:'Silný měsíc, týden ≤ 0'};
+  const sale={day:'Konec dne',four:'4 hodiny',half:'12 hodin',small:'Cíl 0,6 %',double:'Cíl 1,2 %',large:'Cíl 2,4 %',trail:'Pokles o 2,5 % po růstu o 3 %',red6:'Pod cenou po 6 h',red12:'Pod cenou po 12 h'};
+  for(const [name,exits] of [['trendRegimes',false],['trendSales',true]]){
+    const rows=d.weeklyTrend.filter(r=>exits===Object.hasOwn(sale,r[2])).map(([g,p,k,n,w,total,without,recent,past,weeks,a,x,delta])=>{
+      const label=exits?sale[k]:regime[g]+(p==='none'?'':p==='btc'?' · BTC':' · nejsilnější');
+      return [label,n?w+' / '+n:'—',fmt(total,2),without==null?'—':fmt(without,2),fmt(recent,2),fmt(past,2),weeks,pct(a),fmt(x*100,2)+' %',fmt(delta,2)];
+    });
+    table(name,[exits?'Prodej':'Výběr','V plusu / nové','Od 2022','Bez 3 nejlepších','Od 2025','2021','Ziskové týdny / 256','Ročně','Propad','Změna účtu'],rows);
+  }
+ }
+ id('weeklyReversals').hidden=!d.weeklyReversals;
+ if(d.weeklyReversals){
+  const label=k=>{
+   if(k==='original')return 'Účet 20';
+   const base=k.startsWith('three_quarters')?'¾ · 4×':k.startsWith('half')?'½ · 4×':k.startsWith('volume')?'Plný pokles · 2×':'½ · 2×';
+   return base+(k.endsWith('_confirm')?' · potvrzení':k.endsWith('_late')?' · od 3. dne':k.endsWith('_target')?' · cíl 0,6 %':'');
+  };
+  table('reversalWeekRows',['Pravidlo','Nové ziskové / celkem','Ziskové týdny / 256','Ročně','Max. propad','Půlnoci ubyly / přibyly','Nové USDT','Změna půlnocí','Změna hlavních','Změna celkem','Nové od 2025','Nové v 2021'],
+    d.weeklyReversals.map(([fixed,k,n,v,w,a,x,r,b,p,m,f,t,u,y])=>[(fixed?'Pevně · ':'')+label(k),fmt(v)+' / '+fmt(n),fmt(w),pct(a),fmt(x*100,2)+' %',fmt(r)+' / '+fmt(b),...[p,m,f,t,u,y].map(z=>fmt(z,2))]));
+ }
+ id('weeklyOpportunity').hidden=!d.weeklyOpportunity;
+ if(d.weeklyOpportunity){
+  const c=d.weeklyOpportunity, labels={reserve:'Účet 19',up_asset:'Růst · odhad',up_weakest:'Růst · nejslabší',up_BTC:'Růst · BTC',first_asset:'Oba směry · odhad',first_weakest:'Oba směry · nejslabší',first_BTC:'Oba směry · BTC',original:'Bez kontroly',price:'Kontrola ceny',remaining:'Kontrola odchylky',separate:'Oddělená ochrana'};
+  table('opportunityRows',['Signál a nákup','Ziskové týdny','Přidané výhry','Ztracené výhry','Ziskové nové nákupy','Nové nákupy v USDT','Ročně','Max. propad'],
+    c.rows.map(([k,w,v,n,x,a,b,g,l])=>[labels[k],fmt(w),n?fmt(g):'—',n?fmt(l):'—',n?fmt(v)+' / '+fmt(n):'—',n?fmt(x,2):'—',pct(a),fmt(b*100,2)+' %']));
+  table('opportunityDelay',['Pravidlo','Nové nákupy po 1 min','Ziskové týdny','Ročně po 1 min','Nové celkem','Nové nákupy po 3 min','Ročně po 3 min','Nové celkem'],
+    c.checks.map(([k,n,w,a,x,m,b,y])=>[labels[k],fmt(n),fmt(w),pct(a),pct(x),fmt(m),pct(b),pct(y)]));
+ }
+ id('consistency').hidden=!d.consistency;
+ if(d.consistency){
+  const chooser=id('periodRule');
+  chooser.onchange=()=>{
+   const {months,rows,rates,rolling}=d.consistency[chooser.value];
+   id('annualPanel').hidden=!rolling;
+   if(rolling){
+    const [count,positive,worst,median,best,deepest,target,ex3,evening]=rolling;
+    id('annualCount').textContent='Cíl alespoň 30 % za rok při propadu do 20 % splnilo '+target+' z '+count+' startů. Samotné večerní nákupy vydělaly v '+evening+' z '+count+' období.';
+    table('annualRows',['V zisku','V zisku bez 3 nejlepších dní','Nejslabší rok','Medián','Nejlepší rok','Největší propad'],
+      [[positive+' / '+count,ex3+' / '+count,pct(worst),pct(median),pct(best),fmt(deepest*100,2)+' %']]);
+   }
+   const w=rows[0],m=rows[1],label=x=>x==='full'?'Od 2022':'Od 2025';
+   id('periodIntro').textContent='Ziskových týdnů bylo '+w[2]+' z '+w[5]+', ziskových měsíců '+m[2]+' z '+m[5]+'. Tabulka ukazuje měsíční výnos v procentech po nákladech.';
+   table('monthMap',['Rok','Led','Úno','Bře','Dub','Kvě','Čvn','Čvc','Srp','Zář','Říj','Lis','Pro'],[0,1,2,3,4].map(y=>
+    [2022+y,...Array.from({length:12},(_,i)=>{const v=months[y*12+i];return v==null?'—':(v>0?'+':'')+fmt(v*100,2)})]));
+   id('monthMap').querySelectorAll('tbody tr').forEach((row,y)=>Array.from(row.cells).slice(1).forEach((cell,i)=>{
+     const v=months[12*y+i];cell.className=v>0?'up':v<0?'down':'';
+     if(v!=null)cell.title=pct(v);
+   }));
+   table('periodRows',['Období','Délka','V zisku','Ve ztrátě','Beze změny','Medián','Nejslabší','Ztráty v řadě'],
+    rows.map(([p,u,win,loss,flat,total,med,worst,streak])=>[label(p),u==='week'?'Týden':'Měsíc',win,loss,flat,pct(med),pct(worst),streak]));
+   table('missedDays',['Roční výnos','Všechny dny','Bez 1 dne','Bez 3 dní','Bez 5 dní','Bez 10 dní'],
+    rates.map(([p,...v])=>[label(p),...v.slice(0,5).map(pct)]));
+  };
+  chooser.onchange();
+ }
+ id('interest').hidden=!d.interest;
+ if(d.interest){
+  const fall=r=>'≥ '+fmt(100*r.level,1)+' %', points=x=>(x>0?'+':'')+fmt(100*x,3)+' p. b.';
+  table('interestRows',['Propad BTC','Signálů','Celkem USDT','Bez 3 nejlepších','Ziskové nákupy na účtu','Ziskové dny účtu','Max. propad'],
+   d.interest.map(r=>[fall(r),r.signals,fmt(r.net,2),fmt(r.ex3,2),r.wins+' / '+r.count,r.positive+' / '+r.active,fmt(100*r.dd,2)+' %']));
+  table('interestPnl',['Propad BTC','Nové nákupy','Večerní obchody','Hlavní obchody','Celkem USDT'],
+   d.interest.map(r=>[fall(r),...[...r.changes,r.changes.reduce((a,b)=>a+b,0)].map(x=>(x>0?'+':'')+fmt(x,2))]));
+  table('interestRates',['Propad BTC','Účet 16','Bez čekání','Čekat 5 min','Vynechat','Filtr 5 min','Filtr 10 min','Proti vynechání','Bez 3 dnů'],
+   d.interest.map(r=>[fall(r),...r.rates.map(pct),points(r.delta),points(r.robust)]));
+ }
+ id('bookRisk').hidden=!d.bookChecks;
+ if(d.bookChecks){
+  const b=d.bookChecks, labels={original:'Původní simulace',depth:'Jen hloubka',spread:'Jen rozpětí',both:'Obojí · mediány',stress:'Obojí · přísné'};
+  id('bookPeriod').textContent='Zátěžový test účtu 16 používá '+fmt(b.n)+' snímků na měnu od '+b.start+' do '+b.last+' UTC. Historickou hloubku v okamžiku obchodu neznáme. Při mediánech připadá na ADA '+b.ada+' z '+b.cases[3][1]+' omezených hlavních nákupů.';
+  table('bookLimits',['Dodatečný vliv knihy','Omezené / plánované','Využití','Ročně od 2022','Max. propad','Ročně od 2025'],
+   b.cases.map(([k,count,total,paid,rate,dd,rec])=>[labels[k],fmt(count)+' / '+fmt(total),fmt(paid*100,1)+' %',pct(rate),fmt(dd*100,2)+' %',pct(rec)]));
+  table('bookRetries',['Podmínky','Dokoupení','Z toho ADA','Bez doplnění','S doplněním','Od 2025 bez','Od 2025 s'],
+   b.retries.map(([k,count,ada,a,c,e,f])=>[labels[k],count,ada,pct(a),pct(c),pct(e),pct(f)]));
+  id('bookPairs').textContent='Na stejných historických nákupech jsme samostatně vyzkoušeli '+b.total+' dvojic snímků. Dodatečný nákup pomohl v '+b.better+' případech. Medián změny za celé období byl '+fmt(b.median)+' USDT. Po vyloučení dokoupení ADA pomohl v '+b.without+' případech a medián klesl na '+fmt(b.other)+' USDT. Všechny pokusy sdílejí stejné cenové pohyby.';
+ }
+ id('positionRisk').hidden=id('turnPanel').hidden=!d.turns;
+ if(d.turns){
+  const {sizing,turns,isolated}=d.turns;
+  const rules={original:'Účet 14 · večer 2,5 %',half_evening:'Účet 16 · večer 1,25 %',trim_evening:'Večer po propadu 1,25 %',trim_primary:'Po propadu menší hlavní nákup',raise_all:'Větší hlavní nákupy',raise_flag:'Po propadu větší hlavní nákup',selective:'Po propadu větší hlavní a menší večerní'};
+  const a=sizing[0],b=sizing.find(r=>r[0]==='half_evening');
+  id('eveningImpact').textContent='Při snížení večerního limitu z 2,5 % na 1,25 % se výsledek samotných večerních obchodů za celé období změnil z '+pct(a[8])+' na '+pct(b[8])+'. Zde je výsledek celého účtu včetně hlavních obchodů.';
+  table('sizingRows',['Velikost nákupu','Ziskové dny / aktivní','Ročně od 2022','Max. propad','Ročně od 2025','2.–12. 2021','1.–18. 12. 2026'],
+    sizing.map(([k,w,n,rate,dd,rec,past,dec])=>[rules[k],fmt(w)+' / '+fmt(n),pct(rate),fmt(100*dd,2)+' %',pct(rec),pct(past),pct(dec)]));
+  const waits={skip:'Vynechat nákup',direct:'Bez potvrzení',wait:'Po 15 minutách',green:'Společný růst',buyers:'Růst i převaha kupujících'};
+  table('turnRows',['Vstup','Ziskové / nové nákupy','Ročně od 2022','Bez 3 dní (p. b.)','Ročně od 2025','2021','2021 z minut','1.–18. 12. 2026'],
+    turns.map(([k,n,w,rate,rec,past,dec,ex,minute,prior])=>[waits[k],n?fmt(w)+' / '+fmt(n):'—',pct(rate),ex==null?'—':fmt(ex*100,3),pct(rec),pct(past),pct(prior),pct(dec)]));
+  id('turnImpact').textContent='Při nákupu bez potvrzení vyšel roční výnos '+pct(turns[1][3])+'. Po oddělení sedmidenního omezení velikosti pozic po stop-lossu od ostatních obchodů vyšlo '+pct(isolated)+'.';
+ }
+ id('eveningRank').hidden=!d.ranking;
+ if(d.ranking){
+  const methods={laggard:'Nejslabší za 4 h · účet 16',net:'Odhad výnosu',win:'Šance na zisk',stable:'Výnos s omezením extrémů'};
+  const [base,,win]=d.ranking;
+  id('rankImpact').textContent='Při výběru podle šance na zisk se podíl ziskových dní změnil z '+fmt(base[1]/base[2]*100,1)+' % na '+fmt(win[1]/win[2]*100,1)+' %. Roční výnos se změnil z '+pct(base[3])+' na '+pct(win[3])+'.';
+  table('rankRows',['Výběr měny','Ziskové dny / aktivní','Ročně','Večery','Ztráta / zisk','Rozdíl bez 3 dní (p. b.)','1.–18. 12. 2026'],
+   d.ranking.map(([key,w,n,rate,extra,ratio,delta,dec])=>[methods[key],fmt(w)+' / '+fmt(n),pct(rate),pct(extra),fmt(ratio,2)+'×',key==='laggard'?'—':fmt(delta*100,3),pct(dec)]));
+ }
+ id('bidTest').hidden=!d.bid;
+ if(d.bid){
+  const names={original:'Účet 16',delayed:'Jen odklad',far:'Minutový objem',touch:'Část sekundy pod limitem',below:'Celá sekunda pod limitem'};
+  table('bidAccount',['Varianta','Ziskové dny','Limitní / večerní nákupy','Večery celkem','Ročně od 2022','Ročně od 2025','Max. propad'],
+    d.bid.rows.map(r=>[names[r.rule],fmt(r.wins)+' / '+fmt(r.active),fmt(r.passive)+' / '+fmt(r.buys),pct(r.evening),pct(r.rate),pct(r.recent),fmt(r.dd*100,2)+' %']));
+  id('bidSource').textContent='Na '+fmt(d.bid.n)+' vybraných dnech jsme ověřili všech devět minut po sekundách. Objem agresivních prodejů započítáváme jen v intervalech, kde minimum nebo při přísnější kontrole i maximum kleslo více než 0,01 % pod limit. Pořadí příkazů ve frontě neznáme. Sloupec Večery celkem skládá jen výnosy večerních pozic za celé období. Výpočet od roku 2025 začíná s novým účtem.';
+  table('bidCosts',['Varianta','Nákupy','Hrubý výsledek','Poplatky','Skluz','Čistý výsledek'],
+    d.bid.rows.map(r=>[names[r.rule],fmt(r.fixed),...r.amounts.map(v=>fmt(v,2))]));
+  table('bidEffects',['Varianta','Proti variantě','Společné nákupy','Nákupní cena','Prodejní cena','Velikost','Celkem'],
+    d.bid.effects.map(([key,ref,n,...values])=>[names[key],names[ref],fmt(n),...values.map(v=>(v>0?'+':'')+fmt(v,2))]));
+ }
+ id('adaptiveTarget').hidden=!d.adaptiveTarget;
+ if(d.adaptiveTarget){
+  const c=d.adaptiveTarget, label=k=>k==='adaptive'?'Proměnlivý':fmt(Number(k)/100,2)+' %';
+  table('profitAccounts',['Cíl','Ziskové dny','Ročně','Max. propad','Rozdíl v p. b.'],
+    c.rows.map(([k,w,n,a,b,,,,,,lo,hi])=>[label(k),fmt(w)+' / '+fmt(n),pct(a),fmt(b*100,2)+' %',k==='60'?'Výchozí':fmt(lo*100,2)+' až '+fmt(hi*100,2)]));
+  id('profitSample').textContent='Samostatně počítáme '+fmt(c.buys)+' stejných večerních nákupů s rozpočtem do 125 USDT na každý. Všechny částky jsou v USDT. Cena při dosažení cíle je před odečtením nákladů.';
+  table('profitCosts',['Cíl','Ziskové nákupy','Hrubý výsledek','Skluz','Poplatky','Čistý výsledek'],
+    c.rows.map(r=>[label(r[0]),fmt(r[5]),...r.slice(6,10).map(v=>fmt(v,2))]));
+  id('profitCheck').textContent='Při náhodném přerozdělení stejných cílů uvnitř každého měsíce byl medián z 10 000 pokusů '+fmt(c.random,2)+' USDT. Kdybychom po skončení každého obchodu vybrali nejlepší z pěti cílů, vyšlo by '+fmt(c.limit,2)+' USDT. Tento výsledek vyžaduje znalost budoucnosti.';
+ }
+ id('entryModel').hidden=!d.entryModel;
+ if(d.entryModel){
+  const c=d.entryModel, labels={evening:'Pevně v 19.45',random:'Jeden náhodný rozvrh',average:'Historický průměr',adaptive:'Model',guard:'Model s rezervou'},
+    variants={shared:'Společná ochrana',separate:'Oddělená ochrana',replace_day:'Původní pravidlo 24. 11.'},rate=v=>fmt(v*100,2)+' %';
+  table('modelAccounts',['Výběr času','Ziskové dny','Ročně od 2023','Ročně od 2025','Max. propad po minutách','Podle konce dne'],
+    c.rows.map(([k,w,n,a,b,x,y])=>[labels[k],fmt(w)+' / '+fmt(n),pct(a),pct(b),rate(x),rate(y)]));
+  table('modelRandom',['Výběr času','Ziskové nákupy','Výsledek USDT','Překonaných rozvrhů'],
+    c.rows.map(r=>[labels[r[0]],fmt(r[7])+' / '+fmt(r[8]),fmt(r[9],2),rate(r[10])]));
+  id('randomNote').textContent='Porovnání vychází z 10 000 náhodných rozvrhů se stejnou pravděpodobností každého času. Jejich medián byl '+fmt(c.median,2)+' USDT. Podíl překonaných rozvrhů neudává pravděpodobnost zisku.';
+  table('modelRisk',['Model','Nákup XRP 25. 11. v USDT','Max. propad po minutách','Podle konce dne'],
+    c.stress.map(([k,cost,x,y])=>[variants[k],fmt(cost,2),rate(x),rate(y)]));
+ }
+ id('entryClock').hidden=!d.entryClock;
+ if(d.entryClock){
+  const c=d.entryClock;
+  table('clockAccounts',['Nákup UTC','Ziskové dny','Ročně od 2022','Ročně od 2025','Max. propad','Doplňkové obchody celkem'],
+    c.rows.map(([h,w,n,rate,recent,dd,extra])=>[h,fmt(w)+' / '+fmt(n),pct(rate),pct(recent),fmt(dd*100,2)+' %',pct(extra)]));
+  id('clockSample').textContent='Ve všech šesti časech se podařilo nakoupit v '+fmt(c.common)+' dnech. V '+fmt(c.missed)+' z nich nebyl ziskový ani jeden čas. Poslední sloupec zahrnuje jen '+fmt(c.equal)+' dnů, kdy šlo pokaždé využít celých 125 USDT.';
+  table('clockPairs',['Nákup UTC','Před náklady','Po nákladech','Po nákladech při plné částce'],
+    c.rows.map(r=>[r[0],...r.slice(7).map(v=>fmt(v,2))]));
+ }
+ id('learnedExit').hidden=!d.learnedExit;
+ if(d.learnedExit){
+  const s=d.learnedExit,names={original:'Účet 16',hour:'Po hodině',mean:'Historický průměr',model:'Model',guard:'Model s rezervou'};
+  table('learningSales',['Varianta','Dřívější prodeje','Ziskové dny','Ročně od 2022','Ročně od 2025','Max. propad','Večery USDT'],
+    s.rows.map(([key,count,w,n,rate,recent,dd,net])=>[names[key],fmt(count),fmt(w)+' / '+fmt(n),pct(rate),pct(recent),fmt(dd*100,2)+' %',fmt(net,2)]));
+  id('learningAccuracy').textContent='Na '+fmt(s.count)+' odhadech při běžném plnění měl model chybu '+fmt(s.error,2)+' bazického bodu a historický průměr '+fmt(s.base,2)+'. Používáme odmocninu průměrné čtvercové chyby. Jedna pozice může mít více odhadů.';
+  table('learningCeiling',['Období','Dní s nákupem','Bez výhry','Původní','Nejlepší prodej','Nejlepší měna','Obojí'],
+    s.ceilings.map(([year,n,lost,...values])=>[year==='equal'?'Stejná částka':year==='full'?'Celé období':year,fmt(n),fmt(lost),...values.map(v=>fmt(v,2))]));
+ }
+ id('exitTime').hidden=!d.exitTime;
+ if(d.exitTime){
+  const s=d.exitTime,labels={original:'Pět částí',one:'Najednou',two:'Dvě části',hour:'Vždy po hodině',two_hours:'Vždy po 2 hodinách',red_hour:'Pod nákupní cenou od 1 h',red_two:'Pod nákupní cenou od 2 h'};
+  id('saleTiming').textContent='Po dosažení cíle následovalo '+fmt(s.targets)+' prodejů. Ocenění na konci signální minuty po odečtení nákladů vychází na zisk '+fmt(s.signal,2)+' USDT. Tato cena nemusela být dostupná. Při prodeji v pěti částech zbylo '+fmt(s.sale,2)+' USDT. U dalších '+fmt(s.time)+' obchodů ukončených časovým limitem činil výsledek '+fmt(s.timeNet,2)+' USDT.';
+  table('saleRows',['Prodej','Ziskové dny','Ročně od 2022','Ročně od 2025','Max. propad','Večery USDT','Rozdíl USDT','Rozdíl bez 3 dní'],
+    s.rows.map(([key,w,n,rate,recent,dd,...amounts])=>[labels[key],fmt(w)+' / '+fmt(n),pct(rate),pct(recent),fmt(dd*100,2)+' %',...amounts.map(v=>fmt(v,2))]));
+  id('saleCosts').textContent='Při pokusu prodat najednou se v první minutě podařilo doprodat '+fmt(s.quick)+' z '+fmt(s.targets)+' pozic. Výhodu proti pěti částem by vymazalo zhoršení čisté prodejní ceny o '+fmt(s.threshold,2)+' bazického bodu. Při zhoršení o 0,02 % by rozdíl činil '+fmt(s.adverse,2)+' USDT.';
+ }
+ id('partialExit').hidden=id('wider').hidden=!d.extraChecks;
+ if(d.extraChecks){
+  const exits={original:'Celá pozice · účet 16',time:'Bez cíle',hold:'Polovina do konce',giveback:'Polovina do obratu',buyers:'Obrat · převaha kupců',absorption:'Obrat · převaha prodejců'};
+  table('partialRows',['Prodej','Ziskové dny / aktivní','Ročně od 2022','Ročně od 2025','Večery','Změna v USDT','Bez 3 dní v USDT'],
+    d.extraChecks['evening-exit'].map(([key,w,n,rate,recent,delta,net,gain,ex])=>[exits[key],fmt(w)+' / '+fmt(n),pct(rate),pct(recent),pct(net),fmt(gain,2),fmt(ex,2)]));
+  const variants={original:'Účet 16',control:'Skupina 1',holdout:'Skupina 2',fourth:'Skupina 3',all:'Všechny skupiny',small:'Limit 1,25 %',five:'Šestina limitu obratu',quiet:'Nejklidnější půlhodina',skip:'Vynechat večer'};
+  table('widerRows',['Varianta','Aktivní dny','Ziskové / nové dny','Ročně od 2022','Max. propad','Ročně od 2025','Rozdíl bez 3 dní (p. b.)','Nedoprodané pozice'],
+    d.extraChecks['wider-reversal'].map(([k,w,n,rate,recent,delta,newWins,added,left,dd])=>[variants[k],fmt(n),added?fmt(newWins)+' / '+fmt(added):'—',pct(rate),fmt(dd*100,2)+' %',pct(recent),k==='original'?'—':fmt(delta*100,3),fmt(left)]));
+  if(d.extraChecks.skip){
+   const [count,fraction,before,after]=d.extraChecks.skip;
+   id('widerSkip').textContent='Po výprodeji jsme také zkusili vynechat večerní obchod bez náhrady. Stejný nebo lepší výsledek přineslo '+fmt(fraction*100,2)+' % z 10 000 náhodných výběrů při vynechání '+fmt(count)+' obchodů na stejných měnách ve stejných měsících. Od 1. do 18. prosince 2026 se výnos účtu změnil z '+pct(before)+' na '+pct(after)+'.';
+  }
+ }
+ id('response').hidden=!d.response;
+ if(d.response){
+  const c=d.response, labels={original:'Účet 16',up:'Po růstu BTC',down:'Po poklesu BTC',first:'První signál',weakest:'První signál, nejslabší měna',up_take:'Růst BTC s výběrem zisku',first_cash:'První signál, hotovost'};
+  table('responsePairs',['Signál','Minuty','Nákupy','Jiná volba','Podle odhadu','BTC','Nejslabší měna'],
+   c.fixed.map(([k,h,n,v,a,b,w])=>[labels[k],h,fmt(n),fmt(v),fmt(a,2),fmt(b,2),fmt(w,2)]));
+  table('responseAccounts',['Varianta','Ziskové dny','Ročně od 2022','Ročně od 2025','Max. propad','Ziskové nové nákupy','Proti hotovosti v p. b.'],
+   c.rows.map(([k,w,n,a,b,x,v,m,z])=>[labels[k],fmt(w)+' / '+fmt(n),pct(a),pct(b),fmt(x*100,2)+' %',m?fmt(v)+' / '+fmt(m):'—',z===null?'—':fmt(z*100,2)]));
+ }
+ id('impulses').hidden=!d.impulses;
+ if(d.impulses){
+  const {rows,tests,effects,delay}=d.impulses;
+  const labels={original:'Účet 14',weakest:'Nejslabší měna',oversold:'Větší pokles než BTC'};
+  id('impulseScreen').textContent='Počet ziskových variant samostatného nákupu po odečtení nákladů byl po růstu BTC '+tests[0]+' z 36 a po poklesu '+tests[1]+' z 36. Tabulka ukazuje, jak se změnil celý účet po nahrazení části večerních nákupů.';
+  table('impulseRows',['Pravidlo','Nové vstupy','Ziskové dny / aktivní','Ročně od 2022','Ročně od 2025','Max. propad','1.–18. 12.'],
+    rows.map(([k,count,w,n,rate,recent,dd,dec])=>[labels[k],fmt(count),fmt(w)+' / '+fmt(n),pct(rate),pct(recent),fmt(100*dd,2)+' %',pct(dec)]));
+  id('impulseControl').textContent='U přísnější varianty samotné vynechání večerních obchodů zvýšilo roční výnos o '+fmt(effects[0]*100,2)+' procentního bodu. Nákup po poklesu jej '+(effects[1]<0?'snížil':'dále zvýšil')+' o '+fmt(Math.abs(effects[1])*100,2)+' bodu. Při zpoždění nákupu o jednu až pět minut se roční výnos pohyboval od '+pct(Math.min(...delay.map(v=>v[1])))+' do '+pct(Math.max(...delay.map(v=>v[1])))+'.';
+ }
+ id('retry').hidden=!d.retry;
+ if(d.retry){
+  const labels={original:'Po minutě',first:'V první minutě',retry:'S doplněním'};
+  table('retryRows',['Velikost','Nákup','Doplnění','Ziskové dny / aktivní','Ročně od 2022','Ročně od 2025','Max. propad'],
+    d.retry.rows.map(([size,k,count,w,n,rate,recent,dd])=>[size==='current'?'Původní':'Vyšší při růstu',labels[k],fmt(count),fmt(w)+' / '+fmt(n),pct(rate),pct(recent),fmt(100*dd,2)+' %']));
+  const [delta,reduced]=d.retry.impact;
+  const depth=id('retryDepth');
+  depth.hidden=!d.retry.depth;
+  if(d.retry.depth){
+   const [start,end,missing,n,possible]=d.retry.depth;
+   depth.textContent='Kontrola knihy od '+start+' do '+end+' UTC. Při hypotetickém nákupu až za 35 % z 10 000 USDT zbýval prostor pro dokoupení v '+fmt(possible)+' z '+fmt(n)+' posouzených případů. V '+fmt(missing)+' případech chyběl včasný první snímek. Každou měnu počítáme každou čtvrthodinu bez ohledu na signál. Jde o odhad dostupnosti, nikoli o uskutečněné obchody. ';
+   const link=document.createElement('a');
+   link.href='../daily/retry/depth.csv';
+   link.textContent='Kniha po čtvrthodinách ↓';
+   depth.append(link);
+  }
+  id('retryImpact').textContent='Při původní velikosti a stejném nákupu v první minutě přidalo doplnění k ročnímu výnosu '+fmt(delta*100,2)+' procentního bodu. Po vynechání tří nejpříznivějších dní pro tuto změnu zůstává rozdíl '+fmt(reduced*100,2)+' procentního bodu.';
+ }
+ id('morning').hidden=!d.morning;
+ if(d.morning){
+  const labels={original:'Účet 14',break:'Průraz',break_flow:'Průraz s potvrzením',reclaim:'Návrat',reclaim_flow:'Návrat s potvrzením'};
+  table('morningRows',['Výběr','Výstup','Ziskové dny / aktivní','Ročně','Nové nákupy','Hrubý výsledek','Náklady','Čistý výsledek'],
+   d.morning.map(([k,exit,w,n,rate,count,...values])=>[labels[k],k==='original'?'—':exit==='target'?'Cíl 0,6 %':'Závěr dne',fmt(w)+' / '+fmt(n),pct(rate),fmt(count),...values.map(v=>count?fmt(v,2):'—')]));
+ }
+ if(d.entries){
+  id('execution').hidden=false;
+  const policies={current_minute:'Jedna minuta',current_retry:'Až dvě minuty',current_split:'Polovina v každé minutě',larger_retry:'Až dvě minuty, větší nákup'};
+  table('entryRows',['Varianta','Ročně','Max. propad','Nákup i po 60 s','Využití'],Object.entries(policies).map(([k,label])=>{
+   const [rate,loss,count,share]=d.entries[k];
+   return [label,pct(rate),fmt(100*loss,2)+' %',count,fmt(100*share,1)+' %']
+  }));
+ }
+ for(const m of Object.keys(data))id(m).setAttribute('aria-pressed',mode===m);
+ id('cards').innerHTML=sets.map((s,i)=>'<article><b style="color:'+colors[i]+'">'+names[i]+'</b><strong>'+pct(s.cagr)+'</strong><small>ročně · max. propad '+fmt(s.dd*100,2)+' %</small></article>').join('');
+ const rows=[0,12,24,36,48].map(i=>[i===48?'2026 do 30. 11.':2022+i/12,...sets.map(s=>pct(s.bal[Math.min(i+12,59)]/s.bal[i]-1))]);
+ table('years',['Období',...names],[...rows,['Celkem',...sets.map(s=>pct(s.bal[59]/10000-1))],['Konečný stav v USDT',...sets.map(s=>fmt(s.bal[59],2))]]);
+ table('risk',['Strategie','V zisku','Medián','Nejslabší rok','Splněný cíl'],sets.slice(0,2).map((s,i)=>[names[i],s.positive+' / 48',pct(s.median),pct(s.worst),s.target+' / 48']));
+ id('skip').textContent='Bez obchodů v listopadu 2024 vychází přísnějšímu účtu '+pct(d.both.skip)+' ročně a původnímu '+pct(d.fixed.skip)+' ročně.';
+ id('checks').textContent='Od února do prosince 2021 dosáhl přísnější filtr výnosu '+pct(d.check['2021both'])+' oproti '+pct(d.check['2021fixed'])+' u původního účtu. Na osmi méně likvidních měnách vyšel přísnějšímu účtu v hlavním období výnos '+pct(d.check.blindboth)+' ročně.';
+ id('later').textContent=d.later?'Pro srovnání s dřívějším přehledem do '+d.later.time+' UTC se od konce listopadu cena BTC změnila o '+pct(d.later.move)+'. Hodnota drženého BTC tím dosáhla '+fmt(d.later.btc,2)+' USDT. Obě strategie v tomto úseku zůstaly v hotovosti.':'';
+ id('costs').textContent='Poplatek na každé straně činí 0,10 %. '+(mode==='normal'?'Skluz je 0,05 % a bot využije nejvýše 2 % minutového objemu.':'Skluz je 0,20 % a bot využije nejvýše 0,5 % minutového objemu.');
+ paint();
+}
+for(const m of Object.keys(data))id(m).onclick=()=>render(m);
+id('month').oninput=paint;window.onresize=paint;
+id('chart').onpointermove=e=>{const r=e.currentTarget.getBoundingClientRect(),w=e.currentTarget.viewBox.baseVal.width;id('month').value=Math.round(((e.clientX-r.left)*w/r.width-64)*59/(w-76));paint()};
+render('normal');
+</script></html>

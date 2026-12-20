@@ -1,0 +1,7 @@
+{
+  "objective": "Measure the incremental effect of closed 1m and 5m trade context at the initial candidate selection stage. Experiment 55 changed only the veto on an existing shortlist. This is a new development experiment on previously seen periods.",
+  "baseline": "807544a58c7c1778336cb12d1c1c110de384019ed431932143bd71ef9fd6ec03",
+  "minute_inputs": "30314beda44e03902a37404e215fad00e6b5c956c34a19a8f5a675492f74a66b",
+  "method": "Keep the original three-class experiment 51, training folds and one-day embargo, objectives, 80 rounds, full class distribution and decision rule. Append the 12 features of 55 to all candidates. No secondary veto. Compare the number of proposed winners, adverse outcomes and actual normal ledger entries to model 51, plus net paired daily differences with 28-day block resampling.",
+  "admission": "Require positive results in all six replay40 scenarios with unchanged gates, higher USDC normal net than 51 for both the full period and Jan-Nov 2026. No parameter tuning, no fresh validation claim or deployment."
+}

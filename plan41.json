@@ -1,0 +1,6 @@
+{
+  "orders": "5caa5bad5f02c93d66d7b412bf2684dec852095e0a5472150ae996262ece75cb",
+  "scope": "Normal USDC fills in experiment 40 in completed archive blocks only. Keep exclusions. Diagnostic only, selected on minute fills. No changes to the portfolio.",
+  "comparison": "Freeze original decisions and intended budgets. At original entry and first attempted sale times, sweep visible depth with fees. Shift both by 1 and 3 seconds as robustness checks. Report intersection across delays. No scaling from observed partial fills. Also report the retained original cash spent.",
+  "coverage": "Require one verified continuous book segment including both execution times, validated day trades, eligible snapshots and age at most three seconds. No inferred books. Do not extrapolate the first week to later results."
+}

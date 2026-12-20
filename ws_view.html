@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="15"><title>Účet 23 · Odraz po poklesu</title>
+<style>
+body{background:#0b141f;color:#e5edf8;font:15px/1.5 system-ui;margin:0 auto;padding:32px 4%;max-width:1100px;font-variant-numeric:tabular-nums}
+a,small{color:#69decb} h1{font-size:clamp(24px,4vw,36px);margin:8px 0} h2{margin:28px 0 8px;font-size:19px}
+p,th,span{color:#aac0d9}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+section div{padding:16px;background:#142334;border-radius:12px}strong{display:block;font-size:22px}
+article{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:10px 12px;border-bottom:1px solid #263749;text-align:right}
+th{font-size:13px;font-weight:500}td:first-child,th:first-child{text-align:left}.warning{color:#ffc071}
+#gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,228px),1fr));gap:10px}
+#gates div{background:#122133;border-radius:10px;padding:12px 14px;border-left:3px solid #405672}
+#gates div.pass{border-color:#69decb}#gates div.close{border-color:#ffc071}
+#gates b{margin-right:8px}#gates span{font-size:13px}#gates p{margin:5px 0 0;font-size:14px;color:#d9e3f3}
+</style></head>
+<body>
+<small>ÚČET 23 &nbsp; / &nbsp; BINANCE SPOT &nbsp; / &nbsp; VIRTUÁLNÍ OBCHODY</small>
+<h1>Odraz po poklesu</h1>
+<p id="status"></p><section id="cards"></section><p id="position"></p>
+<div id="experiment" hidden>
+<h2>Pomáhá převaha nákupních objednávek?</h2>
+<article id="comparison"></article>
+<p id="difference"></p>
+<p>Kontrola sleduje stejných osm párů a má vlastní virtuální hotovost. Vynechává jen podmínku převahy nákupních objednávek. Obě varianty zohledňují rozpětí cen, dostupné množství, poplatek a rezervu na skluz. Mohou vstoupit do různých obchodů.</p>
+<a href="control.csv">Deník kontrolní varianty</a>
+</div>
+<h2>Co chybí k signálu?</h2>
+<p id="limits"></p>
+<div id="gates"></div>
+<p>Poslední vyhodnocení po pěti sekundách. Před signálem bot podmínky znovu ověří. Pro nákup potřebuje novější knihu s dostatečnou likviditou. Kontrolní varianta vynechává převahu kupujících.</p>
+<h2>Kniha objednávek</h2>
+<p id="refresh" hidden></p>
+<article id="markets"></article>
+<p>Posledních 15 minut rozdělujeme na 12 minut pro maximum a 3 minuty pro následné minimum. Po poklesu alespoň o 0,8 % hledáme odraz o 0,15 až 0,60 % a růst za posledních 30 sekund. V alespoň 60 % snímků poslední minuty musí kupující tvořit nejméně 55 % viditelného objemu do 0,10 % od středové ceny.</p>
+<h2>Rozhodnutí a plnění</h2>
+<p id="timing" hidden></p>
+<article id="events"></article>
+<p>Limit 1,25 % hotovosti · nejvýše tři nákupy denně UTC · stop při poklesu o 0,8 % · cíl 1,5 % po nákladech · držení nejvýše 60 minut do pokynu k prodeji. K plnění je potřeba novější kniha. Výpadek může prodej zpozdit.</p>
+<a href="trades.csv">Stáhnout deník</a> &nbsp; · &nbsp; <a href="../learning24/paper.html">Učení účtu 24</a> &nbsp; · &nbsp; <a href="../reversal/paper.html">Ostatní simulace</a>
+<script>
+const d=__DATA__,s=d.account,$=id=>document.getElementById(id);
+const n=(x,k=2)=>x==null?'—':x.toLocaleString('cs-CZ',{minimumFractionDigits:k,maximumFractionDigits:k});
+const pct=x=>x==null?'—':n(x*100)+' %';
+const stamp=t=>new Date(t).toISOString().slice(0,19).replace('T',' ');
+const age=t=>Math.max(0,Math.floor((Date.now()-t)/1000));
+function table(id,headers,rows){
+ const tbl=document.createElement('table');
+ for(const [i,row] of [headers,...rows].entries()){
+  const tr=tbl.insertRow();
+  for(const item of row){const cell=document.createElement(i?'td':'th');cell.textContent=item;tr.append(cell)}
+ }
+ $(id).append(tbl);
+}
+const fresh=d.markets.filter(([,t])=>t&&d.now-t<=5000).length;
+$('status').textContent=(age(d.now)>40?'Zastaralý přehled · ':'')+stamp(d.now)+' UTC · Čerstvé páry při aktualizaci '+fresh+' / 8 · Snímků od spuštění procesu '+n(d.updates,0)+' · Výpadků '+d.gaps;
+if(fresh<8||age(d.now)>40)$('status').className='warning';
+if(d.refreshes){
+ const completed=Object.entries(d.refreshes).filter(([,v])=>v[0]>0).map(([a,v])=>a+' × '+v[0]);
+ const failed=Object.values(d.refreshes).reduce((n,v)=>n+v[1],0);
+ $('refresh').hidden=false;
+ $('refresh').textContent=(completed.length?'Plynulé obnovy od spuštění · '+completed.join(' · '):'Od spuštění zatím bez plynulé obnovy')+
+    ' · Neúspěšné pokusy '+failed;
+}
+for(const [title,value] of [['Hodnota účtu',n(d.equity)+' USDT'],['Výnos',pct(d.equity==null?null:d.equity/10000-1)],['Nákupy dnes',s.buys+' / 3'],['Ziskové / uzavřené',s.wins+' / '+s.exits]]){
+ const card=document.createElement('div'),label=document.createElement('span'),number=document.createElement('strong');
+ label.textContent=title;number.textContent=value;card.append(label,number);$('cards').append(card)
+}
+$('position').textContent=s.pos?s.pos.asset+' · vstup '+stamp(s.pos.entry)+' UTC · '+(s.pos.reason||'Sleduji pozici'):s.pending?'Čekám na nový snímek '+s.pending.asset:'Bez otevřené pozice.';
+if(d.control){
+ const c=d.control;
+ $('experiment').hidden=false;
+ const row=(name,{account:a,equity:e})=>[name,a.pos?.asset??(a.pending?'Čeká na '+a.pending.asset:'Bez pozice'),a.buys,a.wins+' / '+a.exits,n(e),e==null?'—':n(e-10000,4)];
+ table('comparison',['Varianta','Pozice','Nákupy dnes','Ziskové / uzavřené','Hodnota v USDT','Změna v USDT'],
+       [row('Účet 23 s filtrem',d),row('Kontrola bez filtru',c)]);
+ const diff=d.equity==null||c.equity==null?'Chybí čerstvá cena pro srovnání.':
+   !s.exits&&!c.account.exits&&!s.pos&&!c.account.pos?'Zatím bez obchodu.':
+   'Rozdíl hodnoty účtu 23 vůči kontrole činí '+n(d.equity-c.equity,4)+' USDT včetně otevřených pozic.';
+ $('difference').textContent=(c.account.start?'Společné sledování od '+stamp(c.account.start)+' UTC. ':'')+diff;
+}
+function assess(t,ms,m){
+ if(age(d.now)>40||!t||d.now-t>5000)return ['Chybí čerstvá data','Vyhodnocení pozastaveno',''];
+ if(!m)return ['Sběr dat',ms<895000?n(ms/60000,1)+' z 15 minut':'Čeká na dostatek snímků',''];
+ const missing=[];
+ if(m.fall<.008)missing.push('Pokles menší než 0,8 %');
+ if(m.bounce<.0015)missing.push('slabý odraz');
+ if(m.bounce>.006)missing.push('odraz nad 0,6 %');
+ if(m.change<=0)missing.push('bez růstu za 30 s');
+ if(m.sustained<.6)missing.push('slabá převaha kupujících');
+ const detail=missing.join(' · ');
+ return missing.length?['Chybí '+missing.length+' ze 4',detail[0].toUpperCase()+detail.slice(1),missing.length===1?'close':'']:
+    ['4 ze 4','Tržní podmínky splněny','pass'];
+}
+const tDay=Math.floor(d.now/86400000);
+const restriction=age(d.now)>40?'Přehled je zastaralý.':s.pos?'Účet 23 sleduje otevřenou pozici.':
+ s.pending?'Účet 23 čeká na potvrzení vstupu.':s.day===tDay&&s.buys>=3?'Denní limit nákupů je vyčerpaný.':
+ d.now%86400000>=82500000?'Po 22.55 UTC se nové pozice neotevírají.':
+ s.next_buy>d.now?'Další vstup nejdříve '+stamp(s.next_buy)+' UTC.':'Účet 23 může vyhodnocovat nové vstupy.';
+$('limits').textContent=restriction;
+for(const [a,t,,,,ms,m] of d.markets){
+ const [status,detail,cls]=assess(t,ms,m);
+ const card=document.createElement('div'),title=document.createElement('b'),label=document.createElement('span'),p=document.createElement('p');
+ title.textContent=a;label.textContent=status;p.textContent=detail;card.className=cls;
+ card.append(title,label,p);$('gates').append(card)
+}
+table('markets',['Pár','Stáří při zápisu','Nejlepší nákup','Nejlepší prodej','Kupující','Pokles','Odraz','Změna za 30 s','Převaha za 1 min'],
+ d.markets.map(([a,t,bid,ask,share,ms,m])=>[a,t?n((d.now-t)/1000,1)+' s':'Chybí',bid??'—',ask??'—',pct(share),pct(m?.fall),pct(m?.bounce),m?n(100*m.change,3)+' %':'—',m?pct(m.sustained):t?n(ms/60000,1)+' / 15 min':'—']));
+if(d.localWait){
+ $('timing').hidden=false;
+ $('timing').textContent='Obě varianty čekají na snímek přijatý nejméně sekundu po místním zpracování signálu. Také podle času burzy musí uplynout alespoň sekunda. Pro vstup platí na obou hodinách limit pěti sekund.';
+}
+if(!d.events.length)$('events').textContent='Čekám na první signál.';
+else table('events',['Čas UTC','Pár','Akce','Důvod','Množství','USDT','Zisk USDT'],d.events.map(([t,a,k,r,q,v,p])=>[stamp(t),a,k,r,q?n(q,7):'—',v?n(v):'—',n(p,4)]));
+</script></body></html>

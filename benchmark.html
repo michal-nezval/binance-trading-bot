@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitcoin a intradenní strategie</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(1080px,94%);background:#091319;color:#f0f5f6;font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;padding:28px 0}
+a,.up{color:#74e4c8}a{text-decoration:none}a:hover{text-decoration:underline}p,th,small{color:#afc3cf}
+h1{font-size:clamp(23px,4vw,36px);margin:18px 0 0;letter-spacing:-.7px}h2{font-size:17px;margin:6px 0}
+nav,.controls,#legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+button,section{background:#111f28;border:1px solid #304655;color:#ecf3f5;border-radius:12px;padding:16px}
+button{font:inherit;padding:6px 14px;cursor:pointer}button[aria-pressed=true]{color:#102628;background:#80e3ca}
+section{margin:16px 0}table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px}
+td,th{padding:10px 8px;text-align:right;border-bottom:1px solid #2a404b}th{font-weight:500}td:first-child,th:first-child{text-align:left}
+.down{color:#ffa093}.scroll{overflow:auto}svg{display:block;width:100%;min-width:540px}text{fill:#b4c6cf;font:13px "Segoe UI",sans-serif}
+#legend{justify-content:flex-start;gap:22px;margin:10px 0}.controls{justify-content:flex-start;gap:7px}
+</style>
+<nav><small>BINANCE SPOT　 /　 HISTORICKÁ SIMULACE　 /　 USDT</small><a href="annual.csv">Stáhnout výsledky CSV ↓</a></nav>
+<h1>Držení bitcoinu a intradenní bot</h1>
+<p>Výchozí hodnota 10 000 USDT. Výnosy jsou po modelovaných nákladech. Vyberte období pro srovnání.</p>
+<div id="buttons" class="controls"></div>
+<section><h2 id="heading"></h2><div id="legend"></div>
+<div class="scroll"><svg viewBox="0 0 960 260" role="img" aria-label="Hodnota účtu v USDT" id="chart"></svg></div>
+<div class="scroll"><table><thead><tr><th>Strategie</th><th>Výnos</th><th>Ročně¹</th><th>Max. propad</th><th>Dny nákupů</th><th>Konečný stav</th></tr></thead><tbody id="results"></tbody></table></div>
+<p id="note"></p>
+<small>¹ Složený roční výnos pro víceletá období. Graf ukazuje denní hodnoty. Propad se počítá po 15 minutách, uvnitř čtvrthodiny mohl být vyšší.</small>
+</section>
+<section><h2>Kalendářní roky po nákladech</h2><div class="scroll"><table><thead><tr><th>Rok</th><th>Držení BTC</th><th>Koš a rezerva</th><th>Limit 50 %</th><th>Limit 95 %</th><th id="switchCol">Růst a odrazy</th></tr></thead><tbody id="years"></tbody></table></div>
+<p>Rok 2026 je průběžný. Pro každý řádek se BTC kupuje na začátku a prodává na konci období. Za celé období se obchoduje jen jednou v každém směru. Jednotlivé řádky se proto přesně neskládají.</p>
+<p>Koš a rezerva dovolí vložit až 20 % na pár a 60 % celkem. Obě agresivnější varianty mají souhrnný limit 95 % a zahajují prodej dříve. Bot se přepočítává z průběžného historického účtu na stejnou výchozí hodnotu. Nevyužitá hotovost nenese úrok.</p>
+<p>Poplatek 0,10 % a skluz 0,05 % na každé straně. Historické obchody bota používají minutové objemy, bez tehdejší knihy objednávek. Původní koš sloužil k ladění. Výnosy běžících virtuálních účtů se sledují zvlášť.</p>
+<a href="../reversal/paper.html">Otevřít běžící simulaci →</a></section>
+<script>
+const [rows,points,ratio]=__BENCHMARK__,el=id=>document.getElementById(id);
+const fmt=(x,k=2)=>x.toLocaleString('cs-CZ',{minimumFractionDigits:k,maximumFractionDigits:k});
+const pct=x=>(x>0?'+':'')+fmt(x*100)+' %',color=x=>'<span class="'+(x<0?'down':'up')+'">'+pct(x)+'</span>';
+const names=['Držení BTC','Koš a rezerva','Limit 50 %','Limit 95 %'],ink=['#ffc16d','#74e4c8','#83bcff','#d0a6ff'];
+if(rows.some(r=>r[3]==='switch')){
+ names.push('Růst a odrazy');ink.push('#ff94ac');
+ el('note').insertAdjacentHTML('afterend','<p>Růst a odrazy vybírá za rychlého růstu BTC až dva nejsilnější páry týdne. Jinak hledá odrazy. Simuluje nákup v jediné minutě a u odrazů prodává od 30 minut před koncem. Koš a rezerva nakupuje v pěti částech. <a href="../regime/main/execution.csv">Srovnání při stejném plnění v CSV ↓</a></p>');
+}else el('switchCol').remove();
+const labels={'12m':'12 měsíců','total':'Od 2022','3y':'3 roky'};
+const years=rows.filter(r=>r[3]==='BTC'&&r[0].startsWith('20')).map(r=>r[0]);
+el('buttons').innerHTML=['12m','3y','total',...years].map(k=>'<button data-k="'+k+'">'+(labels[k]||k)+'</button>').join('');
+el('years').innerHTML=years.map(y=>'<tr><td>'+y+'</td>'+rows.filter(r=>r[0]===y).map(r=>'<td>'+color(r[5])+'</td>').join('')+'</tr>').join('');
+el('legend').innerHTML=names.map((n,i)=>'<span style="color:'+ink[i]+'">━ '+n+'</span>').join('');
+function show(key){
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===key));
+ const selected=rows.filter(r=>r[0]===key),[,start,end]=selected[0];
+ el('heading').textContent=start+' až '+end+' UTC';
+ el('results').innerHTML=selected.map((r,i)=>'<tr><td>'+names[i]+'</td><td>'+color(r[5])+'</td><td>'+(['total','3y'].includes(key)?pct(r[6]):'—')+'</td><td>'+fmt(r[7]*100)+' %</td><td>'+r[4]+'</td><td>'+fmt(r[8])+' USDT</td></tr>').join('');
+ const pts=points.filter(p=>p[0]>=start&&p[0]<=end&&(p[0]===start||p[0]===end||(p[2]!=null&&p[0].endsWith('00:00'))));
+ el('note').textContent='BTC od '+fmt(pts[0][1])+' do '+fmt(pts.at(-1)[2])+' USDT. Změna samotné ceny '+pct(selected[0][10])+'.';
+ const y=names.map((_,j)=>pts.map((p,i)=>i===0?10000:10000*(j===0?p[2]*ratio/pts[0][1]:p[j+2]/pts[0][j+2])));
+ const min=Math.floor(Math.min(...y.flat())/1000)*1000,max=Math.ceil(Math.max(...y.flat())/1000)*1000;
+ const X=i=>86+845*(Date.parse(pts[i][0].replace(' ','T')+'Z')-Date.parse(start.replace(' ','T')+'Z'))/(Date.parse(end.replace(' ','T')+'Z')-Date.parse(start.replace(' ','T')+'Z')),Y=v=>16+200*(max-v)/(max-min);
+ el('chart').innerHTML=[0,.25,.5,.75,1].map(f=>{let v=min+f*(max-min);return '<path d="M86 '+Y(v)+'H931" stroke="#304655"/><text x="76" text-anchor="end" y="'+(Y(v)+4)+'">'+fmt(v,0)+'</text>'}).join('')+
+ [0,.25,.5,.75,1].map(f=>{let i=Math.round((pts.length-1)*f);return '<text text-anchor="middle" x="'+X(i)+'" y="243">'+pts[i][0].slice(0,7)+'</text>'}).join('')+
+ '<path d="M86 '+Y(10000)+'H931" stroke="#99aab7" stroke-dasharray="4 5"/>'+y.map((v,j)=>'<polyline stroke="'+ink[j]+'" stroke-width="2" fill="none" points="'+v.map((q,i)=>X(i)+','+Y(q)).join(' ')+'"/>').join('');
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.k));show('12m');
+</script></html>

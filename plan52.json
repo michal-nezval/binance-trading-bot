@@ -1,0 +1,7 @@
+{
+  "objective": "Learn directly from matched large winners and failures as a veto on the frozen 51 signals. Follow-up hypothesis based on already seen 51 diagnostics.",
+  "control": "807544a58c7c1778336cb12d1c1c110de384019ed431932143bd71ef9fd6ec03",
+  "pairs": "Build fresh training pairs inside each expanding training fold only, with the same embargo as 51. First winning episode sample versus the closest unused adverse episode start from the same month and asset, different day, ATR within ten percent. Neither label enters the feature set. Randomize item order reproducibly inside each pair.",
+  "model": "LightGBM LambdaRank, group size two, 60 trees, 8 leaves, minimum 200 rows per leaf, seed 5200. Score each signal individually, approve only if higher than the training pair median rank score for that asset. Veto original best only, no fallback. Do not select among variants.",
+  "evaluation": "Paired direction on 51 matched evaluation cases, and symmetric episode pairs. One chronological prediction per candidate with no contemporaneous ranking. Compare equity to 51 and enforce all six plan40 gates, no live deployment."
+}

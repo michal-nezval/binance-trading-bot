@@ -1,0 +1,9 @@
+{
+  "objective": "Reprice original USDC relative-value trades of 65 on historical visible depth. No changes to entry selection. No actual orders.",
+  "ledger": "90ca486e6e8c62d301d7237c553bf7d3b99bd0e49e365b01c5d9183118dffd90",
+  "clock": "Reproduce 65 sell decisions from original directional entry prices. Freeze each decision, not the last fill. For each of normal, late and thin, use the original delay on each side and repeat at plus 1 s and plus 3 s. Never use messages received later. No need for depth while holding.",
+  "offsets_ms": [0,1000,3000],
+  "pricing": "Measure the paid amount and separately the original submitted budget. Walk displayed asks and bids with 0.1 percent fee each way. Model the spread and visible depth directly without the additional fixed slippage charged to minute VWAPs. This is hypothetical immediate liquidity, not evidence of fills or trade priority.",
+  "quality": "Only indexed, verified, gap-free hourly USDC snapshots with complete supported depth for the order. Recompute file digests and audit. Reject crossed books, unsupported levels, stale quotes older than 3 s, and missing data. Compare the same set of trades across offsets. Report excluded rows including pre-archive trades. No portfolio or profitability claim.",
+  "coverage": "Fetch only the missing leg hours in the existing USDC collection window under the existing lock, pacing, checks and disk ceiling. Do not mark any week complete or change task configuration."
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="30"><title>Archiv Binance Spot</title>
+<style>
+*{box-sizing:border-box}body{max-width:1070px;margin:auto;padding:32px 4%;background:#0b141f;color:#e3edf8;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+a,small{color:#70e1c4}a{margin-right:16px;display:inline-block}h1{font-size:clamp(28px,4vw,39px);line-height:1.2;margin:14px 0}
+h2{font-size:20px;margin:27px 0 8px}p,th,span{color:#b4c6dc}p{max-width:94ch}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:10px}
+section div{background:#142335;padding:16px;border-radius:12px}strong{font-size:24px;display:block}article{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #273952;padding:8px}
+th{font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left}
+progress{width:100%;height:13px;accent-color:#70e1c4}#notes{color:#ffd196;white-space:pre-line;overflow-wrap:anywhere}
+</style></head>
+<body><nav id="old"><a href="../paper.html">← Účet 24</a><a href="quality.csv">Kontrolní vzorek</a><a href="crosscheck.csv">Srovnání s Tardisem</a></nav>
+<h1>Archiv Binance Spot</h1>
+<small id="state"></small><p id="notes"></p>
+<section id="cards"></section>
+<p id="capacity" hidden></p>
+<h2 id="period"></h2>
+<progress id="progress" aria-label="Podíl zkontrolovaných souborů"></progress>
+<p id="info"></p>
+<article><table><thead><tr><th>Pár</th><th>Soubory knihy</th><th>Vyhovuje</th><th>Dny z Binance</th><th>Shoda s CryptoHFTData</th><th>Náhrada z Binance</th></tr></thead><tbody id="rows"></tbody></table></article>
+<p>Jeden soubor knihy pokrývá jeden pár a jednu hodinu. U každého dne ověřujeme kontrolní součet Binance. V první hodině navíc porovnáme obchody s CryptoHFTData. Při neshodě ověříme jednotlivé obchody přímo u Binance a danou hodinu knihy pro dotčený pár vyřadíme. Po vyhodnocení období se níže zpřístupní podrobné výsledky.</p>
+<div id="exports"></div>
+<p id="prints"></p>
+<h2>Které úseky lze použít?</h2>
+<p id="windows"></p>
+<a href="current_segments.csv">Souvislé úseky aktuálního období</a>
+<p>Každý pár kontrolujeme zvlášť. Vynecháme celou vadnou hodinu a při nenavazujících číslech aktualizací začneme nový úsek. Prvních 15 minut slouží k načtení historie. Posledních 65 minut necháváme na uzavření pozice. Chyby v jednom týdnu neblokují sběr dalšího.</p>
+<div id="weeks"></div>
+<p>Celkový rozpočet na data je 400 GB. Pro archivy USDT a USDC je určeno dohromady až 350 GB a pro ostatní data, přípravu tréninku a režii 50 GB. Při poklesu volného místa ke 40 GB se stahování zastaví.</p>
+<script>
+const d=__DATA__, el=k=>document.getElementById(k), n=x=>x.toLocaleString("cs-CZ"), gb=x=>(x/1e9).toLocaleString("cs-CZ",{maximumFractionDigits:2})
+const quote=d.quote==="USDC"?"USDC":"USDT"
+el("old").hidden=quote==="USDC"
+document.title=document.querySelector("h1").textContent="Archiv Binance Spot · "+quote
+if(quote==="USDC")el("prints").textContent="Navíc kontrolujeme jednotlivé obchody z Binance za celý den. Počet ověřených denních souborů je "+n(d.total.raw?.[1]||0)+". Bez úplné kontroly obchodů daného páru a dne se žádný jeho úsek nepoužije."
+const states={running:"Probíhá stahování a kontrola",retry:"Čeká na další pokus",review:"Kontrola kvality vyžaduje pozornost",limit:"Dosažen limit",done:"Dokončeno",paused:"Pozastaveno"}
+el("state").textContent=states[d.state]+" · poslední aktualizace "+new Date(d.now).toLocaleString("cs-CZ")
+el("notes").textContent=[d.state==="running"&&Date.now()-d.now>240000?"Stav je starší než čtyři minuty.":"",d.note,...d.errors.slice(0,4).map(x=>x.join(" · "))].filter(Boolean).join("\n")
+el("cards").innerHTML=[["Velikost archivu",gb(d.used)+" / "+gb(d.cap)+" GB"],["Ověřené knihy",n(d.total.orderbook?.[1]||0)],["Ověřené dny párů",n(d.total.agg?.[1]||0)],["Dokončené týdny",d.completed]].map(([k,v])=>"<div><span>"+k+"</span><strong>"+v+"</strong></div>").join("")
+el("period").textContent="Období "+d.start+" až "+d.end+" UTC"
+if(quote==="USDC"&&d.capacity){
+ const {days,target,estimate,headroom}=d.capacity
+ const line=el("capacity")
+ line.hidden=false
+ line.textContent="Dny se všemi soubory včetně vyřazených knih · "+n(days)+" z "+n(target)+". "
+ if(estimate==null)line.textContent+="První odhad místa bude k dispozici po sedmi celých dnech."
+ else{
+  line.textContent+="Při stejném průměru zaberou data USDC asi "+gb(estimate)+" GB. "
+  line.textContent+=headroom>=0?"Do limitu zbývá rezerva "+gb(headroom)+" GB. ":"Odhad přesahuje limit o "+gb(-headroom)+" GB. "
+  line.textContent+="Odhad nezahrnuje režii a mění se s aktivitou trhu."
+  if(headroom<0)line.style.color="#ffd196"
+ }
+}
+el("progress").max=d.goal
+el("progress").value=d.books
+el("info").textContent="Zkontrolováno "+n(d.books)+" z "+n(d.goal)+" souborů knihy. Vyřazeno "+(d.books-d.good)+". Nespojitých přechodů mezi ověřenými hodinami je "+d.joins+"."
+const rows={}
+el("windows").textContent="Dosud nalezené souvislé úseky v tomto období: "+(d.segments??0)+". Dokončené týdny pod hranicí kvality: "+(d.partial??0)+"."
+for(const [dir,ready] of (d.history??[])){
+ const block=document.createElement("details")
+ const titleRow=document.createElement("summary")
+ titleRow.textContent=dir+" · "+(ready?"Týden prošel kontrolou":"Týden s omezeným pokrytím")
+ block.append(titleRow)
+ for(const [f,title] of [["segments","Použitelné úseky"],["pairs","Kontrola párů"],["joins","Nespojité přechody"],["missing","Chybějící soubory"],["files","Kontrolní součty a výsledky"]]){
+  const a=document.createElement("a")
+  a.href=dir+"/"+f+".csv"
+  a.textContent=title+" · "+dir
+  block.append(a)
+ }
+ el("weeks").append(block)
+}
+for(const [date,a,...v] of d.summary){rows[a]??=[0,0,0,0,0];v.forEach((x,i)=>rows[a][i]+=x)}
+el("rows").innerHTML=Object.entries(rows).map(([a,v])=>"<tr><td>"+a+"/"+quote+"</td><td>"+v.join("</td><td>")+"</td></tr>").join("")
+</script></body></html>

@@ -1,0 +1,10 @@
+{
+  "objective": "Measure the value of remaining flat through one proposal when doing so can free the account to take later opportunities. Binance spot simulations only.",
+  "parents": {
+    "limit71": "be267d265ea6c2ea1279375f1f022ab849da08bc543a32c82a335a052e330d51",
+    "confirm72": "4b518eb5d80c2810f43e5e2ac30a54573fd88f001f13b81bf8359520b4fa1672"
+  },
+  "main": "Run chronological market 71 and first-up 72 unmodified. At every actually accepted proposal, from identical cash, high water mark and drawdown just before entry, either enter now or refuse only this proposal. Continue the same baseline decisions until UTC midnight with the original risk halt, position exclusivity, costs and fill constraints. Verify the take branch against the full baseline through midnight. Repeat under both stresses.",
+  "library": "Additionally evaluate every eligible signal, including overlapping ones, on a fresh flat 10000 USDC account at the proposal. Store first trade, both suffixes, number of replacement trades and marginal net. Overlapping examples cannot be summed as portfolio outcomes. Future outcomes are labels only.",
+  "causality": "An action at a signal may use only historical closed bars and the frozen model forecast, plus the closed confirming bar for 72. Wait means this slot only. Retain all filled and unfilled decisions. No future-derived episode boundaries, contemporaneous global ranks or tuning."
+}

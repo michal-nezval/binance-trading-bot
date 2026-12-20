@@ -1,0 +1,15 @@
+{
+  "objective": "Can the bot recognize a better entry now than one quarter later? Development-only on previously examined data. No exchange orders or promotion.",
+  "controls": {
+    "tails68": "e6803e36e87f8d0710f3dc5e20ba99549b08dd69f4ff485a5d0cc18ccce558ba",
+    "ungroup53": "e54853f91c3f852b67d7dee3eec51aef0ab203824ed6e7a4a42b4bc8c2d8c473",
+    "weights69": "822943e56f76e0d55cf059bc983537515d9fedca1e962be16627c1494fa21c67"
+  },
+  "primary": "tails68",
+  "minutes": "30314beda44e03902a37404e215fad00e6b5c956c34a19a8f5a675492f74a66b",
+  "examples": "193b675404ff98955262d395d4d0be1e16e2e04669aa1d85d9a1d899ed1bd198",
+  "target": "Normal-cost net bp per submitted 125 ticket if bought now minus that for the same asset one decision later. Both paths use the original 40 dynamic exits. Keep misses, partial fills and written-off residuals. The final quarter compares with cash, never tomorrow.",
+  "training": "Expanding historical folds with full-day embargo as in 51. Regression using 34 features of 51 plus 12 closed 1m and 5m inputs of 55. LightGBM regression periodic27 settings, 80 rounds, four threads, no hyperparameter or threshold search.",
+  "arms": "Evaluate only the original best positive candidate while flat. now reproduces original. later always delays one decision and commits to buying the same asset regardless of subsequent scores. choose commits to the delayed purchase only if predicted difference is not strictly positive. recheck buys only for positive difference and otherwise reassesses all signals on the next quarter. Delayed purchases have priority even on no fill. Delayed final decision expires at midnight without purchase. Keep original latency after chosen time. Compare all arms independently with all original gates, also calculate paired outcomes on identical original decision rows.",
+  "admission": "Primary learned action choose vs both now and later on 68. Recheck and transfers 53 and 69 are diagnostics. Require all six plan40 gates, higher full and 2026 net, positive lower 95% paired bounds vs both controls on normal USDC, and positive lower net bound. 28-day blocks, 5000 draws. No selection from variants."
+}

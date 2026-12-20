@@ -1,0 +1,10 @@
+{
+  "objective": "One change to 31. Calibrate monthly using horizon returns truncated at the first executable protective stop instead of ignoring stops. Keep existing LightGBM weights and dynamic decision policy.",
+  "stop": 0.03,
+  "label": "Same four 1,4,12,24 hour delayed open returns. If the preceding 15m close trips risk and the delayed minute has trades, use that exit price for all later horizons. On an empty minute reassess risk at the next decision as in 27. Use only fully observable original targets and only after the full 24h plus two minutes. No use of future crossing to trigger an order.",
+  "comparison": "Pair to 31, identical calendar, costs, delays, sizes and risk limits. Old signal quality and 31 result already observed. No search among model settings.",
+  "scenarios": ["normal","late","costly"],
+  "primary": "USDC",
+  "reference": "USDT",
+  "requirements": "All six must pass all 31 gates and beat the corresponding recalibrated 31 account after costs. Passing permits an independent execution test only."
+}

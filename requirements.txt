@@ -1,0 +1,4 @@
+-r requirements26.txt
+duckdb
+zstandard
+cryptography

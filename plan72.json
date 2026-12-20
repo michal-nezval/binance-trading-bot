@@ -1,0 +1,8 @@
+{
+  "objective": "Does a first closed minute move up before a comparable move down allow a profitable purchase? Hypothesis prompted by 71. Development data only. No live trading.",
+  "control": "be267d265ea6c2ea1279375f1f022ab849da08bc543a32c82a335a052e330d51",
+  "move": 0.003,
+  "decision": "Keep the original best positive candidate of model 68 while flat. From last pre-signal close observe closed one-minute bars in sequence for the first move of at least the original round trip cost, 30bp either way. Up is primary, down cancels. No overnight carry. Require nonempty bar and enough time for original delay and one full market entry minute by next quarter. Keep the original quarterly sale grid, risk trigger based on actual new price. No buying at the observed confirmation price.",
+  "diagnostics": "Repeat inverted direction separately as control, never as selected model. Compare to immediate chronological market from 71. Also measure at original flat decisions, original budget, full purchase after confirmation versus immediate purchase, rejected cases separately. Do not book the conditioning signal's prior move as trading profit.",
+  "evaluation": "Repeat all three USDC scenarios and ex3. Same prior stage gate as 71 including 28-day block lower bounds for net and excess vs immediate. No additional downloads, tuning or deployment."
+}

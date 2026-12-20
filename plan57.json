@@ -1,0 +1,13 @@
+{
+  "objective": "Learn whether to sell at the first material adverse move of an open position. Development only, no orders, no tuning. Primary entry policy 53. Repeat on 56 and the more frequent 40 to measure transfer.",
+  "models": {
+    "ungroup53": ["e54853f91c3f852b67d7dee3eec51aef0ab203824ed6e7a4a42b4bc8c2d8c473","d59e84d148f433fd1b69216e2f535eb9ad61bb9251fa4a7e4d8c26576e5e37f7"],
+    "select56": ["568b929dab5c08c0b91c5a5f03c4ce93d3cb6bd0bbb548e0b4cb729bef9ad97c","1537ffbbbce563b0a6c5b876f3367589bba8eab24c8a2ed961574a10bc168be3"],
+    "intraday40": ["8d8fb104bbed8af3840e5be4569de4f0bdb20a28452694572fb94f59cca44d07","5caa5bad5f02c93d66d7b412bf2684dec852095e0a5472150ae996262ece75cb"]
+  },
+  "drop": 0.003,
+  "decision": "At five-minute boundaries following the buy decision, first closed minute at least 30 bp below entry VWAP, roughly the normal round trip cost. Original quarter-hour risk, decline and day close take priority. One choice per trade, otherwise run the original exit unchanged. Same delayed liquidity-limited sale in both branches.",
+  "inputs": "Position age and size, path of closed prices since entry minute, returns and market breadth, completed 1m and 5m flow and turnover, prior 15m return and volatility context, time of day, asset and quote. No use of eventual sale times or results.",
+  "fit": "All eligible filled hypothetical buys from archive 51 with a decision, ordinary costs. Target is realized incremental net basis points of 125 from selling now instead of waiting. Retain all residuals with zero recovery. Expanding quarterly 51 folds with full day embargo. LightGBM regression with periodic27 parameters and 80 trees. Sell if predicted improvement > 0. Also measure always selling at the same alert as a simple control.",
+  "review": "Test Jan 2025 through Nov 2026 on USDC. Compare same original fills and full account replays with freed opportunities, original limits, removal of best 3 days, delay and thin depth plus USDT transfer. Require all plan40 gates, higher full and 2026 USDC net than original and always-exit control, and positive lower 95% bound of paired normal net deltas against original with 28-day calendar blocks. All periods are development data."
+}

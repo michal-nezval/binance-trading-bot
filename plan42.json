@@ -1,0 +1,9 @@
+{
+  "baseline_scores": "8d8fb104bbed8af3840e5be4569de4f0bdb20a28452694572fb94f59cca44d07",
+  "baseline_manifest": "35ec2ad1461e8621ed3389b7d865e24ad6beaf41294a32c82ca490efdcf3f6dd",
+  "purpose": "Isolate the effect of separating gross price movement and fill size. Same plan40 decisions, capital, execution, costs, embargo, USDC training data, 33 inputs, model parameters and 100 rounds per component. No tuning. No orders.",
+  "volume": "Predict the fraction of a 125 quote order filled at the normal delayed entry including missed orders. Bound predictions to [0,1].",
+  "movement": "Predict gross return before fees and slippage from filled opportunities, weighted by realized entry fraction so covariance between return and size is retained. Include unresolved inventory at zero terminal value. Weight is not an input.",
+  "score": "Predicted fill fraction times the net return implied by the predicted gross movement and the unchanged normal costs in basis points. Use the same scores for execution stress scenarios. One strictly positive top score at a time.",
+  "criteria": "All six original plan40 gates, plus better total and 2026 net than baseline in normal USDC. Report normal USDC top-choice calibration against all available opportunity labels without treating overlapping observations as independent. Development evidence only."
+}

@@ -1,0 +1,10 @@
+{
+  "objective": "Separate normal trade value and the probability of failing to exit. Historical simulations only. Development data, no deployment.",
+  "control": "8d8fb104bbed8af3840e5be4569de4f0bdb20a28452694572fb94f59cca44d07",
+  "manifest": "cfe50fffec306ae4d35659c6cc50109f79705e2f40dbc4b6bb4217655029394a",
+  "baseline": "Model 40 with the same rolling USDC windows, full-day embargo, 33 inputs, 100 regression rounds, costs, selection, daily exit, capital and transfer to USDT. No tuning.",
+  "value": "Estimate net bp of the 125 ticket on all observations that ended without inventory, including missed and partial fills. Also replay this component alone to isolate the effect of the risk term.",
+  "risk": "Ridge logistic regression on 365-day window using remaining_day, volume, trades, flow_hour, log ATR14 and asset indicators. Standardize continuous predictors and cap at 5 training standard deviations. Penalize slopes with 1 on summed likelihood. Add half an event and half a non-event at zero covariates to stabilize the intercept. Severity is mean net bp over unresolved outcomes in that training window or -10000 if none.",
+  "decision": "Expected net bp = (1-p)*value + p*severity. Use the best strictly positive opportunity only. Do not mask actual failed exits or omit their losses from replay.",
+  "analysis": "Evaluate risk against the same window unconditional frequency with the same half-count and report held-out counts, Brier and log losses, contrast against remaining time alone, and retrospective top 1 percent coverage. Compare normal USDC calendar day net changes using paired 28-day block resampling. All six plan40 gates, better total and 2026 net than 40 and positive lower paired 95 percent bound versus 40 required. No promotion."
+}

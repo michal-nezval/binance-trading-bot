@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Učení z vynechaných obchodů</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:32px 4%;background:#0b141f;color:#e3eef9;font:16px/1.55 system-ui;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(26px,4vw,40px);margin:8px 0;line-height:1.16}h2{font-size:21px;margin:27px 0 6px}
+small,a{color:#74e4ca}p,summary{color:#afc4db;max-width:90ch}section{background:#122133;border-radius:14px;padding:18px;margin:18px 0}
+nav,.key{display:flex;flex-wrap:wrap;gap:14px}label{font-size:13px;color:#bcd1e5}
+select{display:block;color:white;background:#1a3046;border:1px solid #385574;padding:9px;font:inherit;font-size:15px;margin-top:3px;border-radius:7px;max-width:100%}
+canvas{display:block;width:100%;height:265px}table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid #2a4057;text-align:right;padding:10px}td:first-child,th:first-child{text-align:left}
+th{color:#b4cadf;font-weight:500}summary{cursor:pointer}article{overflow:auto}#headline{font-size:18px;color:#f1f7ff;margin:8px 0}
+.key span{font-size:14px}details{margin:18px 0}
+</style></head>
+<body>
+<small>BINANCE SPOT &nbsp; / &nbsp; HISTORICKÁ SIMULACE &nbsp; / &nbsp; 2023–2026</small>
+<h1>Učení z vynechaných obchodů</h1>
+<p>Ze šesti příležitostí denně může model vybrat první s kladným odhadem výnosu po nákladech. Může také vynechat celý den. Každý nákup má rozpočet nejvýše 125 USDT.</p>
+<nav>
+<label>Období<select id="period"><option value="full">Leden 2023 – listopad 2026</option><option value="early">2023 a 2024</option><option value="recent">Leden 2025 – listopad 2026</option></select></label>
+<label>Plnění<select id="market"><option value="normal">Běžné</option><option value="thin">Horší likvidita a vyšší skluz</option></select></label>
+<label>Vstupní údaje<select id="model"><option value="cross">Ukazatele a jejich kombinace</option><option value="linear">Samostatné ukazatele</option></select></label>
+</nav>
+<section>
+<small>KUMULOVANÝ VÝSLEDEK PO NÁKLADECH V USDT</small>
+<p id="headline" aria-live="polite"></p>
+<canvas id="chart" role="img" aria-label="Průběh čistého výsledku jednotlivých modelů. Součty jsou v tabulce."></canvas>
+<div class="key" id="key"></div></section>
+<h2>Kolik obchodů se vyplatilo?</h2>
+<article><table><thead><tr><th>Aktualizace modelu</th><th>Obchody</th><th>Ziskové</th><th>Aktivní týdny</th><th>Ziskové týdny</th><th>Čistě v USDT</th><th>Na obchod</th></tr></thead><tbody id="rows"></tbody></table></article>
+<p id="note"></p>
+<p>Výsledky patří pouze k doplňkovým nákupům. Hlavní signály mají přednost, jejich zisk se sem nezapočítává. Vynechat všechny nákupy znamená změnu 0 USDT. Nižší celková ztráta může být výsledkem menšího počtu obchodů.</p>
+<details open><summary>Jak se bot učí</summary>
+<p>Začíná s 2 046 příklady z roku 2022. Sleduje vývoj cen, kolísání, obrat, aktivní nákupy a vývoj BTC. Pro každou příležitost vybírá nejslabší měnu za čtyři hodiny z ETH, SOL, XRP a DOGE. Prodej zohledňuje stop-loss, cíl, čas a přednost hlavní strategie. Model se může aktualizovat až po skončení dne UTC. Váha starého příkladu se každých 180 dní sníží na polovinu.</p>
+<p>Odhady počítáme pro běžné náklady. Horší plnění přehrává stejná rozhodnutí. Poplatek v obou případech činí 0,10 % na každé straně. Skluz roste z 0,05 % na 0,20 % a dostupný podíl objemu klesá ze 2 % na 0,5 %. Jde o simulaci na historických svíčkách. Tato data jsme už používali při vývoji.</p>
+<p>V grafu začíná každé zobrazené období na nule. Učení průběžně pokračuje. Týden počítáme jen při dostupnosti všech sedmi dní UTC. U týdnů přes hranici roku se proto dílčí výsledky nemusí sečíst.</p></details>
+<a href="summary.csv">Souhrn</a> · <a href="daily.csv">Dny</a> · <a href="forecasts.csv">Předpovědi a výsledky</a> · <a href="random.csv">Náhodný výběr</a> · <a href="audit.csv">Kontrola</a>
+<script>
+const [data,series]=__DATA__;
+const $=id=>document.getElementById(id),fmt=x=>Number(x).toLocaleString('cs-CZ',{minimumFractionDigits:2,maximumFractionDigits:2});
+const names=['Bez dalšího učení','Jen vlastní obchody','Všechny příležitosti'],colors=['#f1ae72','#91b8ff','#64e3bb'];
+function render(){
+ const m=$('market').value,p=$('period').value,c=$('model').value==='cross';
+ const keys=c?['cross_frozen','cross_own','interactions']:['frozen','own','all'];
+ const rows=keys.map(k=>data.find(r=>r.market===m&&r.period===p&&r.rule===k));
+ const last=rows[2],money=Number(last.net_usdt);
+ $('headline').textContent=+last.trades?'Po učení ze všech příležitostí vyšlo '+last.trades+' obchodů s výsledkem '+fmt(money)+' USDT.':'Model se všemi příležitostmi nevybral žádný nákup.';
+ $('note').textContent='Zahrnuto '+last.days+' dní a '+last.weeks+' úplných týdnů. V posledním řádku bylo '+last.attempts+' pokusů o nákup. Rozdíl proti počtu obchodů způsobila přednost hlavních signálů nebo omezení plnění.';
+ $('rows').replaceChildren();$('key').replaceChildren();
+ rows.forEach((r,i)=>{
+  let tr=$('rows').insertRow(),span=document.createElement('span');span.textContent='● '+names[i];span.style.color=colors[i];$('key').append(span);
+  for(const item of [names[i],r.trades,r.wins,r.active,r.positive,fmt(r.net_usdt),+r.trades?fmt(r.net_usdt/r.trades):'—'])tr.insertCell().textContent=item;
+  tr.cells[0].style.color=colors[i];
+ });
+ const start=p==='recent'?'2025-01-01':'2023-01-01',end=p==='early'?'2024-12-31':'2026-11-30';
+ const lines=keys.map(k=>{let total=0;return [[start,0],...(series[m+'_'+k]||[]).filter(([d])=>start<=d&&d<=end).map(([d,v])=>[d,total+=v]),[end,total]]});
+ const canvas=$('chart'),w=canvas.clientWidth,h=canvas.clientHeight,scale=devicePixelRatio||1;
+ canvas.width=w*scale;canvas.height=h*scale;
+ const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
+ const values=lines.flat().map(r=>r[1]),min=Math.floor(Math.min(-1,...values)),max=Math.ceil(Math.max(0,...values));
+ const x=d=>48+(Date.parse(d)-Date.parse(start))/(Date.parse(end)-Date.parse(start))*(w-58),y=v=>15+(max-v)/(max-min)*(h-49);
+ ctx.font='12px system-ui';ctx.textAlign='right';
+ for(const v of new Set([max,0,Math.round((min+max)/2),min])){
+  ctx.strokeStyle=v?'#30465c':'#8195ae';ctx.beginPath();ctx.moveTo(48,y(v));ctx.lineTo(w-10,y(v));ctx.stroke();
+  ctx.fillStyle='#bdcee0';ctx.fillText(String(v),40,y(v)+4)
+ }
+ ctx.fillText(end.slice(0,7),w-10,h-10);ctx.textAlign='left';ctx.fillText(start.slice(0,7),48,h-10);
+ lines.forEach((a,i)=>{ctx.lineWidth=2;ctx.strokeStyle=colors[i];ctx.beginPath();ctx.moveTo(48,y(0));
+  a.slice(1).forEach(([d,v],j)=>{ctx.lineTo(x(d),y(a[j][1]));ctx.lineTo(x(d),y(v))});ctx.stroke()})
+}
+document.querySelectorAll('select').forEach(e=>e.onchange=render);window.addEventListener('resize',render);render();
+</script></body></html>

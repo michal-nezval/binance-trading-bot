@@ -1,0 +1,6 @@
+{
+  "objective": "Verify both model 80 reserve filters on chronological Binance USDC taker prints. No live orders or keys. No selection of best cases.",
+  "parent": "ba2af6ea623e2e0438f8678013237a6323f24cf722b2a4156d47fd45b7f5f986",
+  "scope": "Union of every eligible pair-day in both arms. Verify archive digest and constituent trades against the original minute data. Keep all possible sell times for the minute risk trigger. For each delayed entry take at most the scenario participation share of each taker buy until the order is filled or its minute ends. Use the resulting raw price to re-evaluate the stop. Sell from the delayed trigger against taker sells until flat, or mark residual at zero and halt. Keep fees, slippage reserve, one position and exposure limits. No book or queue guarantees.",
+  "evaluation": "Repeat three scenarios for each arm on USDC. Compare fixed original entries and independently replay all decisions with full and ex3 accounts. Report 28-day bounds. Keep joint primary. Require all three USDC gates and positive net lower bound before further transfer. Development only."
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>První rok účtu · Binance Spot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e9f2f7;background:#0a141c;font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,94%);margin:32px auto}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.8px;margin:12px 0 4px}h2{font-size:17px;margin:0}
+p,small,label{color:#aec2d0}p{margin:6px 0 12px}a{color:#8ce4d0;text-decoration:none}a:hover{text-decoration:underline}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.inputs{grid-template-columns:repeat(3,1fr)}section,article,.tile{border:1px solid #263c4a;background:#10212c;border-radius:13px;padding:18px}
+select,button{color:#dfebf0;background:#172e3c;font:inherit;border:1px solid #385366;border-radius:7px;cursor:pointer;padding:7px 10px}
+select{display:block;width:100%;margin-top:5px}label,small,.line a,button{font-size:13px}
+button:focus-visible,select:focus-visible{outline:2px solid #f5bb63;outline-offset:2px}
+strong{display:block;font-size:clamp(20px,3vw,27px);font-weight:600;letter-spacing:-.5px}
+.win{color:#64e3c0}.loss{color:#ff9486}.gold{color:#ffc270}
+#plot{height:232px;position:relative;margin:15px 0 28px 42px;display:flex}
+#plot button{position:relative;flex:1;min-width:0;background:none;border:0;border-radius:3px;padding:0}
+#plot button:hover,#plot button[aria-pressed=true]{background:#b3e8f91c}
+#plot i{position:absolute;left:10%;width:80%;background:currentColor;border-radius:2px;min-height:2px}
+#plot [aria-pressed=true] i{background:#ffbf65}
+#plot small{position:absolute;bottom:-23px;left:0;white-space:nowrap;font-size:12px}
+.axis{position:absolute;left:0;right:0;border-top:1px solid #2c4351;pointer-events:none}
+.axis span{position:absolute;right:calc(100% + 6px);transform:translateY(-56%);font-size:12px;color:#a6bbc7;white-space:nowrap}
+article{background:#162b38;margin-top:12px}article .grid{margin:10px 0 0}article strong{font-size:20px}
+section{margin-top:16px}details{margin-top:16px}summary{cursor:pointer;color:#aec2d0}
+.scroll{overflow:auto;max-height:405px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+th,td{padding:10px;text-align:right;border-bottom:1px solid #2a4050}th{position:sticky;top:0;background:#10212c;color:#aec2d0}td:first-child,th:first-child{text-align:left}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.inputs{grid-template-columns:1fr}section,article,.tile{padding:12px}main{margin:18px auto}#plot{height:175px}small{font-size:12px}}
+</style>
+<main>
+<div class="line"><small>BINANCE SPOT　 /　 HISTORICKÁ SIMULACE</small><a href="comparison.csv">Stáhnout výsledky ↓</a></div>
+<h1>Jak by dopadl první rok účtu?</h1>
+<p>Každý měsíc začíná nový test s 10 000 USDT bez otevřených pozic. Sousední období mají společných jedenáct měsíců. Podíl úspěšných startů proto neudává pravděpodobnost zisku.</p>
+<div class="grid inputs">
+<label>Výběr párů<select id="panel"><option value="main">Pevný koš · 2022–2026</option><option value="top">Podle obratu · 2022–2026</option><option value="early">Starší koš · 2019–2020</option></select></label>
+<label>Varianta strategie<select id="policy"><option value="unchanged">Velikost podle RSI</option><option value="entry">Výstup při návratu ke vstupu</option><option value="half">Výstup při ztrátě půlky růstu</option><option value="smaller_first">Menší první nákup</option><option value="rotate">Větší opakovaný nákup</option></select></label>
+<label>Plnění obchodů<select id="market"><option value="normal">Běžné · skluz 0,05 %</option><option value="thin">Horší · skluz 0,20 %</option></select></label>
+</div>
+<small id="rule"></small>
+<div id="metrics" class="grid"></div>
+<section>
+<div class="line"><h2>Roční výnos podle měsíce spuštění</h2><div><button id="worst">Nejhorší</button> <button id="best">Nejlepší</button> <button id="latest">Poslední</button></div></div>
+<div id="plot" aria-label="Vyberte měsíc spuštění"></div>
+<article aria-live="polite"><div class="line"><h2 class="gold" id="dates"></h2><small id="trades"></small></div>
+<div id="detail" class="grid"></div><p id="recovery"></p></article>
+<details><summary>Jak se výsledky počítají</summary>
+<p>Každý sloupec představuje samostatně přepočtených 12 měsíců od prvního dne měsíce v UTC. U opakovaných nákupů začíná historie signálů novým startem. Částka se přizpůsobuje hodnotě účtu a dostupnému objemu. Pořadí cen a objemy z minulosti nezaručují skutečné plnění.</p>
+<p>Obě strategie počítají s poplatkem 0,10 % a vybraným skluzem na každé straně. Bot může využít až 2 % minutového objemu, při horším plnění 0,5 %. BTC držíme od prvního nákupu do prodeje na konci roku. Propad účtu měříme z minutových ocenění, u BTC ze čtvrthodinových závěrů.</p>
+<p>Výsledek bez tří nejlepších dnů vynechává tři nejvyšší denní výnosy z původní řady. Cíl vyžaduje současně výnos alespoň 30 % a propad nejvýše 20 %. Vývoj používal stejná historická data. Jiné výsledky jsou možné i při stejných pravidlech.</p>
+</details>
+</section>
+<section><div class="line"><h2>Všechny roční starty</h2><small id="target"></small></div>
+<div class="scroll"><table><thead><tr><th>Začátek</th><th>Bot</th><th>Držení BTC</th><th>Propad bota</th><th>Bez 3 dní</th><th>Konec v USDT</th></tr></thead><tbody id="all"></tbody></table></div></section>
+</main>
+<script>
+const data=__ROWS__,$=id=>document.getElementById(id);
+const pct=x=>(100*x).toLocaleString('cs-CZ',{minimumFractionDigits:2,maximumFractionDigits:2})+' %',money=x=>(10000*(1+x)).toLocaleString('cs-CZ',{maximumFractionDigits:0});
+const color=x=>x<0?'loss':'win',tile=(name,val,cls='')=>'<div class="tile"><small>'+name+'</small><strong class="'+cls+'">'+val+'</strong></div>';
+const fmt=d=>d.slice(5,7)+'/'+d.slice(0,4);
+const end=d=>fmt(new Date(Date.parse(d)-86400000).toISOString());
+const descriptions={unchanged:'Pravidla sedmého virtuálního účtu. Velikost pozice závisí na RSI a na obratu.',
+entry:'Po růstu o 8 % začíná výstup po minutovém závěru na vstupní ceně nebo pod ní.',
+half:'Po růstu o 8 % začíná výstup při ztrátě alespoň poloviny růstu od vstupu k nejvyššímu závěru.',
+smaller_first:'Poloviční pozice, pokud stejná měna včera neměla růstový signál.',
+rotate:'Poloviční první pozice a 1,5násobná pozice při opakovaném signálu v dalším dni. Platí limity objemu.'};
+let rows=[],selected='';
+function show(i){
+ const r=rows[i];selected=r[3];
+ $('plot').querySelectorAll('button').forEach((el,k)=>el.setAttribute('aria-pressed',String(i===k)));
+ $('dates').textContent=fmt(r[3])+' – '+end(r[4]);
+ $('trades').textContent='Počet nákupů '+r[7]+' · Konečný stav '+money(r[5])+' USDT';
+ $('detail').innerHTML=tile('Výnos bota',pct(r[5]),color(r[5]))+tile('Výnos BTC',pct(r[11]),color(r[11]))+tile('Max. propad bota',pct(r[6]))+tile('Max. propad BTC',pct(r[12]));
+ $('recovery').textContent='Nejdelší období pod maximem trvalo '+Math.round(r[9])+' dní.'+(r[10]?'':' Do konce testu se účet na maximum nevrátil.')+' Bez tří nejlepších dnů vychází výnos bota '+pct(r[8])+'.';
+}
+function draw(){
+ rows=data.filter(r=>r[0]===$('panel').value&&r[1]===$('market').value&&r[2]===$('policy').value);
+ const n=rows.length,x=rows.map(r=>r[5]),sorted=[...x].sort((a,b)=>a-b);
+ const count=fn=>rows.filter(fn).length+' / '+n;
+ $('rule').textContent=descriptions[$('policy').value]+($('policy').value==='unchanged'?'':' Změna se týká jen růstových pozic a běží pouze v historickém testu.');
+ $('metrics').innerHTML=tile('Medián výnosu',pct((sorted[Math.floor(n/2)]+sorted[Math.floor((n-1)/2)])/2))+tile('Ztrátová období',count(r=>r[5]<0))+tile('Lepší než BTC',count(r=>r[5]>r[11]))+tile('Nejhorší výnos',pct(sorted[0]),color(sorted[0]));
+ $('target').textContent='Cíl 30 % při propadu do 20 % splněn v '+count(r=>r[5]>=.30&&r[6]<=.20)+' testech';
+ const step=Math.max(5,5*Math.ceil((sorted[n-1]-sorted[0])*100/25)),low=Math.min(-step,Math.floor(100*sorted[0]/step)*step),high=Math.max(step,Math.ceil(100*sorted[n-1]/step)*step);
+ const pos=v=>100*(high-v)/(high-low),zero=pos(0);
+ $('plot').replaceChildren();
+ for(let v=low;v<=high;v+=step)$('plot').insertAdjacentHTML('beforeend','<div class="axis" style="top:'+pos(v)+'%;'+(v===0?'border-color:#6f8998':'')+'"><span>'+v+' %</span></div>');
+ rows.forEach((r,i)=>{
+  const b=document.createElement('button'),v=pos(100*r[5]);
+  b.className=color(r[5]);b.title=fmt(r[3])+' · '+pct(r[5]);b.setAttribute('aria-label',b.title);
+  b.innerHTML='<i style="top:'+Math.min(v,zero)+'%;height:'+Math.abs(v-zero)+'%"></i>'+(r[3].slice(5,7)==='01'&&i<n-1?'<small>'+r[3].slice(0,4)+'</small>':'');
+  b.onclick=b.onfocus=()=>show(i);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();$('plot').querySelectorAll('button')[i+(e.key==='ArrowRight'?1:-1)]?.focus()}};
+  $('plot').append(b);
+ });
+ $('all').innerHTML=rows.map(r=>'<tr><td>'+fmt(r[3])+'</td><td class="'+color(r[5])+'">'+pct(r[5])+'</td><td>'+pct(r[11])+'</td><td>'+pct(r[6])+'</td><td>'+pct(r[8])+'</td><td>'+money(r[5])+'</td></tr>').join('');
+ $('worst').onclick=()=>show(x.indexOf(sorted[0]));$('best').onclick=()=>show(x.indexOf(sorted[n-1]));$('latest').onclick=()=>show(n-1);
+ const i=rows.findIndex(r=>r[3]===selected);show(i<0?n-1:i);
+}
+for(const id of ['panel','market','policy'])$(id).onchange=draw;
+draw();
+</script>
+</html>

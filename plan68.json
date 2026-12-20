@@ -1,0 +1,7 @@
+{
+  "objective": "Learn the circumstances of the most profitable simulated purchases. Change only the definition of a large outcome in 51. Paper research only.",
+  "baseline": "807544a58c7c1778336cb12d1c1c110de384019ed431932143bd71ef9fd6ec03",
+  "quantile": 0.99,
+  "labels": "Use the training-only 99th percentile of net bp per submitted ticket including no fills. Negative class includes the symmetric loss tail and every residual. Retain all other cases. Fixed original sale policy and actual modeled costs. Do not select exits retrospectively.",
+  "validation": "Quarterly expanding walk forward with one embargo day. Keep 51 inputs, parameters, decision rule and plan40 account gates. Compare with 51 on identical markets and dates, with a paired 28-day block interval. Compare ranking of the extreme winners and losses in each model's top 1 percent as a retrospective diagnostic only. Development data, no deployment."
+}

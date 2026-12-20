@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="15"><title>Účet 25 · Tok obchodů</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:32px 4%;background:#0b141f;color:#e3edf8;font:15px/1.55 system-ui;font-variant-numeric:tabular-nums}
+a,small,.good{color:#70e1c4}a{margin-right:16px;display:inline-block}p,th,span{color:#b4c6dc}h1{font-size:clamp(28px,4vw,39px);line-height:1.15;margin:10px 0}
+h2{font-size:20px;margin:26px 0 8px}article{overflow:auto}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px}
+section div,aside{background:#142335;border-radius:12px;padding:16px}strong{font-size:23px;display:block;margin:4px 0}aside{margin-top:16px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #273952;padding:9px}
+th{font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left}.warn{color:#ffbc74}footer{margin-top:30px}
+</style></head>
+<body><small>BINANCE SPOT &nbsp; / &nbsp; VIRTUÁLNÍ ÚČET 25</small>
+<h1>Tok obchodů a směr trhu</h1>
+<p id="status"></p><section id="accounts"></section>
+<p>Kontrola používá pravidla účtu 23. Tři další varianty přidávají filtr provedených obchodů, filtr směru trhu nebo oba. Každá začala s 10 000 USDT a čte stejné snímky. Částky zahrnují poplatek i rezervu na skluz.</p>
+<h2>Stav osmi párů</h2><p id="breadth"></p><a href="../reversal/paper.html#hourly">Hodinový směr trhu a jednotlivých párů</a><a href="regime/index.html">Test omezení nákupů při poklesu</a><a href="lead/index.html">Dohánějí altcoiny bitcoin?</a><article id="assets"></article>
+<p>Podíl nákupů vychází z objemu obchodů za poslední minutu, které zahájil kupující. Při chybějících datech, převaze prodejů nebo společném poklesu s BTC účet nový vstup nepovolí.</p>
+<h2>Poslední rozhodnutí</h2><article id="orders"></article>
+<a href="sizing/index.html">Test velikosti pozice podle volatility</a>
+<a href="support/index.html">Vydrží nákupní podpora?</a>
+<h2>Prodat po pěti minutách, nebo držet?</h2>
+<p><a href="exit-check/index.html">Porovnat výstupy po 5, 15, 30 a 60 minutách na historických datech</a></p>
+<aside id="study"></aside><p id="result"></p>
+<p>Model zatím pouze předpovídá. Porovnáváme dva hypotetické prodeje v USDT po nákladech. Vzorky se překrývají a nezapočítávají se do zůstatku.</p>
+<article id="pairs"></article>
+<footer><a href="trades.csv">Deník 25</a><a href="control.csv">Kontrola</a><a href="flow.csv">Jen tok obchodů</a><a href="breadth.csv">Jen směr trhu</a><a href="exits.csv">Porovnání výstupů</a><a href="replay/totals.csv">Historické výsledky</a><a href="../learning24/paper.html">Účet 24</a><a href="../websocket/paper.html">Účet 23</a></footer>
+<script>
+const d=__DATA__,$=id=>document.getElementById(id);
+const n=(x,k=2)=>x==null?'—':Number(x).toLocaleString('cs-CZ',{minimumFractionDigits:k,maximumFractionDigits:k});
+const pct=x=>x==null?'—':n(100*x)+' %',stamp=t=>new Date(t).toISOString().slice(0,19).replace('T',' ');
+const fresh=d.markets.filter(m=>m[1]!=null).length,flows=d.markets.filter(m=>m[4]!=null).length;
+const stale=Date.now()-d.now>40000;
+$('status').className=stale||fresh!==8||flows!==8?'warn':'good';
+$('status').textContent=(stale?'Zastaralý přehled · ':'')+stamp(d.now)+' UTC · Knihy '+fresh+'/8 · Tok obchodů '+flows+'/8 · Přerušení knih od startu '+d.gaps;
+function card(title,value,note){
+ const box=document.createElement('div');
+ for(const [tag,text] of [['span',title],['strong',value],['span',note]]){
+  const el=document.createElement(tag);el.textContent=text;box.append(el)
+ }
+ $('accounts').append(box)
+}
+for(const [name,value,s] of d.accounts){
+ const ref=d.accounts[1][1];
+ const delta=value==null||ref==null||name==='Kontrola'?'':' · Proti kontrole '+(value>ref?'+':'')+n(value-ref)+' USDT';
+ card(name,n(value)+' USDT',(s.pos?'Drží '+s.pos.asset:s.pending?'Čeká na plnění':'Bez pozice')+' · Uzavřeno '+s.exits+delta);
+}
+const c=d.context;
+$('breadth').textContent=c.ready?'Změna BTC za 5 minut '+pct(c.btc)+' · Medián '+pct(c.median)+' · Podíl klesajících párů '+pct(c.down):'Pro určení směru trhu čekám na pětiminutovou historii BTC a dalších pěti párů.';
+function table(id,head,rows,empty){
+ if(!rows.length){$(id).textContent=empty;return}
+ const tbl=document.createElement('table');
+ for(const [i,row] of [head,...rows].entries()){
+  const tr=tbl.insertRow();
+  for(const field of row){const cell=document.createElement(i?'td':'th');cell.textContent=field;tr.append(cell)}
+ }
+ $(id).append(tbl)
+}
+table('assets',['Pár','Nejlepší nákup','Změna 5 min','Agregované obchody','Podíl nákupů','Poptávka v knize','Historie'],
+ d.markets.map(([a,b,m,count,f,p,ok])=>[a,b??'—',pct(m),count??'—',pct(f),pct(p),!b?'Chybí data':ok?'Připravena':'Sběr dat']));
+table('orders',['Čas UTC','Účet','Pár','Akce','Důvod','Zisk v USDT'],d.journal.map(([t,a,s,k,r,p])=>[stamp(t),a,s,k,r,n(p,4)]),'Zatím bez signálu.');
+const z=d.counts;
+$('study').textContent=(d.version?'Model z '+stamp(d.version).slice(0,10):'Sběr dat pro noční trénink')+' · Dokončené dvojice za tréninkové období '+d.n+' · Hodiny s výsledkem '+d.hours+' (minimum '+d.required+') · Rozpracováno '+(z.tracking||0)+' · Přerušeno '+((z.gap||0)+(z.restart||0));
+const [k,w,delta]=d.scored;
+$('result').textContent=k?'Z '+k+' doporučených předčasných prodejů u vstupů účtu pomohl model v '+w+' případech. Rozdíl činí '+n(delta,4)+' USDT.':'Zatím bez vyhodnoceného doporučení k předčasnému prodeji u vstupů účtu.';
+const status={done:'Hotovo',tracking:'Sleduji',gap:'Výpadek',restart:'Restart',skip:'Bez plnění',missing:'Chybí data',prior_exit:'Dřívější výstup'};
+table('pairs',['Čas UTC','Pár','Zdroj','Stav','Prodat dříve','Držet','Odhad rozdílu'],d.pairs.map(([t,a,k,s,e,v,p])=>[stamp(t),a,k==='entry'?'Signál':'Vzorek',status[s],n(e,4),n(v,4),pct(p)]),'Čekám na první příležitosti.');
+</script></body></html>

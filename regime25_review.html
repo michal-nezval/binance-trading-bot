@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Směr trhu a nákupy po poklesu</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:32px 4%;background:#0b141f;color:#e3edf8;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+a,small,.pos{color:#70e1c4}.neg{color:#ffa98e}a{margin-right:16px;display:inline-block}p,th,span{color:#b4c6dc}p{max-width:94ch}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:12px 0}h2{font-size:21px;margin:28px 0 8px}article{overflow:auto}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}button,select{cursor:pointer;color:inherit;border:1px solid #385267;border-radius:9px;padding:9px 13px;background:#142335;font:inherit}
+button[aria-pressed=true]{color:#102236;background:#70e1c4;font-weight:650}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:10px}
+section div{background:#142335;border-radius:12px;padding:16px}strong{font-size:25px;display:block;margin:4px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #273952;padding:9px}
+th{font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left}footer{margin-top:30px}
+.axis{width:150px;height:12px;background:linear-gradient(to right,#1b3245 49.6%,#9fb5c8 49.6% 50.4%,#1b3245 50.4%);position:relative}
+.axis b{position:absolute;height:100%;background:#70e1c4}.axis .loss{background:#ffa98e}
+</style></head>
+<body>
+<small>ÚČET 25 &nbsp; / &nbsp; HISTORICKÝ TEST &nbsp; / &nbsp; BINANCE SPOT</small>
+<h1>Má bot při poklesu vynechat nákup?</h1>
+<p>Pokles znamená ztrátu BTC alespoň 0,40 % za hodinu a současný pokles nejméně šesti z osmi párů včetně BTC. Pro růst platí opačná podmínka. Směr určují uzavřené čtvrthodinové svíčky s minutovou prodlevou.</p>
+<nav><button data-period="all">Všech 18 dní</button><button data-period="known">Původních 12 dní · 2026</button><button data-period="check">Dalších 6 dní · 2025</button></nav>
+<p><label for="duration">Časový limit pozice </label><select id="duration"><option value="60">60 minut</option><option value="30">30 minut</option></select></p>
+<section id="cards"></section>
+<p id="note"></p>
+<h2>Změna čistého zisku po zavedení filtru</h2>
+<article id="days"></article>
+<p>Zákaz nákupu může uvolnit místo pro jiný obchod. Rozdíl zahrnuje i tyto pozdější vstupy, poplatky a rezervu na skluz. Záporná změna znamená, že zákaz nákupu výsledek zhoršil.</p>
+<h2>Jak dopadly obchody před přidáním filtru?</h2>
+<article id="labels"></article>
+<h2>Vstupy v době poklesu</h2>
+<article id="orders"></article>
+<p>Všechny obchody proběhly nanečisto na ADA, LINK a DOGE s převahou aktivních nákupů. Každý testovaný den začíná s 10 000 USDT. Jde o první dny měsíců, ne o souvislý vývoj účtu. Dodatečný vzorek je z dřívějšího roku. Z těchto výsledků nelze stanovit očekávaný roční výnos.</p>
+<footer><a href="../../reversal/paper.html#hourly">Aktuální směr trhu</a><a href="../paper.html">Účet 25</a><a href="../exit-check/index.html">Časy výstupu</a><a href="totals.csv">Výsledky v CSV</a><a href="by_regime.csv">Vstupy podle směru</a></footer>
+<script>
+const d=__DATA__,$=id=>document.getElementById(id);
+let period='all';
+const n=x=>(+x).toLocaleString('cs-CZ',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
+const color=x=>+x>1e-8?'pos':+x< -1e-8?'neg':'';
+const date=t=>new Date(+t).toISOString().slice(0,19).replace('T',' ');
+const regimes={down:'Pokles',side:'Do strany',up:'Růst'};
+function table(id,head,rows){
+ const tbl=document.createElement('table');
+ for(const [i,row] of [head,...rows].entries()){
+  const tr=tbl.insertRow();
+  for(const field of row){const cell=document.createElement(i?'td':'th');
+   if(field instanceof Node)cell.append(field);else cell.textContent=field;tr.append(cell)}
+ }
+ $(id).replaceChildren(rows.length?tbl:'Žádný takový vstup v tomto vzorku.')
+}
+function amount(v){const el=document.createElement('span');el.className=color(v);el.textContent=n(v);return el}
+function bar(x,scale){
+ const line=document.createElement('div'),b=document.createElement('b');line.className='axis';
+ b.style.width=Math.abs(x)/scale*50+'%';b.style[x<0?'right':'left']='50%';b.className=x<0?'loss':'';
+ line.append(b);return line
+}
+function card(name,value,note){
+ const box=document.createElement('div'),v=document.createElement('strong'),text=document.createElement('span');
+ v.className=color(value);v.textContent=n(value)+' USDT';text.textContent=note;box.append(name,v,text);$('cards').append(box)
+}
+function render(){
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.period===period)));
+ const days=d.periods[period],duration=$('duration').value,base='flow'+duration,filtered='veto'+duration;
+ const total=rule=>d.totals.find(x=>x.period===period&&x.rule===rule);
+ const a=total(base),b=total(filtered);
+ $('cards').replaceChildren();
+ card('Bez omezení podle směru',a.net,a.wins+' ziskových z '+a.trades+' obchodů');
+ card('Bez nákupů při poklesu',b.net,b.wins+' ziskových z '+b.trades+' obchodů');
+ card('Přínos omezení',b.delta,'Po vynechání dne s největším přínosem '+n(b.delta_excluding_best_effect)+' USDT');
+ $('note').textContent='Počet dní bez mezery v knize během pozice v obou variantách je '+b.clean_days+' z '+days.length+'. Rozdíl jen za tyto dny činí '+n(b.clean_delta)+' USDT.';
+ const rows=days.map(day=>{
+  const get=rule=>d.daily.find(x=>x.rule===rule&&x.day===day);
+  const x=get(base),y=get(filtered);return [day,x,y,y.net-x.net]});
+ const scale=Math.max(.01,...rows.map(x=>Math.abs(x[3])));
+ table('days',['Den UTC','Bez omezení','S omezením','Rozdíl v USDT','Změna','Obchody před / po'],
+ rows.map(([day,x,y,diff])=>[day,amount(x.net),amount(y.net),amount(diff),bar(diff,scale),x.trades+' / '+y.trades]));
+ table('labels',['Směr při signálu','Obchody','Ziskové','Zisk v USDT','Průměr na obchod'],
+ d.groups.filter(x=>x.period===period&&x.rule===base).map(r=>[regimes[r.regime],r.trades,r.wins,amount(r.net),r.avg?amount(r.avg):'—']));
+ table('orders',['Signál UTC','Měna','BTC za hodinu','Klesá','Výstup','Čistě v USDT'],
+ d.orders.filter(x=>days.includes(x.day)&&x.rule===base&&x.regime==='down').map(r=>
+ [date(r.signal),r.asset,n(r.btc*100)+' %',r.falling+'/8',r.reason==='30m'?'30 minut':r.reason,amount(r.net)]))
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{period=b.dataset.period;render()});
+$('duration').onchange=render;render()
+</script></body></html>

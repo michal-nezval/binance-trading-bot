@@ -1,0 +1,23 @@
+{
+  "objective": "Single direct intraday regression trained only on USDC. Predict simulated net return on a 125 quote order, including missed entries, observable volume, fees, slippage, the dynamic exit and an end-of-day liquidation requirement.",
+  "start": "2025-01-01",
+  "end_exclusive": "2026-12-01",
+  "history": "2024-04-01",
+  "window_days": 365,
+  "initial_cash": 10000,
+  "limit": 0.0125,
+  "max_ticket": 125,
+  "minimum_submitted": 10,
+  "fee": 0.001,
+  "stop": 0.03,
+  "last_sell_decision": 94,
+  "entry": "Every 15 minutes until 23:15 UTC inclusive while flat. Select the highest strictly positive predicted net result, no forced trading or alternate candidate. Maximum one position. Buy from taker buy quote turnover in the delayed minute at its VWAP. Partial fills are fractions of one submitted order. Do not top up.",
+  "sale": "At each subsequent decision sell after two consecutive declines in post-entry 15-minute closing prices, on the 3% risk exit, or at 23:30 UTC, whichever comes first. Use taker sell turnover in successive minutes from the specified latency until filled or day end. Unfilled inventory at day end explicitly fails the test and receives zero terminal credit. No further purchases after an incomplete day.",
+  "scenarios": {
+    "normal": [1,0.01,0.0005],
+    "late": [3,0.01,0.0005],
+    "thin": [1,0.005,0.0015]
+  },
+  "training": "Monthly walk forward on previous 365 days if available, at least 250 complete training days. First day is warm-up. Exclude the last day before each monthly boundary to ensure maturity. Eight symbols, account 27's closed-bar inputs plus fraction of UTC day remaining. Fit all opportunities with one LightGBM regression, account 27 settings and 100 rounds. No threshold or feature search. Normal outcomes only. Apply identical weights to USDT as a transfer check.",
+  "criteria": "All six scenarios require at least 30 different entry days, zero residual inventory, drawdown below 2%, and positive net over the whole period, Jan-Nov 2026, and without the best three days. Stop entries at 2% drawdown. No real orders, no promotion. Dates already used in development."
+}

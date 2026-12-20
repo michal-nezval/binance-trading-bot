@@ -1,0 +1,8 @@
+{
+  "objective": "Diagnose market timing vs asset selection on the frozen USDC scores of 40 and 42, without selecting another strategy. No trading.",
+  "sample": "Use every quarter hour for which the single best model score is strictly positive, allowing overlaps. Reuse normal plan40 labels on the requested 125 USDC. Missed fills worth zero. These observations are not a portfolio or independent trades.",
+  "pair": "Compare the winning pair to the mean label of the other seven at the same instant, for the same requested budget and sell rule.",
+  "timing": "Compare the mean label of all eight pairs at signal times with the mean over the previous 28 UTC days at the exact same time of day. No same-day or future observations.",
+  "friction": "Revalue the selected opportunities without slippage at unchanged filled quantities, VWAPs, triggers and fees. A descriptive sensitivity, not new orders.",
+  "intervals": "Resample contiguous circular blocks of 28 UTC days with replacement, preserving all opportunities on a date and including no-signal days. 5000 replications, seed 4400. Report 2.5/97.5 percentiles for full sample and 2025 and Jan-Nov 2026 separately. No significance claims."
+}

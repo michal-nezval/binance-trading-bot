@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="15"><title>Účet 24 · Průběžné učení</title>
+<style>
+*{box-sizing:border-box}body{max-width:1130px;margin:auto;padding:32px 4%;background:#0b141f;color:#e3edf8;font:15px/1.55 system-ui;font-variant-numeric:tabular-nums}
+small,a{color:#70e1c4}h1{font-size:clamp(28px,4vw,39px);line-height:1.2;margin:8px 0}
+h2{font-size:20px;margin:27px 0 8px}p,th,span{color:#b4c6dc}p{max-width:94ch}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:10px}
+section div,aside{border-radius:13px;background:#142335;padding:16px}strong{font-size:23px;display:block}
+aside{margin-top:14px}aside b{font-size:18px}aside p{margin:8px 0}article{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #273952;padding:9px}
+th{font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left}
+progress{width:100%;height:13px;accent-color:#70e1c4}footer{margin-top:26px}a{display:inline-block;margin:4px 12px 4px 0}
+.warn{color:#ffbc74}.good{color:#70e1c4}
+</style></head>
+<body>
+<small>BINANCE SPOT &nbsp; / &nbsp; VIRTUÁLNÍ ÚČET 24</small>
+<h1>Průběžné učení</h1>
+<a href="contest/live.html">Živé sledování tří modelů</a><a href="contest/index.html">Historické porovnání modelů</a>
+<a href="contest/rebounds.html">Učení na odrazech</a>
+<a href="sources/archive.html">Stahování historických dat</a>
+<p id="status"></p><section id="cards"></section>
+<aside><b id="policy"></b><p id="position"></p>
+<label for="progress" id="training"></label><progress id="progress"></progress>
+<p id="labels"></p><p id="next"></p></aside>
+<h2>Sledované páry</h2><article id="assets"></article>
+<p>Každý pár potřebuje přibližně 15 minut souvislých dat. Objem v USDT pochází z poslední dostupné uzavřené čtvrthodiny. Bez čerstvého zdroje objemu bot další nákup nezadá.</p>
+<h2>Obchody účtu</h2><article id="trades"></article>
+<p>Nejvýše tři nákupy za den UTC, jedna otevřená pozice, limit 1,25 % hotovosti. Nákup a prodej zahrnují poplatek 0,10 % a rezervu na skluz 0,05 % na každé straně.</p>
+<h2>Příležitosti pro učení</h2>
+<p>Každou příležitost sledujeme zvlášť, i když účet nenakoupí. Poslední sloupec ukazuje hypotetický výsledek na samostatném rozpočtu do 125 USDT. Tyto částky se do zůstatku nepřičítají.</p>
+<article id="examples"></article>
+<h2>Verze modelu</h2><article id="models"></article>
+<p>Každou půlnoc UTC vyhodnotíme uzavřené příklady z posledních 90 dní. Model čeká sedm dalších celých dní na porovnání s dosavadní strategií. Pro převzetí účtu musí mít alespoň pět dokončených zkušebních obchodů, kladný výsledek a překonat dosavadní strategii. Krátké srovnání nezaručuje budoucí zisk.</p>
+<footer><a href="trades.csv">Deník účtu</a><a href="opportunities.csv">Posledních 2 000 příležitostí</a><a href="../websocket/paper.html">Účet 23</a><a href="../flow25/paper.html">Účet 25</a><a href="../shadow/index.html">Historický experiment</a></footer>
+<script>
+const d=__DATA__,s=d.state,$=id=>document.getElementById(id);
+const n=(x,k=2)=>x==null?'—':Number(x).toLocaleString('cs-CZ',{minimumFractionDigits:k,maximumFractionDigits:k});
+const pct=x=>x==null?'—':n(x*100)+' %';
+const stamp=t=>new Date(t).toISOString().slice(0,19).replace('T',' '),date=t=>stamp(t).slice(0,10);
+const fresh=d.market.filter(r=>r[1]&&d.now-r[1]<=5000).length,volumes=d.market.filter(r=>r[5]!=null).length;
+const stale=Date.now()-d.now>40000;
+$('status').className=stale||fresh!==8||volumes!==8?'warn':'good';
+$('status').textContent=(stale?'Zastaralý přehled · ':'')+stamp(d.now)+' UTC · Čerstvé knihy '+fresh+'/8 · Objem '+volumes+'/8 · Od spuštění '+n(d.updates,0)+' snímků · Výpadky '+d.gaps;
+for(const [label,value] of [['Hodnota účtu',n(d.equity)+' USDT'],['Výnos',pct(d.equity==null?null:d.equity/10000-1)],['Nákupy dnes',s.buys+' / 3'],['Ziskové / uzavřené',s.wins+' / '+s.exits]]){
+ const card=document.createElement('div'),desc=document.createElement('span'),number=document.createElement('strong');
+ desc.textContent=label;number.textContent=value;card.append(desc,number);$('cards').append(card)
+}
+$('policy').textContent=d.selected?'Rozhoduje model z '+date(d.selected):'Rozhodují výchozí pravidla pro odraz s převahou kupujících';
+$('position').textContent=s.pos?'Otevřená pozice · '+s.pos.asset+' · vstup '+stamp(s.pos.entry)+' UTC':s.pending?'Čekám na plnění · '+s.pending.asset:'Bez otevřené pozice.';
+$('training').textContent='Pro další noční trénink je k dispozici '+d.examples+' příkladů. Minimum je '+d.minimum+'.';
+$('progress').max=d.minimum;$('progress').value=Math.min(d.minimum,d.examples);
+const c=d.counts;
+$('labels').textContent='Sleduji '+((c.pending||0)+(c.holding||0))+' · Dokončeno '+(c.done||0)+' · Bez plnění '+(c.skip||0)+' · Přerušeno '+((c.gap||0)+(c.restart||0));
+const dayMs=86400000,next=(Math.floor(d.now/dayMs)+1)*dayMs,testing=d.models.filter(r=>r[2]==='testing');
+const review=testing.length?Math.min(...testing.map(r=>r[0]))+8*dayMs:null;
+$('next').textContent='Další kontrola dat pro trénink při prvním snímku po '+stamp(next)+' UTC. '+
+ (review?'Počet porovnávaných verzí je '+testing.length+'. Nejbližší vyhodnocení připadá na '+date(review)+' UTC.':
+ d.examples>=d.minimum?'Pro trénink už je dost příkladů.':'Ještě chybí '+(d.minimum-d.examples)+' dokončených příkladů do minima.');
+function table(id,head,rows,empty){
+ if(!rows.length){$(id).textContent=empty;return}
+ const tbl=document.createElement('table');
+ for(const [i,row] of [head,...rows].entries()){
+  const tr=tbl.insertRow();
+  for(const field of row){const cell=document.createElement(i?'td':'th');cell.textContent=field;tr.append(cell)}
+ }
+ $(id).append(tbl)
+}
+table('assets',['Pár','Nejvyšší nabídka k nákupu','Podíl poptávky','Objem 15 min','Pokles','Odraz','Historie'],
+ d.market.map(([a,t,ms,b,share,v,m])=>[a,b??'—',pct(share),n(v,0),pct(m?.fall),pct(m?.bounce),!t||d.now-t>5000?'Chybí data':m?'Připravena':n(ms/60000,1)+' / 15 min']));
+table('trades',['Čas UTC','Pár','Akce','Důvod','USDT','Zisk v USDT'],d.orders.map(([t,a,k,r,amt,pnl])=>[stamp(t),a,k,r,n(amt),n(pnl,4)]),'Zatím bez obchodu.');
+const status={pending:'Čeká',holding:'Sleduji',done:'Uzavřeno',skip:'Bez plnění',gap:'Výpadek',restart:'Restart'};
+const kinds={sample:'Pravidelný vzorek',pressure:'Odraz s převahou',bounce:'Cenový odraz'};
+table('examples',['Čas UTC','Pár','Podnět','Odhad modelu','Rozhodnutí účtu','Stav vzorku','Čistě v USDT'],
+ d.rows.map(([t,a,k,p,want,request,st,cost,pnl])=>[stamp(t),a,kinds[k],pct(p),request?'Pokus o vstup':want?'Omezení účtu':'Vynechat',status[st],n(pnl,4)]),'Čekám na první úplný vzorek.');
+const verdicts={warmup:'Sběr dat',testing:'Porovnávání',insufficient:'Málo dat',rejected:'Neuspěl',superseded:'Změna strategie',active:'Aktivní',retired:'Nahrazen'};
+table('models',['Datum UTC','Příklady','Stav','Zkušební obchody','Model v USDT','Srovnání v USDT'],
+ d.models.map(([t,count,v,ref,review])=>{const r=review?JSON.parse(review):{};return [date(t),count,verdicts[v],r.trades??'—',n(r.net),n(r.reference_net)]}),'Čekám na data.');
+</script></body></html>

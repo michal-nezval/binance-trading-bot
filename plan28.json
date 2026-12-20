@@ -1,0 +1,21 @@
+{
+  "objective": "Reproduce account 11 on each independent spot market, with no live orders",
+  "development_start": "2024-04-01",
+  "start": "2025-01-01",
+  "end_exclusive": "2026-12-01",
+  "primary": "USDC",
+  "reference": "USDT",
+  "assets": ["BTC","ETH","BNB","SOL","XRP","ADA","LINK","DOGE"],
+  "rule": "both",
+  "control": "fixed",
+  "capital": 10000,
+  "batch_cap": 0.0125,
+  "minute_scenarios": ["normal","late","thin"],
+  "second_scenarios": ["normal","thin"],
+  "second_entry": {"delay":10,"duration":60,"directional":true,"staged":true},
+  "min_invested_days": 30,
+  "drawdown_limit": 0.02,
+  "require_positive": ["period","2026","replay_without_best_three_days"],
+  "require_fully_closed": true,
+  "interpretation": "Development only. Failure of any scenario bars promotion. Incomplete evidence cannot pass."
+}

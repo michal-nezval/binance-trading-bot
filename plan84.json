@@ -1,0 +1,8 @@
+{
+  "ledger": "d415f14e00e24fe2ce8ed6c1e08124de78f2b64e2b57be84c3e2a6210b81ff32",
+  "method": "Frozen 81 single normal USDC trades. Reprice the actual amount at scheduled entry and exit using book 66 plus 0/1/3 seconds. Show both full snapshots and separately supported updates. Only compare trades available for all offsets. Fixed decision study, not a portfolio.",
+  "context": "At 30s and 1s before the signal reconstruct both sides independently of future data. Predeclare direction from the change in notional imbalance of the best five supported levels per side. Compare positive change to nonpositive change on all trades with usable context independent of exit book availability. Also show the 1s level alone. No tuning. Descriptive only.",
+  "offsets_ms": [0,1000,3000],
+  "context_ms": [-30000,-1000],
+  "depth": 5
+}

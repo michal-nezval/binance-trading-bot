@@ -1,0 +1,11 @@
+{
+  "objective": "Fixed-order attribution at account 31 USDC entry and sale times. No model selection or live activation.",
+  "ledger": "361f750dc7cb62209dda1c55e3068e5ce969dae9c81359af6f8e9993609e2f4e",
+  "delay_ms": 60000,
+  "latencies_ms": [0,1000,3000],
+  "max_age_ms": 3000,
+  "fee": 0.001,
+  "coverage": "Retain every original order. Split pre-archive, missing, invalid, stale, partial and complete. Never impute absent books. Use independently verified snapshots and all deltas received by cutoff for each leg, not a path across the holding period. Verify execution-minute trade prints against archived one-second and one-minute Binance data. Exclude bad hour files. Only compare timings on the intersection of fully visible purchases and sales in all scenarios.",
+  "calculation": "Same original quote budgets including buy fee. Walk displayed asks then sell actual base into displayed bids. Pay fees per leg, count the spread once, no extra flat slippage. Report costs versus mid, net versus original, and delay separately. Assumes divisible orders and no other competing executions. Not a portfolio replay.",
+  "limitations": "The original prices use the first trade of a minute, potentially later than the snapshot. No conclusion of profitability from a partial sample. Retain all existing deployment gates."
+}

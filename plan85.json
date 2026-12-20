@@ -1,0 +1,8 @@
+{
+  "parent": "5028128e869a436af160dcdab4680b7301fe0336c1ec156f502505a598f84e8c",
+  "rule": "Exploratory follow-up to 84 on all single proposals of 81 from start of the depth collection window. Hold out no claims of fresh data. Take only decisions with nonpositive notional imbalance in the first five supported levels 1 second before decision. Missing data abstain. No lookahead for fills, one position at a time as in 81. Use same snapshot or bounded updates checks. Compare to all original decisions and all with supported book, including every skipped opportunity while occupied. Show individual matched outcomes separately.",
+  "timing": "Require only the final reading before each decision. Never consult depth at planned execution or after decision for proposal acceptance. The previous 30-second change was inconclusive.",
+  "assessment": "Run normal, late and thin on exact prints, ex3 and gates. Randomly keep the same number per day from supported proposals only for normal. Include earlier held-out-by-position outcomes for diagnosis, never stack overlapping returns. No promotion without fresh history.",
+  "seed": 8501,
+  "draws": 1000
+}

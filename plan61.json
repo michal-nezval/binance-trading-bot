@@ -1,0 +1,6 @@
+{
+  "objective": "Model 60 produced only two USDC purchases on the 15-minute clock. Repeat exactly the same signal every minute to measure coverage, price decay, concentration and profitability. No tuning. Simulations only.",
+  "entry": "Decide at t=00:00 through 23:15 UTC inclusive from the last fully closed minute. Same active peer quorum, same leave-one-out pricing, same quote reversal, same 30 bp log cost threshold. Delay all orders as in 40. Same-account fills must be complete before the next buy decision.",
+  "exit": "Check the original sell rule every 15 minutes after each decision. Keep the 23:30 UTC liquidation even when off-grid. At the final stub use close or risk only, do not count a short interval as a decline. Same capacity and residual accounting.",
+  "checks": "Replicate the 60 ledgers including the reduced run on quarter hours with this simulator. For every proposal compare signal with available simultaneous VWAP discount at the normal buy minute, no lookahead in selection. Independently check all new fills from raw ZIPs. Apply the same six plan40 gates, no promotion."
+}

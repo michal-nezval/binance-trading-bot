@@ -1,0 +1,10 @@
+{
+  "objective": "Test whether waiting for a price concession rather than a fixed time can cover trading frictions on USDC. Historical simulation only. Development data already used.",
+  "baseline": "e6803e36e87f8d0710f3dc5e20ba99549b08dd69f4ff485a5d0cc18ccce558ba",
+  "discount": 0.003,
+  "universe": "All positive best signals of model 68 even while occupied. Public daily Binance USDC prints on every signalled pair-day. Check official digests, IDs, timestamps, minute volatility inputs and volume. No live market connection, credentials or trading.",
+  "entry": "Compare original plan40 VWAP implementation to chronological market (67), then price-limited simulation. For the latter set a fixed nominal buy price 30bp below last known minute close, approximately the original round trip friction. From original delay to strictly before the next quarter permit up to the scenario share of taker sell base strictly below this price. Pay the full threshold price plus the original friction reserve. Cancel remainder at the next decision. Never fill on equal price or assume the low supplied sufficient liquidity. No fee rebates. Not an exchange queue simulation.",
+  "exit": "Original plan40 decision grid anchored to signal. Price for hard stop is raw weighted market price or nominal limit. Sell chronologically with original delay and fees per 67. Keep zeros, partial orders, hard stop, ex3 and all plan40 stresses. For fixed original signals at original budgets break out repricing, missed orders and changed exits. Also run full accounts independently.",
+  "evaluation": "Stage one on USDC only. Require all three USDC gates and positive 95% lower bounds on normal net and difference vs chronological market on 28-day blocks before spending any further archive space on USDT transfer. No promotion without transfer and fresh evidence. No tuning.",
+  "extra_bytes": 2000000000
+}

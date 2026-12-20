@@ -1,0 +1,7 @@
+{
+  "objective": "Supplementary analysis only, separate from the pre-registered snapshot sample in 36. Explore historical files without an initial snapshot. Never change archive acceptance or permit trading.",
+  "conditions": "Only update-only hours with no observed breaks, reverse order, bad messages or initial-hour trade issue. Assume complete absolute changes and a non-crossed book after every published update. Never bridge hours.",
+  "support": "At a positive bid B there cannot be a still resting sell price at or below B. Any such sell level now resting must have been reported since. Mirror the argument for a positive ask A. Only use bids at or above the lowest positive ask seen, and asks at or below the highest positive bid seen, all received no later than cutoff. Require both sides, freshness and enough size. If insufficient, exclude and report. Any stale or crossed book is unusable.",
+  "validation": "Hide the opening snapshot on accepted Nov 1-2 hours and reconstruct at the same 4 offsets as depth35. Check every claimed bid/ask level and size against the snapshot replay inside its coverage and both VWAPs for a 125 USDC round trip. Abort supplementary result on any mismatch.",
+  "comparison": "Same ledger, delays and paired support as 36. Keep strict and supplemental results separate. Do not extrapolate to unavailable trades."
+}

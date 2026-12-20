@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="60"><title>Živé porovnání modelů · účet 24</title>
+<style>
+*{box-sizing:border-box}body{max-width:1080px;margin:auto;padding:32px 4%;background:#0b141f;color:#e3edf8;font:15px/1.55 system-ui;font-variant-numeric:tabular-nums}
+small,a{color:#70e1c4}a{margin-right:16px;display:inline-block}h1{font-size:clamp(28px,4vw,39px);line-height:1.2;margin:14px 0}
+h2{font-size:20px;margin:27px 0 8px}p,th,span{color:#b4c6dc}p{max-width:94ch}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:10px}
+section div{background:#142335;padding:16px;border-radius:12px}strong{font-size:25px;display:block}article{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #273952;padding:9px}
+th{font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left}footer{margin-top:24px}
+</style></head>
+<body><a href="../paper.html">← Účet 24</a><a href="index.html">Historické porovnání</a>
+<a id="switch" href="rebounds.html">Učení na odrazech</a><a href="rebound_history.html">Test na odrazech</a>
+<h1>Tři modely nad stejnými příležitostmi</h1>
+<small>ŽIVÉ POZOROVÁNÍ · BEZ VLIVU NA NÁKUPY</small>
+<p id="time"></p><section id="cards"></section><p id="training" hidden></p><p id="status"></p>
+<div id="quality" hidden>
+<h2>Jak se mění přesnost?</h2>
+<p id="coverage"></p>
+<article><table><thead><tr><th>Metoda</th><th>Stav</th><th>Chyba za 24 h</th><th>Chyba průměru</th><th>Odchylka od výsledku</th><th>Poměr dříve</th><th>Poměr nyní</th></tr></thead><tbody id="accuracy"></tbody></table></article>
+<p>Chybu a průměrnou odchylku uvádíme v bazických bodech. Kladná odchylka znamená příliš optimistický odhad. Poměr porovnává chybu modelu s chybou historického průměru. Při hodnotě 1 jsou stejně přesné.</p>
+<p>Porovnáváme posledních 24 celých hodin s předchozími 72. Potřebujeme alespoň 48 výsledků ve 12 hodinách a 144 ve 36 hodinách. Varování se zobrazí, pokud je poměr alespoň 1,10 a vzrostl nejméně o 0,10. Nákupy ani prodeje se tím nemění.</p>
+</div>
+<h2>Jak by si vedly při výběru obchodů?</h2>
+<article><table><thead><tr><th>Metoda</th><th>Obchody</th><th>Ziskové</th><th>Čistě v USDT</th><th>Odmítnuto</th><th>Přerušeno</th><th>Čeká</th><th>Chyba v p. b.</th></tr></thead><tbody id="rows"></tbody></table></article>
+<p>Všechny metody posuzujeme jen tam, kde se všechny tři odhady stihly uložit do 10 sekund od záznamu příležitosti a před uzavřením výsledku. Zobrazujeme nejvýše 30 kalendářních dní včetně dneška.</p>
+<p>Každé přehrání začíná s 10 000 virtuálními USDT. Započítáváme jen dokončené příležitosti s limitem tří nákupů denně, jednou pozicí a půlhodinovou přestávkou. Jak přibývají výsledky, pořadí vybraných obchodů se může měnit. Odmítnuté, přerušené a čekající vstupy uvádíme zvlášť, pokud by je tato simulace mohla přijmout.</p>
+<p>Modely vyžadují odhad čistého výnosu nad 0,10 %. Chyba je odmocnina průměrné čtvercové chyby předpovědi výnosu na všech dokončených příležitostech. Průměr minulých výnosů slouží pouze ke srovnání přesnosti.</p>
+<div hidden id="comparison"><h2>Pomohl trénink na odrazech?</h2>
+<p id="matched"></p><article><table><thead><tr><th>Model</th><th>Trénink</th><th>Obchody</th><th>Čistě v USDT</th><th>Chyba v p. b.</th></tr></thead><tbody id="pairs"></tbody></table></article></div>
+<footer><a id="csv" href="live.csv">Záznam odhadů a výsledků</a></footer>
+<script>
+const d=__DATA__,el=id=>document.getElementById(id),when=t=>new Date(t).toLocaleString("cs-CZ")
+if(d.archive!=null){
+ document.title=document.querySelector("h1").textContent="Učení na odrazech · účet 24"
+ el("switch").href="live.html"
+ el("switch").textContent="Původní tři modely"
+ el("csv").href="rebounds.csv"
+ el("training").hidden=false
+ el("training").textContent="Do dnešního tréninku vstoupilo "+d.archive+" odrazů z archivu ADA, DOGE a LINK a "+(d.n-d.archive)+" z živého sběru do půlnoci UTC. Nové výsledky přidáme po další půlnoci. Sledujeme jen odrazy na osmi párech. Mimo trojici z archivu vzniklo "+d.other+" z "+d.count+" včasných odhadů."
+}
+const names={base:"Pravidla",ridge:"Lineární regrese",neighbors:"Podobné situace",trees:"Rozhodovací stromy",mean:"Minulý průměr"}
+el("time").textContent="Pozorování od "+when(d.since)+" · poslední kontrola "+when(d.now)
+if(Date.now()-d.now>150000)el("time").textContent+=" · data mohou být zastaralá"
+el("cards").innerHTML=[["Příkladů při půlnoci",d.n],["Pro další trénink",d.available+" / "+d.minimum],["Včasné odhady",d.count],["Známé výsledky",d.done]].map(([k,v])=>"<div><span>"+k+"</span><strong>"+v+"</strong></div>").join("")
+el("status").textContent=(d.n<d.minimum?"Čekáme na první půlnoc UTC s dostatkem příkladů. ":"Modely jsou připravené. ")+"Bez odhadu včetně doby před tréninkem "+d.unscored+" · opožděné nebo neověřené "+d.late+"."
+const fmt=(x,k=2)=>x==null?"—":x.toLocaleString("cs-CZ",{minimumFractionDigits:k,maximumFractionDigits:k})
+if(d.monitor?.rows?.length){
+ const states={waiting:"Sbíráme data",observing:"Bez varování",warning:"Pokles přesnosti"}
+ const {prior,recent}=d.monitor.rows[0]
+ el("coverage").textContent="Do "+when(d.monitor.end)+" jsme za posledních 24 hodin zaznamenali "+recent.n+" výsledků v "+recent.hours+" hodinách. Za předchozích 72 hodin jich bylo "+prior.n+" v "+prior.hours+" hodinách."
+ for(const r of d.monitor.rows){
+   const tr=el("accuracy").insertRow()
+   for(const v of [names[r.model],states[r.state],fmt(r.recent.rmse),fmt(r.recent.reference),fmt(r.recent.bias),fmt(r.prior.ratio),fmt(r.recent.ratio)])tr.insertCell().textContent=v
+   if(r.state==="warning")tr.style.color="#ffbd89"
+ }
+ el("quality").hidden=false
+}
+if(d.pairs){
+ el("comparison").hidden=false
+ el("matched").textContent="Dokončené odrazy, na nichž obě verze stihly odhad předem, celkem "+d.matched+". Původní verze se učí ze všech živých příkladů za 90 dní. Nová používá pouze odrazy z archivu a živého sběru za nejvýše 730 dní."
+ el("pairs").innerHTML=d.pairs.map(r=>"<tr><td>"+names[r.arm.replace("old_","")]+"</td><td>"+(r.arm.startsWith("old_")?"Původní":"Jen odrazy")+"</td><td>"+r.n+"</td><td>"+(r.n?fmt(r.net):"—")+"</td><td>"+fmt(r.rmse,4)+"</td></tr>").join("")
+}
+el("rows").innerHTML=d.rows.map(r=>"<tr><td>"+names[r.arm]+"</td>"+[r.n,r.wins,r.n?fmt(r.net):"—",r.skipped,r.missing,r.pending,fmt(r.rmse,4)].map(x=>"<td>"+(x??"—")+"</td>").join("")+"</tr>").join("")
+</script></body></html>

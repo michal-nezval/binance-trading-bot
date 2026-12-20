@@ -1,0 +1,10 @@
+{
+  "objective": "Test one additional entry gate predicting gross return at the actual policy exit, rather than at a mixture of fixed horizons. Keep account 31 exit rules, exposure, timing and cost assumptions.",
+  "past_days": 365,
+  "label_buffer_days": 14,
+  "min_days": 30,
+  "training": "At each month start freeze the corresponding 31 coefficients. Apply these to out-of-training USDT forecasts in the prior 365 days. Consider the highest score clearing the ordinary cost threshold at every decision before the 14-day buffer, provided an entry would have filled. Simulate independent hypothetical buys to the first executable account 31 sale under ordinary costs. Maturity includes the entire sale minute. Never drop unsettled observations selectively. If any sale is unresolved or fewer than 30 entry days, allow no buys that month.",
+  "fit": "One least squares slope through zero, clipped to [0,1], mapping the winner's score to realized gross policy exit bp. Normalize weights to one per UTC entry day. Transfer to both markets. No new indicators or alternate fits.",
+  "application": "Gate buys only. A non-passing signal has zero available purchase capacity, leaving inventory, price, exit volume and decision scores unchanged. Do not select from a second-best alternative. Unmodified 31 sales, 3% risk exit and maximum 1.25% allocation.",
+  "requirements": "All six scenarios in plan31 must pass every 31 test and outperform adjusted 31. This is a development check. No automatic promotion."
+}

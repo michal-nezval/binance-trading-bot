@@ -1,0 +1,6 @@
+{
+  "objective": "Follow-up prompted by changes in entries in 57. Separate premature re-entry from early exit. Development only, no promotion.",
+  "control": "31ca4abdbbdcf83fdd36923d40746a3e7a33dfefac6a862528f61f051a3dd01c",
+  "entry": "Keep all original signals and the trained 57 exit. After a completed early sale, let the original trade's sell rule run on observed closed quarters without further fills. Block all new entries until the first decision strictly after that rule fires. Clear at UTC midnight. Do not use any future sale time, original ledger, proceeds or hindsight signal at runtime.",
+  "evaluation": "Repeat all three entry models in both markets, three frictions and ex-three replays. Track rejected entries separately from failed fills. Require all plan40 gates, higher USDC full and 2026 net than original and learned 57 and positive lower paired block bound versus original. No tuning."
+}

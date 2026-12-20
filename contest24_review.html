@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Porovnání tří modelů · účet 24</title>
+<style>
+*{box-sizing:border-box}body{max-width:1120px;margin:auto;padding:32px 4%;background:#0b141f;color:#e3edf8;font:15px/1.55 system-ui;font-variant-numeric:tabular-nums}
+small,a,.pos{color:#70e1c4}a{margin-right:16px;display:inline-block}h1{font-size:clamp(28px,4vw,39px);line-height:1.2;margin:14px 0}
+h2{font-size:20px;margin:27px 0 8px}p,th,span{color:#b4c6dc}p{max-width:94ch}.neg{color:#ffac90}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:10px}
+section div{background:#142335;padding:16px;border-radius:12px}strong{font-size:25px;display:block}article{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #273952;padding:9px}
+th{font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left}footer{margin-top:24px}
+select{max-width:100%;color:inherit;background:#142335;border:1px solid #385267;border-radius:9px;padding:8px;font:inherit;margin:8px 0 16px}
+td:nth-child(1){min-width:132px}
+</style></head>
+<body><a href="../paper.html">← Účet 24</a><a href="live.html">Živé sledování modelů</a>
+<h1>Který model umí vybrat obchod?</h1>
+<small>BOD 6 · HISTORICKÁ SIMULACE · ADA, LINK A DOGE</small>
+<p>Na začátku každého testovaného dne dostaly tři modely stejná data z předchozích 90 dní. Nakoupit mohly při odhadu čistého výnosu nad 0,10 %. Pravidla pro srovnání vyžadovala odraz s převahou kupujících.</p>
+<label>Testované dny <select id="period"><option value="">Všechny dny</option><option>2025</option><option>2026</option></select></label>
+<section id="cards"></section>
+<h2>Výběr obchodů</h2>
+<article><table><thead><tr><th>Strategie</th><th>Obchody</th><th>Ziskové</th><th>Čistě v USDT</th><th>Bez nejlepšího dne</th><th>Odmítnuto</th><th>Přerušeno</th></tr></thead><tbody id="results"></tbody></table></article>
+<p>Každý den začíná s 10 000 virtuálními USDT. Výsledek je součtem po poplatcích, skluzu a plnění podle knihy. Na účet připadá nejvýše jedna otevřená pozice, tři nákupy denně a půlhodinová přestávka. Pomlčka značí, že strategie neobchodovala nebo že chybí další den pro porovnání.</p>
+<p>Každá strategie vybírá z dokončených příležitostí. Zvlášť počítáme vstupy, které by při volné kapacitě zvolila, ale simulátor nákup odmítl nebo výpadek přerušil měření. Neznámé výsledky mohou srovnání zkreslit.</p>
+<h2>Jak přesně modely odhadly výnos?</h2>
+<article><table><thead><tr><th>Metoda</th><th>Všechny příležitosti</th><th>Jen odrazy</th></tr></thead><tbody id="quality"></tbody></table></article>
+<p id="explain"></p>
+<h2>Čistý výsledek po dnech v USDT</h2>
+<article><table><thead><tr><th>Datum UTC</th><th>Trénink</th><th>Dokončeno</th><th>Pravidla</th><th>Regrese</th><th>Podobné situace</th><th>Stromy</th></tr></thead><tbody id="byday"></tbody></table></article>
+<p>Jednotlivé dny oddělují měsíční mezery. Jde o první dny lichých měsíců 2025 a všech měsíců 2026. Leden 2025 poskytl jen tréninkové příklady. Modely mají 16 vstupů a váhu starších výsledků každých 30 dní sníží na polovinu. Zkoušíme lineární regresi s penalizací, 32 nejpodobnějších příkladů a 24 náhodných regresních stromů.</p>
+<footer><a href="daily.csv">Výsledky po dnech</a><a href="trades.csv">Obchody</a><a href="predictions.csv">Odhady</a><a href="errors.csv">Chyby</a><a href="calendar.csv">Kontrola vstupů</a></footer>
+<script>
+const data=__DATA__,el=id=>document.getElementById(id)
+const names={base:"Pravidla",ridge:"Lineární regrese",neighbors:"Podobné situace",trees:"Rozhodovací stromy",mean:"Minulý průměr"}
+const sum=(a,k)=>a.reduce((s,r)=>s+r[k],0)
+const fmt=(x,k=2)=>x.toLocaleString("cs-CZ",{minimumFractionDigits:k,maximumFractionDigits:k})
+const amount=(n,v)=>n?'<td class="'+(v<0?"neg":"pos")+'">'+fmt(v)+'</td>':"<td>—</td>"
+const arms=["base","ridge","neighbors","trees"]
+for(const row of data.daily.filter(r=>r.arm==="base"))el("period").add(new Option(row.day,row.day))
+function render(){
+ const filter=r=>r.day.startsWith(el("period").value)
+ const daily=data.daily.filter(filter),ref=daily.filter(r=>r.arm==="base"),q=data.quality.filter(filter)
+ const bounces=sum(q.filter(r=>r.kind==="bounce"&&r.arm==="mean"),"n")
+ el("cards").innerHTML=[["Testované dny",ref.length],["Příležitosti",sum(ref,"total")],["Dokončeno",sum(ref,"complete")],["Z toho odrazy",bounces]].map(([key,v])=>"<div><span>"+key+"</span><strong>"+fmt(v,0)+"</strong></div>").join("")
+ el("results").innerHTML=arms.map(k=>{
+  const rows=daily.filter(r=>r.arm===k),n=sum(rows,"n"),net=sum(rows,"net")
+  return "<tr><td>"+names[k]+"</td><td>"+n+"</td><td>"+sum(rows,"wins")+"</td>"+amount(n,net)+amount(n&&rows.length>1,net-Math.max(...rows.map(r=>r.net)))+"<td>"+sum(rows,"skipped")+"</td><td>"+sum(rows,"missing")+"</td></tr>"
+ }).join("")
+ el("quality").innerHTML=["mean",...arms.slice(1)].map(k=>"<tr><td>"+names[k]+"</td>"+["all","bounce"].map(kind=>{
+  const rows=q.filter(r=>r.kind===kind&&r.arm===k),n=sum(rows,"n")
+  return "<td>"+(n?fmt(100*Math.sqrt(sum(rows,"sse")/n),4)+" p. b.":"—")+"</td>"
+ }).join("")+"</tr>").join("")
+ el("explain").textContent="Nižší chyba znamená přesnější odhad. Uvádíme odmocninu průměrné čtvercové chyby v procentních bodech. Druhý sloupec zahrnuje i pravidelné čtvrthodinové vzorky. Poslední sloupec hodnotí pouze odrazy s převahou kupujících i bez ní. Vzorky se mohou překrývat."
+ el("byday").innerHTML=ref.map(r=>"<tr><td>"+r.day+"</td><td>"+r.train+"</td><td>"+r.complete+"</td>"+arms.map(k=>{const x=daily.find(d=>d.day===r.day&&d.arm===k);return amount(x.n,x.net)}).join("")+"</tr>").join("")
+}
+el("period").onchange=render
+render()
+</script></body></html>

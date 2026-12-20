@@ -1,0 +1,27 @@
+{
+  "objective": "Calibrate account 27 once per month from previously observed out-of-training predictions only. Development, no promotion.",
+  "primary": "USDC",
+  "reference": "USDT",
+  "start": "2025-01-01",
+  "end_exclusive": "2026-12-01",
+  "calibration": {
+    "source": "USDT",
+    "past_days": 365,
+    "min_complete_rows": 30000,
+    "label_delay_minutes": 1442,
+    "target": "unchanged mean of gross 1h, 4h, 12h and 24h returns in bp",
+    "fit": "Two slopes through zero, constrained to [0,1]. Equal weights across full 8-asset panels. First fit cross-sectional means, then deviations from means. No intercept or new indicator.",
+    "transfer": "Apply the same two slopes to both quotes. Do not select months, assets, time slots or alternative thresholds."
+  },
+  "policy": "Unchanged 27, one position, maximum 1.25%, no fixed time exit, risk exit at 3%. Same starting cash and model weights as experiment 30.",
+  "scenarios": {
+    "normal": [1,0.0005],
+    "late": [3,0.0005],
+    "costly": [1,0.0015]
+  },
+  "fee": 0.001,
+  "min_entry_days": 30,
+  "max_drawdown_pct": 2,
+  "requirements": "Positive net, positive Jan-Nov 2026, better than original 27, net positive in a full replay excluding entries on the three most profitable closed-trade entry dates. No final position. All conditions in every scenario on both quotes. Passing only permits a further execution test with partial fills.",
+  "diagnostics": "Report gross/net, fees plus slippage, trade count, forecast error on identical observations, ex-post participation over 1%, missed fills and open positions. Dates already used in development, no claim of independent evidence."
+}

@@ -1,0 +1,7 @@
+{
+  "objective": "Separate the direction of the first move from simply skipping some signals and freeing the position. Post hoc diagnostic only on the same development sample.",
+  "replicates": 1000,
+  "seed": 7300,
+  "control": "Replay model 72 up and down under identical ordinary conditions. Compare buying on any first move with accepting each eligible first move by an independent fair coin, without seeing the direction. Each path gets its own available position, mark-to-market risk, capital constraints and sale fills. Random paths are controls, not strategies to select.",
+  "comparison": "Report fraction of random accounts matching or exceeding up, 28-day block interval of up minus daily mean across paths, and distinct contributions on original and replacement entries. Do not equate random-control percentile with evidence on untouched dates. No promotion."
+}

@@ -1,0 +1,8 @@
+{
+  "objective": "Measure entry timing on BTC alone. No selection between pairs. Historical virtual account only.",
+  "account": "Same calendar, capital, normal fees, stress tests, trade sizing, exit and daily liquidation as plan40. Only BTC is eligible. Zero for the seven ineligible assets and buy only on a strictly positive BTC score.",
+  "model": "Monthly walk-forward on historical USDC, 365-day window with a full-day embargo. Train on BTC gross price outcome of the frozen intraday policy divided by closed 14-bar ATR in basis points floored at 10 bp. Weight examples by their realized entry fraction, omitting misses. LightGBM 100 rounds, 8 leaves, minimum 200 rows per leaf, other parameters inherited. Use BTC features excluding duplicate and asset indicators, plus cross-market medians of selected closed-bar indicators. No search. Apply same weights to BTCUSDT as a transfer check.",
+  "score": "Undo normalization using the prior ATR and subtract normal round-trip costs. The forecast is per unit spent. It does not predict actual fill size.",
+  "evaluation": "Require all six original plan40 gates, no deployment. Compare positive BTC signals against BTC at the same quarter hour over the previous 28 days and against the same quarter hour on prior dates with similar volatility. Also calculate standard attribution44. Preserve no-signal periods. Retain the full distribution to audit pre-cost accuracy without choosing thresholds.",
+  "volatility_control": "Up to seven most similar prior days in the previous 28 by log ATR distance at the same UTC quarter. Average realized BTC net labels from those days without using contemporaneous returns. Report 28-day block resampling intervals."
+}

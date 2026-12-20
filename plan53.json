@@ -1,0 +1,6 @@
+{
+  "objective": "Correct the sensitivity of 52 to selecting an episode's first profitable entry retrospectively. Use every quarter as an eligible positive or adverse example regardless of previous outcomes. Refit the same ranking model, same median rule and same portfolio. No other changes.",
+  "control": "807544a58c7c1778336cb12d1c1c110de384019ed431932143bd71ef9fd6ec03",
+  "pairs": "Match unused large-loss cases to all large winners in deterministic random order within each training fold only, same pair and month, different day and ATR within ten percent as in the 52 ungrouped diagnostic.",
+  "evaluation": "Repeat ungrouped and start-only diagnostics, unchanged 51 control comparison, all plan40 gates, no live deployment. This revisits development data and is not an independent profitability test."
+}

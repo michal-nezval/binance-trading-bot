@@ -1,0 +1,14 @@
+{
+  "objective": "Test a single trailing exit without tuning the entry. All decisions simulated on spot only.",
+  "models": {
+    "intraday40":["8d8fb104bbed8af3840e5be4569de4f0bdb20a28452694572fb94f59cca44d07","5caa5bad5f02c93d66d7b412bf2684dec852095e0a5472150ae996262ece75cb"],
+    "split42":["f782a2be8670cca6f1a0680cbbb4d4c4b9c615fcdf5c397c95ac7dce97f04888","1400ca4fa192ac36d018973c8d7b674dbf8b454af22181a8cac194a36001a56d"],
+    "timing45":["f15e2a3eee3530d2b685c8abf370b783188d23a7f75ae57192db908c698ba3e0","36b52357e60460138e4fd46b9515726ca84fc5416efff705757ed64b25121508"],
+    "pressure46":["3c967e146d66386e620c5686e7375bae5cc8b6b45598e82fb2a0e4bf5fe12c51","8bac78a7b2a6f357000ad58de900d8f4e60b7c6fe2cc8b9b241fa520829c104c"]
+  },
+  "multiple":3,
+  "minimum":0.006,
+  "maximum":0.03,
+  "exit":"Replace two declines with a trailing stop. Compute width once at decision from 3 times mean true range of 14 prior closed 15m candles divided by the last close. Clamp to 0.6-3 percent. Reference starts at the entry VWAP and increases only on higher closed 15m closes. Exit at or below threshold, retaining original hard 3 percent risk rule and 23:30 UTC liquidation, with risk taking precedence. Same minute execution model, delays and frictions as plan40.",
+  "comparison":"Fixed original buys with original budgets even when later exits overlap. Then independent full account replays with actual availability, missed signals, capital path and identical risk rules. Report all four controls on USDC and USDT and all three cost scenarios, including reruns omitting the new three best days. 28-day block resampling on calendar-day paired differences. Original plan40 criteria for each of the four variants. No deployment."
+}

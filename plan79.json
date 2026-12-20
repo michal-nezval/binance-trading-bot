@@ -1,0 +1,6 @@
+{
+  "objective": "Examine the delay built into the risk stop after observing losses in 78. Evaluate all opportunities including premature sales of positions which later recover. No parameter tuning, no live trading.",
+  "parent": "e55fefab8510de841a16fab53f16fcde7e9cc18724b0e60eca097931cd23dbed",
+  "change": "Keep all 78 forecasts, selection, costs, lot limits and 15-minute decline and close exits. Check 3% risk threshold after each completed minute starting at end of entry minute. Sell beginning at the trigger time plus the original latency. No assumed execution at stop or retroactive intrabar fills. Allow subsequent proposals only after liquidation.",
+  "evaluation": "Joint primary and single diagnostic. Fixed entries and full portfolios, all original USDC and USDT scenarios, ex3, paired 28-day blocks. Require plan40 gates, improved overall and 2026 net, positive lower bounds for net and change. Development only."
+}

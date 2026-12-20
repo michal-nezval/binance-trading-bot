@@ -1,0 +1,8 @@
+{
+  "objective": "Test whether the 2026 inactivity of experiment 38 is due to the shortage of training days after applying the cost gate twice.",
+  "change": "For training only, admit the winner of every quarter hour with strictly positive adjusted 31 gross forecast and a fillable hypothetical purchase. This includes winners below the purchase threshold. Do not change exit labels, normalization to one vote per entry day, sample length, censoring, portfolio or the purchase threshold.",
+  "primary": "USDC",
+  "reference": "USDT",
+  "criteria": "All six scenarios must pass all 31 checks and beat their counterparts in both 31 and 38. Separately report 2026 activity and overnight holdings. A strategy holding overnight cannot qualify as an intraday deployment.",
+  "interpretation": "Development on dates already examined. No optimization of thresholds, no live promotion."
+}

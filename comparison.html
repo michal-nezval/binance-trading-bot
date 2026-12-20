@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odrazy · Výsledky simulací</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;width:min(1100px,94%);background:#0b141a;color:#ecf3f5;font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;padding:32px 0}
+a,.up{color:#74e4c8}a{text-decoration:none}a:hover{text-decoration:underline}p,th,label,small{color:#b4c6cf}
+h1{font-size:clamp(23px,4vw,36px);margin:18px 0 0;letter-spacing:-.7px}h2{font-size:17px;margin:6px 0}
+nav,.controls{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+select,section{background:#111f28;border:1px solid #304655;color:#ecf3f5;border-radius:12px;padding:16px}
+select{display:block;font:inherit;width:100%;margin-top:5px;padding:9px}label{flex:1 1 200px;min-width:0}
+section{margin:16px 0}table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px}
+td,th{padding:10px 8px;text-align:right;border-bottom:1px solid #2a404b}th{font-weight:500}td:first-child,th:first-child{text-align:left}
+.active{background:#183c42}button{background:none;color:inherit;font:inherit;border:0;text-align:left;cursor:pointer;padding:0}
+.down{color:#ffa093}.scroll{overflow:auto}svg{display:block;width:100%;min-width:540px}text{fill:#b4c6cf;font:13px "Segoe UI",sans-serif}
+</style>
+<nav><small>BINANCE SPOT　 /　 SIMULACE 　/　 LEDEN 2022 – LISTOPAD 2026</small><a href="comparison.csv">Všechny výsledky v CSV ↓</a></nav>
+<h1>Odrazy po prudkém pohybu trhu</h1>
+<p>Každá varianta začíná s 10 000 virtuálními USDT. Historické ceny a objemy už sloužily k vývoji pravidel. Plnění podle knihy objednávek lze sledovat jen v nové simulaci.</p>
+<div class="controls">
+<label>Koš měn<select id="panel"><option value="main">Původních osm</option><option value="control">Dalších osm</option></select></label>
+<label>Začátek prodeje<select id="method"><option value="adaptive">Podle objemu</option><option value="reserve">30 minut před koncem</option></select></label>
+<label>Objem minuty a skluz na stranu<select id="cost"><option value="">2 % · skluz 0,05 %</option><option value="_expensive">2 % · skluz 0,20 %</option><option value="_thin">0,5 % · skluz 0,20 %</option></select></label>
+</div>
+<section><h2 id="heading"></h2><p id="detail"></p><div class="scroll"><svg viewBox="0 0 940 215" role="img" aria-label="Denní hodnoty vybraného virtuálního účtu v USDT" id="chart"></svg></div>
+<small>Graf ukazuje konce dnů. Propad v tabulce počítáme z minutových hodnot po nákladech.</small></section>
+<section><h2>Vyberte variantu pro zobrazení grafu</h2><div class="scroll"><table>
+<thead><tr><th>Varianta</th><th>Ročně</th><th>Max. propad</th><th>Celkem</th><th>Bez 3 dnů</th><th>Nedoprodané</th><th>Data</th></tr></thead>
+<tbody id="results"></tbody></table></div>
+<p>Roční výnos je složený. Sloupec „Bez 3 dnů“ ukazuje celkový výsledek po vynechání tří nejlepších dnů. Nedoprodané pozice mají při uzávěrce v této simulaci nulovou hodnotu. Limit obratu je podíl dolního kvartilu obratu předchozích 96 čtvrthodin.</p>
+<small>Vstup s minutovým zpožděním v pěti částech, poplatek 0,1 % za každou stranu. Maximálně čtyři hodiny v pozici. Výnosy se mezi účty nesčítají.</small></section>
+<script>
+const [dates,data]=__SERIES__, el=id=>document.getElementById(id);
+let selected='reserve';
+const fmt=(x,k=2)=>x.toLocaleString('cs-CZ',{minimumFractionDigits:k,maximumFractionDigits:k});
+const pct=x=>fmt(100*x)+' %';
+function draw(){
+ const panel=el('panel').value, rows=data[panel][el('method').value+el('cost').value];
+ el('results').innerHTML=rows.map(([key,label,rate,dd,total,ex,n])=>'<tr class="'+(key===selected?'active':'')+'"><td><button onclick="choose(this)" data-key="'+key+'">'+label+'</button></td>'+[rate,dd,total,ex].map((x,i)=>'<td class="'+(i===1?(x>.20?'down':''):(x<0?'down':'up'))+'">'+pct(x)+'</td>').join('')+'<td>'+n+'</td><td><a href="'+panel+'/'+key+'-event_days.csv">CSV ↓</a></td></tr>').join('');
+ const [,label,,,,,,series,w,cap,q]=rows.find(r=>r[0]===selected);
+ let cash=10000;
+ const y=dates.map(day=>cash=series[day]??cash), min=Math.floor(Math.min(...y)/1000)*1000-500,max=Math.ceil(Math.max(...y)/1000)*1000+500;
+ const X=i=>80+i*844/(dates.length-1), Y=v=>12+160*(max-v)/(max-min);
+ el('heading').textContent=label+'　·　'+fmt(cash)+' USDT';
+ el('detail').textContent=(panel==='main'?'BTC, ETH, BNB, SOL, XRP, ADA, LINK, DOGE':'LTC, BCH, ETC, XLM, TRX, DOT, ATOM, UNI')+'　·　'+Object.keys(series).length+' aktivních dnů　·　až '+fmt(w*100,0)+' % na pár a '+fmt(cap*100,0)+' % celkem'+(q?'　·　limit obratu '+pct(q):'');
+ el('chart').innerHTML=[0,.25,.5,.75,1].map(f=>{let v=min+f*(max-min);return '<path d="M80 '+Y(v)+'H924" stroke="#304655"/><text x="70" text-anchor="end" y="'+(Y(v)+4)+'">'+fmt(v,0)+'</text>'}).join('')+dates.map((d,i)=>d.endsWith('-01-01')?'<text x="'+X(i)+'" y="200">'+d.slice(0,4)+'</text>':'').join('')+'<path d="M80 '+Y(10000)+'H924" stroke="#e9b86b" stroke-dasharray="4 5"/><polyline fill="none" stroke="#74e4c8" stroke-width="2" points="'+y.map((v,i)=>X(i)+','+Y(v)).join(' ')+'"/>';
+}
+function choose(b){selected=b.dataset.key;draw()}
+document.querySelectorAll('select').forEach(s=>s.onchange=draw);draw();
+</script></html>

@@ -1,0 +1,6 @@
+{
+  "objective": "Prevent repeated extreme training labels on one asset-day from dominating model 68. Post-hoc development test, no live trading.",
+  "control": "39bb6fccf0beaaf0cda82217faf1922655429e5e60f813b698027f0488bfa4cd",
+  "method": "Each asset-day containing extreme gains receives the same total positive training weight, shared equally among those examples. Apply the same rule separately to extreme losses. Each ordinary case retains weight one. Preserve total training weight of each class. Keep class means unweighted, all thresholds, model settings and decision rules as in 68. Training folds only.",
+  "evaluation": "Repeat 68 with 68 as direct control. Same six account gates, paired 28-day block interval, overlapping decisions and comparison of the top percentile. No threshold search."
+}

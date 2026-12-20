@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Odrazy · Virtuální účet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b141a;color:#ecf3f5;font:15px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1120px,94%);margin:auto;padding:28px 0 42px}
+header,.flex{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1px;margin:22px 0 2px}h2{font-size:18px;margin:0;font-weight:600}
+p{margin:8px 0;color:#a6bbc7;font-size:14px}small,th{font-size:13px;color:#9eb4bf;font-weight:400}
+a{color:#76dfcc;text-decoration:none;font-size:13px}a:hover{text-decoration:underline}
+section,.card{background:#111f28;border:1px solid #253640;border-radius:14px;padding:20px;min-width:0}
+section,.grid{margin-top:16px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+strong{display:block;font-size:clamp(20px,2.1vw,28px);font-weight:600;letter-spacing:-.7px;margin:5px 0}
+.up{color:#66e3c2}.down{color:#ff9187}.gold{color:#ffc474}.scroll{overflow:auto;max-height:430px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:12px;font-size:14px}
+td,th{text-align:right;border-bottom:1px solid #253640;padding:10px 8px}td:first-child,th:first-child{text-align:left;padding-left:1px}
+th{position:sticky;top:0;background:#111f28}tr:last-child td{border:0}tbody tr:hover{background:#192d36}
+.tag{color:#67e5c4;background:#153b37;border-radius:7px;padding:7px 12px;font-size:13px;font-weight:600}
+meter{width:110px;margin-right:12px;vertical-align:middle}footer{margin-top:22px}
+#symbol{background:#192d36;color:#ecf3f5;border:1px solid #3c5968;border-radius:6px;padding:7px 12px;font:inherit}
+#overlay{display:block;width:100%;height:235px;touch-action:pan-y;cursor:crosshair}
+#overlay:focus-visible{outline:2px solid #76dfcc}
+#legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;margin:12px 0}
+#legend label{cursor:pointer}#legend input{accent-color:currentColor;vertical-align:middle}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr);gap:8px}section,.card{padding:14px}td,th{padding:10px 7px}main{padding-top:16px}}
+</style>
+<main>
+<header><b>Binance Spot　<small>8 párů vůči USDT · 15 min</small></b><span class="tag">Pouze simulace</span></header>
+<h1>Odrazy po prudkém poklesu</h1>
+<a href="../websocket/paper.html">Účet 23 · Odrazy sledované přes WebSocket →</a>
+<p id="time"></p><p id="status" class="gold"></p>
+<div id="cards" class="grid"></div>
+<section id="calendarPanel" hidden>
+<div class="flex"><h2>Denní provoz</h2><a href="daily-calendar.csv">Kalendář za 30 dní ↓</a></div>
+<p>Účet 11 čeká na hlavní signály. Účty 13 až 17 mají navíc večerní výběr každý den. Účty 18 a 19 jej mohou využít sedmý nebo šestý den od nákupu. Zisk se započítá až po doprodání všech pozic a skončení dne UTC. Čas posledního snímku uvádí přehled knihy.</p>
+<div id="calendarRows" class="scroll"></div>
+<p>Čtvrthodiny ukazují, kolik období od půlnoci mělo alespoň jedno vyhodnocení s dostupnými daty. Mezera znamená více než tři minuty mezi snímky. Neúplný den bez obchodu nelze hodnotit jako den bez signálu. <a href="daily-signals.csv">Zachycené signály a výsledky vstupů ↓</a></p>
+</section>
+<section id="dailyPanel" hidden>
+<div class="flex"><h2>Denní obchod · samostatný virtuální účet</h2><a href="daily-results.csv">Výsledky po dnech ↓</a></div>
+<p id="dailyStatus"></p>
+<div id="dailyTotals" class="scroll"></div>
+<p>Pokud účet ještě dnes neměl signál, v 19.30 UTC vybere nejslabší čtyřhodinový výsledek z ETH, SOL, XRP a DOGE. V 19.45 UTC zkusí nákup za nejvýše 2,5 % účtu. Od růstu o 0,6 % může začít prodávat po částech. Čistý výsledek závisí na dalších nabídkách a poplatcích.</p>
+<div class="flex"><b>Poslední rozhodnutí</b><a href="daily-trades.csv">Obchodní deník ↓</a></div>
+<div id="dailyLog" class="scroll"></div>
+<div id="priorityPanel" hidden>
+<div class="flex"><h2>Denní obchod s předností původního signálu</h2><a href="priority-results.csv">Výsledky po dnech ↓</a></div>
+<p id="priorityStatus"></p>
+<div id="priorityTotals" class="scroll"></div>
+<p>Pokud se po večerním výběru objeví původní signál, účet nejprve doprodá večerní pozici. Další nákup povolí jen na novém snímku po dokončeném prodeji. Den započítá jednou po půlnoci UTC a po uzavření všech pozic. V den se dvěma vstupy uvádí i výsledek každého z nich podle typu.</p>
+<div class="flex"><b>Poslední rozhodnutí</b><a href="priority-trades.csv">Obchodní deník ↓</a></div>
+<div id="priorityLog" class="scroll"></div>
+</div>
+<div id="dailyRetryPanel" hidden>
+<div class="flex"><h2>Denní obchod s doplněním nákupu</h2><a href="daily-retry-results.csv">Výsledky po dnech ↓</a></div>
+<p id="dailyRetryStatus"></p>
+<div id="dailyRetryTotals" class="scroll"></div>
+<p>Účet 15 používá stejné signály a limity jako účet 14. Pokud se v první minutě podaří nakoupit jen část, ve druhé minutě může jednou dokoupit zbytek. Týká se to pouze hlavních signálů. Večerní nákup se nedoplňuje.</p>
+<div class="flex"><b>Poslední rozhodnutí</b><a href="daily-retry-trades.csv">Obchodní deník ↓</a></div>
+<div id="dailyRetryLog" class="scroll"></div>
+</div>
+<div id="weeklyPanel" hidden>
+<div class="flex"><h2>Týdenní obchodování · účet 18</h2><a href="weekly-calendar.csv">Týdny za posledních 30 dní ↓</a></div>
+<p id="weeklyStatus"></p>
+<p id="weeklyNext"></p>
+<p>Hlavní signály může bot využít každý den. Při startu a poté nejdříve sedmý den UTC od posledního nákupu může v 19.30 UTC vybrat večerní obchod do 1,25 % účtu. Při nedostatku likvidity může být přestávka delší. Nevyplněný pokus lhůtu neobnovuje.</p>
+<div id="weekRows" class="scroll"></div>
+<small>Porovnáváme týdny od pondělí do neděle UTC na výběrovém účtu 11, denním účtu 16 a týdenních účtech 18, 19 a 20. Zisk uvádíme až po skončení celého týdne s úplným pozorováním a uzavření všech obchodů.</small>
+<div id="weeklyTotals" class="scroll"></div>
+<div class="flex"><a href="weekly-results.csv">Výsledky po dnech ↓</a><a href="weekly-trades.csv">Obchodní deník ↓</a></div>
+<div id="weeklyLog" class="scroll"></div>
+</div>
+<div id="weeklyEarlyPanel" hidden>
+<div class="flex"><h2>Týdenní obchod s jednodenní rezervou · účet 19</h2><a href="../strength/index.html#weeklyWindows">Historické odstupy</a></div>
+<p id="weeklyEarlyStatus"></p>
+<p id="weeklyEarlyNext"></p>
+<p>Účet 19 smí vybrat večerní pozici již šestý den UTC od posledního nákupu. Pokud se ji nepodaří otevřít, má další příležitost sedmý den. Pravidla pro hlavní signály a limit 1,25 % večer zůstávají stejné jako u účtu 18.</p>
+<div id="weeklyEarlyTotals" class="scroll"></div>
+<div class="flex"><a href="weekly-early-results.csv">Výsledky po dnech ↓</a><a href="weekly-early-trades.csv">Obchodní deník ↓</a></div>
+<div id="weeklyEarlyLog" class="scroll"></div>
+</div>
+<div id="weeklyDynamicPanel" hidden>
+<div class="flex"><h2>Poptávka a hodinová kontrola · účet 22</h2><a href="#weeklyMidnightPanel">Porovnat s účtem 20</a></div>
+<p id="weeklyDynamicStatus"></p>
+<p id="weeklyDynamicNext"></p>
+<p id="dynamicCompare"></p>
+<p>Před doplňkovým nákupem v 00:15 UTC musí objem nabídek kupujících dvakrát po sobě vzrůst a nejlepší nákupní cena nesmí klesnout. Po hodině se ztrátová pozice začne prodávat od dalšího snímku. Odhad zahrnuje poplatky i skluz. Hlavní signály a stop-loss mají přednost.</p>
+<div id="weeklyDynamicTotals" class="scroll"></div>
+<div class="flex"><h3>Rozhodnutí před vstupem a po hodině</h3><a href="weekly-dynamic-checks.csv">Podklady rozhodnutí ↓</a></div>
+<div id="dynamicDecisions" class="scroll"></div>
+<div class="flex"><a href="weekly-dynamic-results.csv">Výsledky po dnech ↓</a><a href="weekly-dynamic-trades.csv">Obchodní deník ↓</a></div>
+<div id="weeklyDynamicLog" class="scroll"></div>
+</div>
+<div id="weeklyTrendPanel" hidden>
+<div class="flex"><h2>Růst mezi nákupy · účet 21</h2><a href="../strength/index.html#trendRisk">Historický test účtu 21</a></div>
+<p id="weeklyTrendStatus"></p>
+<p id="weeklyTrendNext"></p>
+<p>Účet kopíruje pravidla účtu 20. První až pátý den po běžném nákupu navíc sleduje silný týden BTC při kladném měsíci. V 00:00 UTC vybírá za uplynulý týden nejsilnější z BTC, ETH, SOL, XRP a DOGE. Hlavní signál má přednost. Případný doplňkový nákup v 00:15 UTC má limit 1,25 % účtu, cíl +2,4 % před náklady a stop-loss 8 %. Po stop-lossu se další doplňkové nákupy téže měny na sedm dní pozastaví. Běžné nákupy mají samostatnou evidenci ztrát.</p>
+<div id="weeklyTrendTotals" class="scroll"></div>
+<div class="flex"><a href="weekly-trend-results.csv">Výsledky po dnech ↓</a><a href="weekly-trend-trades.csv">Obchodní deník ↓</a></div>
+<div id="weeklyTrendLog" class="scroll"></div>
+</div>
+<div id="weeklyMidnightPanel" hidden>
+<div class="flex"><h2>Půlnoční výběr · účet 20</h2><a href="../strength/index.html#weeklySession">Porovnat časy vstupu</a></div>
+<p id="weeklyMidnightStatus"></p>
+<p id="weeklyMidnightNext"></p>
+<p>V 00:00 UTC vybíráme nejslabší měnu za čtyři hodiny z ETH, SOL, XRP a DOGE. Při startu a poté od šestého dne UTC od posledního nákupu lze v 00:15 UTC nakoupit za nejvýše 1,25 % účtu. Hlavní signál má přednost. Cíl je +0,6 % před náklady, stop-loss 8 %. Plánovaný prodej začne nejpozději ve 23:15 UTC. V historickém testu měl tento výběr časté malé zisky a občas větší ztráty. Samostatně byl ztrátový.</p>
+<div id="weeklyMidnightTotals" class="scroll"></div>
+<div class="flex"><a href="weekly-midnight-results.csv">Výsledky po dnech ↓</a><a href="weekly-midnight-trades.csv">Obchodní deník ↓</a></div>
+<div id="weeklyMidnightLog" class="scroll"></div>
+</div>
+<div id="smallEveningPanel" hidden>
+<div class="flex"><h2>Denní obchod s menším večerním nákupem</h2><a href="small-evening-results.csv">Výsledky po dnech ↓</a></div>
+<p id="smallEveningStatus"></p>
+<div id="smallEveningTotals" class="scroll"></div>
+<p>Účet 16 používá pravidla účtu 14. Večerní nákup omezuje na 1,25 % účtu. Po stop-lossu zůstává stejný večerní limit. U hlavních nákupů jsou velikost i ochrana po stop-lossu beze změny.</p>
+<div class="flex"><b>Poslední rozhodnutí</b><a href="small-evening-trades.csv">Obchodní deník ↓</a></div>
+<div id="smallEveningLog" class="scroll"></div>
+</div>
+<div id="quickProfitPanel" hidden>
+<div class="flex"><h2>Večerní prodej při dosažení cíle</h2><a href="quick-profit-results.csv">Výsledky po dnech ↓</a></div>
+<p id="quickProfitStatus"></p>
+<div id="quickProfitTotals" class="scroll"></div>
+<p>Účet 17 nakupuje podle účtu 16. Při růstu o 0,6 % zkusí prodat celou večerní pozici na prvním vhodném snímku. Pokud na cílové ceně nebo výše není dost kupujících nebo je překročen limit likvidity, zůstává u pěti částí.</p>
+<div class="flex"><b>Stejné večerní vstupy</b><a href="quick-profit-pairs.csv">Všechny dvojice ↓</a></div>
+<div id="pairedExits" class="scroll"></div>
+<p>Porovnáváme čistý výnos z vložené částky až po obou prodejích. Čas a měna nákupu se musí shodovat. Kladný rozdíl znamená lepší výsledek účtu 17.</p>
+<div class="flex"><b>Poslední rozhodnutí</b><a href="quick-profit-trades.csv">Obchodní deník ↓</a></div>
+<div id="quickProfitLog" class="scroll"></div>
+</div>
+<small>Každý vstupní den se započítá až po doprodání všech pozic. Dny bez nákupu nejsou výhry ani ztráty. Účet používá během dne stejná pravidla jako Síla růstu BTC.</small></section>
+<section id="hourly"><div class="flex"><h2>Sledované trhy</h2><a href="../flow25/paper.html">Experiment účtu 25</a></div>
+<strong id="hourTrend"></strong><p id="hourDesc"></p>
+<small>Hodinový směr je prozatím informativní. Pro růst či pokles vyžadujeme pohyb BTC alespoň o 0,40 % a stejný směr nejméně šesti z osmi párů. Ostatní situace řadíme do pohybu do strany.</small><p id="next"></p>
+<div id="markets" class="scroll"></div>
+<p>Změny počítáme z uzavřených svíček. Signálem je pokles alespoň o 8 % za hodinu nebo o 10 % za čtyři hodiny. Stupnice ukazuje, jak blízko je hlubší z obou poklesů k příslušné hranici.</p></section>
+<section>
+<div class="flex"><h2>Technické indikátory · 24 hodin</h2><select id="symbol" aria-label="Měnový pár"></select></div>
+<div id="legend"><span class="up">Závěr 15 min</span>
+<label class="gold"><input id="shortEma" type="checkbox" checked> EMA 20</label>
+<label style="color:#beabff"><input id="longEma" type="checkbox" checked> EMA 50</label>
+<label style="color:#85bdea"><input id="bb" type="checkbox" checked> Bollingerova pásma (20, 2)</label></div>
+<svg id="overlay" tabindex="0" role="img" aria-label="Závěrečné ceny v USDT. Šipkami vlevo a vpravo vyberete čtvrthodinu."></svg>
+<p id="indicatorTime"></p><p id="oscillators"></p>
+<small>Hodnoty z uzavřených svíček. V grafu se můžete pohybovat kurzorem nebo šipkami. Účty Velikost podle RSI, Menší nákup po stop-lossu, Shoda 2 a 7 dní, Prodej s předstihem, Síla růstu BTC a Doplnění nákupu používají RSI při signálu. Další křivky jsou orientační.</small>
+</section>
+<section><div class="flex"><h2>Objem a kniha objednávek</h2><a href="depth.csv">Aktuální snímky ↓</a></div>
+<div id="budgetPanel" hidden>
+<div class="flex"><h2>Co omezilo nákup?</h2><a href="entry-budget.csv">Všechny limity ↓</a></div>
+<div id="budgetRows" class="scroll"></div>
+<p>Posledních 18 prvních pokusů o nákup na účtech 11 až 22. Částky v USDT zahrnují poplatek a rezervu na skluz. Plán už zohledňuje snížení po stop-lossu. Následné dokoupení je v deníku daného účtu. Chybějící snímek nebo dosud otevřená pozice mohou zabránit samotnému pokusu.</p>
+</div>
+<div id="entryChecksPanel" hidden>
+<div class="flex"><b>Stop-loss ve vstupní čtvrthodině</b><a href="entry-checks.csv">Kontroly po sekundách ↓</a></div>
+<p id="entryChecksText"></p>
+<p>Při nejasném minimu svíčky kontrolujeme dokončené sekundy s uskutečněnými obchody. Začínáme až další sekundou po nákupu. Potvrzený pokles spustí prodej z čerstvých nabídek v knize. Cena prodeje se proto může od hranice stop-lossu lišit. Při neúplných datech dál platí ochrana podle aktuální nákupní nabídky.</p>
+</div>
+<div id="studyPanel" hidden>
+<div class="flex"><b>Co následovalo po převaze v knize?</b><a href="depth-study.csv">Měření za posledních 30 dní ↓</a></div>
+<p id="studyStatus"></p>
+<div id="studyRows" class="scroll"></div>
+<p>Každou čtvrthodinu sledujeme převahu v knize do 0,10 % od středové ceny a směr obchodů za posledních 15 minut. Kupující mají alespoň 60 % hloubky na straně nákupních nabídek a přes polovinu agresivních obchodů podle obratu. Pro prodávající platí opačná podmínka.</p>
+<p>Každé měření simuluje samostatný nákup do 250 USDT až na novějším snímku po 30–120 sekundách. Výsledek po nákladech měříme od nákupu. Měření se překrývají, nelze je sčítat a nemění zůstatky účtů. Vynechaná měření nemají známý výsledek.</p>
+<div class="flex"><b>Dochází po poklesu k odrazu?</b><a href="depth-context.csv">Časová okna a porovnání ↓</a></div>
+<p>Koš ukazuje průměr osmi měn po nákladech. Při poklesu vybíráme nejslabší ze čtveřice ETH, SOL, XRP a DOGE za 4 hodiny. Po 15 minutách sledujeme převahu v knize a uskutečněné obchody. Rozdíl ukazuje náskok před průměrem ostatních tří měn v procentních bodech.</p>
+<div id="contextRows" class="scroll"></div>
+<p>Výprodej vyžaduje výrazný pokles a alespoň dvojnásobný obrat. Zde zahrnujeme i BTC a porovnáváme se zbývajícími čtyřmi měnami. V každém řádku vybíráme okna bez časového překryvu. Řádky se mohou překrývat navzájem. Prázdný výsledek znamená, že zatím chybí dokončené měření.</p></div>
+<div id="variants" class="scroll"></div><p id="riskInfo"></p>
+<p>Účty sledují stejné nabídky. Vstupy podle obratu 4× vyžadují alespoň čtyřnásobek průměrného obratu předchozích 96 čtvrthodin. Postupný výstup prodává po částech podle likvidity. Každý účet začal s 10 000 USDT.</p>
+<p id="bookTime"></p><div id="depth" class="scroll"></div>
+<p>Obrat a podíl agresivních nákupů jsou za poslední uzavřenou čtvrthodinu. Hloubka v USDT zahrnuje nejvýše 100 úrovní na každé straně do 0,10 % od středové ceny. Jeden bazický bod (bp) je 0,01 %.</p>
+<p>Limit ukazuje odhad dostupné částky před omezením kapitálem. Při spreadu nad 8 bp účet vstup vynechá. Podíl nákupů slouží pouze k porovnání. Kniha je snímek přibližně jednou za minutu, dostupnost ceny se může změnit.</p>
+<div class="flex"><h2>Poslední rozhodnutí podle knihy</h2><a href="depth-trades.csv">Deník knihy ↓</a></div>
+<div id="fills" class="scroll"></div>
+<div class="flex"><h2>Rozhodnutí při obratu 4×</h2><a href="flow-trades.csv">Deník obratu 4× ↓</a></div>
+<div id="flowLog" class="scroll"></div>
+<div class="flex"><h2>Postupný výstup</h2><a href="staged-trades.csv">Deník prodejů po částech ↓</a></div>
+<div id="stagedLog" class="scroll"></div>
+<div class="flex"><h2>Koš a rezerva</h2><a href="reserve-trades.csv">Deník účtu ↓</a></div>
+<p>Obrat 4× a postupný výstup. Vstup dovolí i hodinové zaostání o 4 procentní body za průměrem koše. Nákup navíc omezuje obrat před signálem. Snímek CSV obsahuje odchylku od koše a limit při novém signálu.</p>
+<div id="reserveLog" class="scroll"></div>
+<div class="flex"><h2>Růst a odrazy</h2><a href="switch-trades.csv">Deník účtu ↓</a></div>
+<p id="regime" class="gold"></p>
+<p>Pokud BTC za týden přidal přes 5 % a za 30 dní přes 10 %, účet v 00.15 UTC zkusí koupit dvě měny s nejvyšším kladným týdenním výnosem. Prodávat začne ve 23.15 UTC. V ostatní dny použije pravidla účtu Koš a rezerva. Všechny nákupy omezují objem, spread a dostupné nabídky.</p>
+<div id="switchLog" class="scroll"></div>
+<div class="flex"><h2>Růst s vyšším obratem</h2><a href="confirmed-trades.csv">Deník účtu ↓</a></div>
+<p id="turnover" class="gold"></p>
+<p>Stejný výběr jako u účtu Růst a odrazy. Každá vybraná měna musí mít včerejší obrat v USDT vyšší než medián předchozích sedmi dní. Pokud neprojde žádná, účet vyhledává odrazy.</p>
+<div id="confirmedLog" class="scroll"></div>
+<div class="flex"><h2>Velikost podle RSI</h2><a href="rsi-trades.csv">Deník účtu ↓</a></div>
+<p>Stejné signály jako u účtu Růst a odrazy. Při odrazu s RSI pod 30 může účet při dostatečném objemu použít až 35 % kapitálu, při růstu s RSI nad 50 až 20 %. Jinak nejvýše 10 %. Na celý koš má 60 %.</p>
+<div id="rsiLog" class="scroll"></div>
+<div class="flex"><h2>Menší nákup po stop-lossu</h2><a href="cooldown-trades.csv">Deník účtu ↓</a></div>
+<p>Stejné signály a limity jako u účtu Velikost podle RSI. Po prodeji na stop-lossu se limit pro další nákupy stejné měny sníží na polovinu na následujících sedm dní UTC. Ostatní měny si ponechají své limity.</p>
+<div id="cooldownLog" class="scroll"></div>
+<div class="flex"><h2>Shoda 2 a 7 dní</h2><a href="focus-trades.csv">Deník účtu ↓</a></div>
+<p>Týdenní dvojice zůstává stejná. Pokud je právě jedna z měn i v první dvojici za poslední dva dny, přesune se k ní polovina menšího limitu. Například místo 20 % a 20 % dostanou měny 30 % a 10 %. Dále platí omezení po stop-lossu a podle likvidity.</p>
+<div id="focusLog" class="scroll"></div></section>
+<section>
+<div class="flex"><h2>Prodej s předstihem</h2><a href="early-trades.csv">Deník účtu ↓</a></div>
+<p>Stejné nákupy jako u účtu Shoda 2 a 7 dní. Také u odrazů začne prodávat po částech 30 minut před časovým limitem. Při zásahu stop-lossu prodává ihned podle dostupných nabídek.</p>
+<div id="earlyLog" class="scroll"></div></section>
+<section>
+<div class="flex"><h2>Síla růstu BTC</h2><a href="strength-trades.csv">Deník účtu ↓</a></div>
+<p id="strengthStatus"></p>
+<p id="gap" class="gold" hidden></p>
+<p>Růstové obchody vyžadují růst BTC přes 5 % za týden a 10 % za 30 dní. Zároveň musí oba pohyby přesáhnout obvyklé kolísání pro příslušné období. Jinak účet hledá odrazy po prudkém poklesu. Prodeje se řídí pravidly účtu Prodej s předstihem.</p>
+<div id="strengthLog" class="scroll"></div></section>
+<section>
+<div class="flex"><h2>Doplnění nákupu</h2><a href="retry-trades.csv">Deník účtu ↓</a></div>
+<p>Stejné signály a limity jako u účtu Síla růstu BTC. Po částečném nákupu zkusí ve druhé minutě jednou dokoupit zbytek z nové nabídky. Při zásahu stop-lossu už nedokupuje.</p>
+<div id="retryLog" class="scroll"></div></section>
+<section><h2>Otevřené pozice · cenová strategie</h2><div id="positions" class="scroll"></div></section>
+<section><div class="flex"><h2>Uzavřené obchody</h2><a href="paper.csv">Deník v CSV ↓</a></div>
+<div id="trades" class="scroll"></div><p>Časy jsou v UTC. U stop-lossu uvádíme začátek svíčky. Dopočet označuje vstup, pro který se při běhu nepodařilo zaznamenat signál před nákupem.</p></section>
+<section><h2>Historický vliv objemového filtru</h2>
+<p>Všechny varianty omezují velikost pozice podle obratu. Porovnáváme vstupy bez dalšího filtru, s obratem alespoň 4× a s převahou agresivních nákupů. Historická kniha objednávek není k dispozici.</p>
+<div id="volumeTests" class="scroll"></div>
+<p>Poslední dva sloupce ukazují, co zůstane při vynechání tří nejlepších dní nebo při dvojnásobných nákladech u varianty s obratem 4×.</p></section>
+<section><h2>Historické zkoušky · cenová strategie</h2>
+<p>Každý řádek začíná s 10 000 USDT. Výnosy jsou celkové za uvedené období. Sloupec bez tří dnů vynechává tři nejvýnosnější dny z každého testu.</p>
+<div id="checks" class="scroll"></div>
+<p>Pravidla vznikla z vývojových dat. Rok 2021 a osm dalších párů slouží ke kontrole. Oba koše mohou reagovat na stejné události. Krátká historie a výběr měn omezují spolehlivost odhadu.</p></section>
+<footer><p>Model počítá s poplatkem 0,10 % a skluzem 0,05 % na každé straně. Na jeden pár je limit 20 % kapitálu, u účtů podle RSI až 35 %. Pro celý koš platí limit 60 %. Stop je 8 % pod vstupem. Odrazy mají časový limit čtyři hodiny. U růstových pozic začíná prodej ve 23:15 UTC. Plánované uzavření všech pozic do 23:45 UTC závisí na likviditě. Minulé výnosy nezaručují budoucí zisk.</p></footer>
+</main>
+<script>
+const d=__DATA__, $=id=>document.getElementById(id);
+const n=(x,k=2)=>x.toLocaleString("cs-CZ",{minimumFractionDigits:k,maximumFractionDigits:k});
+const pct=x=>'<span class="'+(x<0?'down':x>0?'up':'')+'">'+(x>0?'+':'')+n(100*x)+' %</span>';
+const price=x=>n(x,x<10?5:2);
+function drawIndicators(){
+ const svg=$('overlay'),select=$('symbol'),end=Math.floor(d.ms/900000)*900000;
+ const series=Object.fromEntries(d.prices.map(r=>[r[0],r[4]]));
+ for(const a of Object.keys(series))select.add(new Option(a+'/USDT',a));
+ select.value='BTC';
+ const stamp=i=>new Date(end-(95-i)*900000).toISOString().slice(5,16).replace('T',' ');
+ let w,plot,x,y,idx=95;
+ function focus(i){
+  idx=Math.max(0,Math.min(95,i));
+  const [c,e,f,r,m,s,l,h]=series[select.value][idx];
+  const digits=c<10?7:c<1000?4:2;
+  $('pointer').setAttribute('transform','translate('+x(idx)+' 0)');
+  $('point').setAttribute('cy',y(c));
+  $('indicatorTime').textContent=stamp(idx)+' UTC  ·  Závěr '+price(c)+' USDT  ·  EMA 20 '+price(e)+'  ·  EMA 50 '+price(f);
+  $('oscillators').textContent='RSI 14  '+n(r,1)+'  ·  MACD '+n(m,digits)+'  ·  Signální linie '+n(s,digits)+'  ·  Pásma '+price(l)+' až '+price(h);
+ }
+ function render(){
+  const rows=series[select.value];
+  w=svg.clientWidth; plot=Math.max(50,w-84);
+  x=i=>5+plot*i/95;
+  const lines=[[0,'#66e3c2']];
+  if($('shortEma').checked)lines.push([1,'#ffc474']);
+  if($('longEma').checked)lines.push([2,'#beabff']);
+  if($('bb').checked)lines.push([6,'#85bdea'],[7,'#85bdea']);
+  const values=rows.flatMap(row=>lines.map(([j])=>row[j]));
+  const lo=Math.min(...values),hi=Math.max(...values),span=hi-lo||lo*.001,mid=(hi+lo)/2;
+  y=v=>109-(v-mid)*186/span;
+  const label=(u,v,str,anchor='start')=>'<text x="'+u+'" y="'+v+'" fill="#a6bbc7" font-size="12" text-anchor="'+anchor+'">'+str+'</text>';
+  let html='';
+  for(let i=0;i<5;i++){
+   const v=mid+span*(.5-i/4);
+   html+='<path d="M5 '+y(v)+'h'+plot+'" stroke="#253b48"/>'+label(w-2,y(v)+4,price(v),'end');
+  }
+  for(const i of (w<480?[0,48,95]:[0,24,48,72,95]))html+=label(x(i),229,stamp(i).slice(-5),i===0?'start':i===95?'end':'middle');
+  for(const [j,color] of lines.reverse()){
+   html+='<polyline fill="none" stroke="'+color+'" stroke-width="'+(j===0?2:1.4)+'" '+(j>=6?'stroke-dasharray="4 4" ':'')+'points="'+rows.map((r,i)=>x(i)+','+y(r[j])).join(' ')+'"/>';
+  }
+  svg.innerHTML=html+'<g id="pointer"><path d="M0 5V212" stroke="#688592"/><circle id="point" r="4" fill="#66e3c2" stroke="#111f28"/></g>';
+  focus(idx);
+ }
+ select.onchange=()=>{idx=95;render()};
+ $('legend').onchange=render;
+ svg.onpointermove=e=>focus(Math.round((e.clientX-svg.getBoundingClientRect().left-5)*95/plot));
+ svg.onpointerdown=svg.onpointermove;
+ svg.onpointerleave=e=>{if(e.pointerType==='mouse')focus(95)};
+ svg.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();focus(idx+(e.key==='ArrowRight'?1:-1))}};
+ window.addEventListener('resize',render);render();
+}
+drawIndicators();
+function table(id,cols,rows,empty=''){
+ $(id).innerHTML=rows.length?'<table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p>'+empty+'</p>';
+}
+$('time').textContent=d.version+' · Začátek '+d.start+' UTC · Poslední data '+d.time+' UTC';
+function statusLine(){
+ $('status').textContent=Date.now()-d.ms>180000?'Ceny jsou starší než tři minuty. Zkontrolujte běh simulace.':d.pending.length?'Plánovaný nákup '+d.pending.join(', ')+' v '+d.due+' UTC':d.positions.length?'Sleduji otevřené pozice.':d.triggered?'Dnešní obchodování je uzavřené.':'Čekám na pokles.';
+}
+statusLine();setInterval(statusLine,15000);setTimeout(()=>location.reload(),90000);
+$('next').textContent='Aktuální ceny a změny k poslední uzavřené svíčce. Další vyhodnocení v '+d.next+' UTC.';
+$('cards').innerHTML=[['Účet · USDT',n(d.equity)],['Čistý výnos',pct(d.equity/d.capital-1)],['Hotovost · USDT',n(d.cash)],['Největší propad',n(100*d.drawdown)+' %']].map(([l,x])=>'<div class="card"><small>'+l+'</small><strong>'+x+'</strong></div>').join('');
+const progress=r=>Math.max(0,-r[2]/.08,-r[3]/.10);
+if(d.depth){
+ const b=d.depth;
+ if(b.daily){
+  if(b.weekly){
+    for(const k of ['weekly','weeklyEarly','weeklyMidnight','weeklyTrend','weeklyDynamic'])if(b[k]){
+     $(k+'Next').textContent=b[k+'Last']?(k==='weeklyTrend'?'Poslední běžný nákup ':'Poslední nákup ')+b[k+'Last']+' UTC. Další '+(['weeklyMidnight','weeklyTrend','weeklyDynamic'].includes(k)?'půlnoční':'večerní')+' výběr je možný od '+b[k+'Eligible']+' UTC.':'Účet čeká na první nákup.';
+    }
+    const labels={partial:'Neúplný',win:'Zisk',loss:'Ztráta',idle:'Bez obchodu',flat:'Nula'};
+    table('weekRows',['Od UTC','Do UTC','Účet','Uzavřené dny s obchodem','Výsledek USDT','Stav'],
+      b.weeks.map(([start,end,account,days,net,state])=>[start,end,account,days,net==null?'—':n(net),labels[state]]));
+  }
+  for(const name of ['weekly','weeklyEarly','weeklyMidnight','weeklyTrend','weeklyDynamic','priority','dailyRetry','smallEvening','quickProfit']){
+    const p=b[name];
+    if(!p)continue;
+    $(name+'Panel').hidden=false;
+    $(name+'Status').textContent=(p.equity==null?'Účet nelze ocenit':n(p.equity)+' USDT')+' · Otevřené pozice '+p.count+(p.pending.length?' · Plánovaný nákup '+p.pending.join(', ')+' v '+p.due+' UTC':'')+' · Snímek z '+b.time+' UTC.';
+    const kinds=[['Celý účet','all',2],['Původní signály','base',4],['weeklyMidnight','weeklyTrend','weeklyDynamic'].includes(name)?['Půlnoční výběr','midnight',5]:['Večerní výběr','evening',5]];
+    if(name==='weeklyTrend')kinds.push(['Doplňkový růst','extension',6]);
+    const totals=kinds.map(([label,key,index])=>{
+      const days=b[name+'Closed'].filter(r=>key==='all'||(r[1]==='both'&&key!=='extension')||r[1].split('+').includes(key)).map(r=>r[index]);
+      const wins=days.filter(x=>x>0).length;
+      return [label,days.length,wins,days.filter(x=>x<0).length,days.length?n(100*wins/days.length,1)+' %':'—',n(days.reduce((a,x)=>a+x,0))];
+    });
+    table(name+'Totals',['Typ','Uzavřené dny','Ziskové','Ztrátové','Úspěšnost','Zisk USDT'],totals);
+  }
+  if(b.weeklyDynamic && b.dynamicChecks){
+    const ref=b.dynamicChecks.reference, v=b.weeklyDynamic;
+    const net=x=>x==null?'—':n(100*x,4)+' %';
+    $('dynamicCompare').textContent='Výnos od '+v.start+' UTC · Účet 22 '+net(v.equity==null?null:v.equity/d.capital-1)+' · Účet 20 '+net(ref);
+    table('dynamicDecisions',['Čas UTC','Měna','Vyhodnocení','Odhad zisku při prodeji v USDT'],
+      b.dynamicChecks.recent.map(([t,a,r,x])=>[t,a,r,x==null?'—':n(x,4)]),'Čekám na první doplňkový signál.');
+  }
+  table('pairedExits',['Vstup UTC','Měna','Prodeje 16 / 17','Zrychlený prodej','Účet 16','Účet 17','Rozdíl v bodech'],
+    (b.pairedExits||[]).map(([time,a,,,n1,n2,fast,r1,r2,bp])=>[time,a,n1+' / '+n2,fast?'Ano':'Ne',pct(r1),pct(r2),n(bp,2)+' bp']),
+    'Zatím žádná dvojice uzavřených večerních pozic.');
+  $('dailyPanel').hidden=false;
+  const v=b.daily;
+  const phase=v.count?'Sleduji otevřené pozice.':v.pending.length?'Čekám na vstup '+v.pending.join(', ')+' v '+v.due+' UTC.':b.dailyUsed?'Dnešní signál byl zpracován.':!b.trend?'Chybí denní data.':new Date(b.observedMs).toISOString().slice(11,16)<'19:30'?'Čekám na signál nebo večerní výběr v 19.30 UTC.':'Večerní výběr dnes neproběhl.';
+  $('dailyStatus').textContent=(v.equity==null?'Účet nelze ocenit':n(v.equity)+' USDT')+' · '+phase+' Snímek z '+b.time+' UTC.';
+  const sumRows=[['Celý účet','all'],['Původní signály','base'],['Večerní výběr','evening']].map(([label,key])=>{
+    const rows=b.closed.filter(r=>key==='all'||r[1]===key),wins=rows.filter(r=>r[2]>0).length;
+    return [label,rows.length,wins,rows.filter(r=>r[2]<0).length,rows.length?n(100*wins/rows.length,1)+' %':'—',n(rows.reduce((acc,r)=>acc+r[2],0))];
+  });
+  table('dailyTotals',['Typ','Uzavřené dny','Ziskové','Ztrátové','Úspěšnost','Zisk USDT'],sumRows);
+ }
+ const strengthScores=b.trend&&b.trend.week_score!=null&&b.trend.month_score!=null?'Týden '+n(b.trend.week_score,3)+'× · 30 dní '+n(b.trend.month_score,3)+'× · ':'';
+ $('strengthStatus').textContent=b.trend?strengthScores+(b.strengthLeaders?.length?'Růst · '+b.strengthLeaders.join(' a '):'Dnes hledám odrazy'):'Chybí denní data. Nové signály jsou pozastavené.';
+ const change=x=>(x>0?'+':'')+n(100*x)+' %';
+ $('regime').textContent=b.trend?'BTC za 7 dní '+change(b.trend.weekly)+' · za 30 dní '+change(b.trend.monthly)+' · '+(b.trend.leaders.length?'Růst · '+b.trend.leaders.join(' a '):'Dnes hledám odrazy'):'Denní ceny nejsou k dispozici.';
+ $('bookTime').textContent='Snímky k '+b.time+' UTC';
+ if(b.calendar){
+  $('calendarPanel').hidden=false;
+  const states={win:'Zisk',loss:'Ztráta',flat:'Nula',open:'Otevřená pozice',settling:'Čeká na konec dne',pending:'Čeká na vstup',late:'Zmeškaný vstup',blocked:'Předchozí pozice',skipped:'Bez plnění',watching:'Sleduje trh',unknown:'Neúplné údaje',no_signal:'Bez signálu'};
+  table('calendarRows',['Den UTC','Účet','Stav','Zisk USDT','Čtvrthodiny','Snímky','Pokrytí'],
+    b.calendar.slice(0,15).map(([day,acc,status,net,ticks,ready,total,gap,partial,outage,missing])=>{
+      const flags=[partial?'Od spuštění':'',outage?'Mezera':'',missing?'Chybí část dat':''].filter(Boolean);
+      return [day,acc,states[status],net==null?'—':n(net),ready+' / '+total,n(ticks,0),flags.join(' · ')||'Bez mezer'];
+    }));
+ }
+ if(b.entryChecks){
+  $('entryChecksPanel').hidden=false;
+  const [total,hits,missing]=b.entryChecks;
+  $('entryChecksText').textContent='Počet kontrol na všech účtech '+total+' · Potvrzené poklesy '+hits+' · Neúplná data '+missing+'. Stejnou pozici lze kontrolovat opakovaně.';
+ }
+ if(b.entryBudget){
+  $('budgetPanel').hidden=false;
+  table('budgetRows',['Čas UTC','Účet','Měna','Signál','Plán','Po omezení','Rezerva','Obrat','Hloubka','Nákup','Rozhodlo'],
+   b.entryBudget.map(([t,account,a,kind,plan,guard,reserve,volume,depth,spread,amount,paid,why])=>
+    [t,account,a,kind,n(plan),n(guard),n(reserve),n(volume),n(depth),n(paid),why]),'Zatím bez pokusu o nákup.');
+ }
+ if(b.study){
+  $('studyPanel').hidden=false;
+  const groups={buyers:'Kupující',sellers:'Prodávající',mixed:'Bez shody',unknown:'Chybí údaje'};
+  $('studyStatus').textContent=b.study.rows.length?'Od '+b.study.start+' UTC · Zobrazeno nejvýše 30 kalendářních dní.':'Čekám na první čtvrthodinový snímek.';
+  table('studyRows',['Doba','Převaha','Dokončeno','Čeká','Vynecháno','Ziskových','Prům. výnos'],
+   b.study.rows.map(([h,key,total,done,wins,avg,pending])=>[h+' min',groups[key],done,pending,total-done-pending,done?n(100*wins/done,1)+' %':'—',avg==null?'—':n(100*avg,3)+' %']),'Zatím bez výsledků.');
+  const cohorts={market:'Koš 8 měn',weak:'Pokles za 4 h',buyers:'Pokles · kupující',sellers:'Pokles · prodávající',mixed:'Pokles · bez shody',shock:'Výprodej'};
+  table('contextRows',['Doba','Výběr','Dokončeno','Čeká','Vynecháno','V plusu','Prům. výnos','Rozdíl'],
+   (b.study.context||[]).map(([h,key,done,pending,missed,wins,avg,diff])=>[h+' min',cohorts[key],done,pending,missed,done?wins+' / '+done:'—',avg==null?'—':n(100*avg,3)+' %',diff==null?'—':n(100*diff,3)+' p. b.']),'Čekám na společná měření.');
+ }
+ if(b.lastGap){
+  const [from,to,minutes]=b.lastGap;
+  $('gap').hidden=false;
+  $('gap').textContent='Mezery mezi snímky delší než 3 minuty ('+b.gapCount+'). Poslední od '+from+' do '+to+' UTC, celkem '+n(minutes,1)+' min. Chybějící obchody z knihy se nedopočítávají. ';
+  const a=document.createElement('a');a.href='strength-gaps.csv';a.textContent='Přehled mezer ↓';$('gap').append(a);
+ }
+ const ratios=Object.entries(b.ratios||{}).map(([a,r])=>a+' '+n(r,3)+'×').join(' · ');
+ $('turnover').textContent=b.qualified?[(b.qualified.leaders.length?'Růst · '+b.qualified.leaders.join(' a '):'Dnes hledám odrazy'),ratios].filter(Boolean).join(' · '):'Chybí denní data. Nové signály jsou pozastavené.';
+ table('variants',['Varianta','Od UTC','Účet USDT','Výnos','Aktuální propad','Max. propad','Neoceněné snímky','Hotovost USDT','Pozice'],[['Kniha',b],['Obrat 4×',b.flow],['4× a postupný výstup',b.staged],['Koš a rezerva',b.reserve],['Růst a odrazy',b.switcher],['Růst s vyšším obratem',b.confirmed],['Velikost podle RSI',b.rsi],['Menší nákup po stop-lossu',b.cooldown],['Shoda 2 a 7 dní',b.focus],['Prodej s předstihem',b.early],['Síla růstu BTC',b.strength],['Doplnění nákupu',b.retry],['Denní obchod',b.daily],['Denní obchod s předností',b.priority],['Denní obchod s doplněním',b.dailyRetry],['Menší večerní nákup',b.smallEvening],['Rychlý výběr zisku',b.quickProfit],['Týdenní obchodování',b.weekly],['Týden s rezervou',b.weeklyEarly],['Půlnoční výběr',b.weeklyMidnight],['Růst mezi nákupy',b.weeklyTrend],['Poptávka a hodinová kontrola',b.weeklyDynamic]].filter(([,v])=>v).map(([label,v])=>[label,v.start,v.equity===null?'Nelze ocenit':n(v.equity),v.equity===null?'—':pct(v.equity/d.capital-1),v.drawdown==null?'—':n(100*v.drawdown)+' %',v.worst==null?'—':n(100*v.worst)+' %',v.missed??'—',n(v.cash),v.count]));
+ if(b.riskStart)$('riskInfo').textContent='Propad od předchozího maxima měříme od '+b.riskStart+' UTC nebo od pozdějšího vzniku účtu. Při nedostatku nabídek pro prodej nelze hodnotu určit. V mezerách mohl být propad vyšší.';
+ table('depth',['Pár','Bid','Ask','Spread (bp)','Obrat USDT','Násobek','Nákupy','Hloubka bid','Hloubka ask','Limit USDT'],b.metrics.map(([a,t,id,bid,ask,s,bd,ad,v,r,c,l,x])=>[a,price(bid),price(ask),n(s,s<.1?4:2),n(v,0),x==null?'—':n(x)+'×',r===null?'—':n(100*r,1)+' %',n(bd,0),n(ad,0),n(l,0)]));
+ for(const [id,v] of [['flowLog',b.flow],['stagedLog',b.staged],['reserveLog',b.reserve],['switchLog',b.switcher],['confirmedLog',b.confirmed],['rsiLog',b.rsi],['cooldownLog',b.cooldown],['focusLog',b.focus],['earlyLog',b.early],['strengthLog',b.strength],['retryLog',b.retry],['dailyLog',b.daily],['priorityLog',b.priority],['dailyRetryLog',b.dailyRetry],['smallEveningLog',b.smallEvening],['quickProfitLog',b.quickProfit],['weeklyLog',b.weekly],['weeklyEarlyLog',b.weeklyEarly],['weeklyMidnightLog',b.weeklyMidnight],['weeklyTrendLog',b.weeklyTrend],['weeklyDynamicLog',b.weeklyDynamic]])if(v)table(id,['Čas UTC','Pár','Akce','Množství','Částka USDT','Zisk USDT','Důvod'],v.events.map(([t,a,s,q,v,p,r])=>[t,a,s,n(q,6),n(v),p===null?'—':n(p),r]),v.pending.length?'Čeká na vstup '+v.pending.join(', ')+' v '+v.due+' UTC':'Zatím žádné rozhodnutí.');
+ table('fills',['Čas UTC','Pár','Akce','Množství','Částka USDT','Zisk USDT','Důvod'],b.events.map(([t,a,s,q,v,p,r])=>[t,a,s,n(q,6),n(v),p===null?'—':n(p),r]),'Zatím žádný signál zachycený před vstupem.');
+}else $('bookTime').textContent='Aktuální snímky nejsou dostupné. Účet podle knihy neprovádí zpětně dopočítané nákupy.';
+function hourStatus(rows,observed,now){
+ const t=Math.floor(observed/900000)*900000,byAsset=new Map(rows.map(r=>[r[0],r[2]]));
+ if(!Number.isFinite(observed)||now-observed>150000||observed>now+5000)
+  return ['Neaktuální data','Zkontrolujte čas posledního pozorování.','gold'];
+ if(observed-t<60000)
+  return ['Čekám na potvrzení','První minutu po uzavření svíčky směr nevyhodnocujeme.','gold'];
+ if(rows.length!==8||!['BTC','ETH','BNB','SOL','XRP','ADA','LINK','DOGE'].every(a=>Number.isFinite(byAsset.get(a))))
+  return ['Chybí data','Pro vyhodnocení jsou potřeba všechny páry.','gold'];
+ const btc=byAsset.get('BTC'),up=rows.filter(r=>r[2]>0).length,down=rows.filter(r=>r[2]<0).length;
+ const rise=btc>=.004-1e-12&&up>=6,fall=btc<=-.004+1e-12&&down>=6;
+ return [rise?'Růst za poslední hodinu':fall?'Pokles za poslední hodinu':'Pohyb do strany',
+  'Do '+new Date(t).toISOString().slice(11,16)+' UTC · BTC '+n(100*btc,3)+' % · Roste '+up+'/8 · Klesá '+down+'/8',rise?'up':fall?'down':''];
+}
+function showHour(){
+ const [title,note,style]=hourStatus(d.prices,d.ms,Date.now());
+ $('hourTrend').textContent=title;$('hourTrend').className=style;$('hourDesc').textContent=note;
+}
+showHour();setInterval(showHour,15000);
+table('markets',['Pár','Cena USDT','1 h','4 h','K hranici vstupu'],d.prices.sort((a,b)=>progress(b)-progress(a)).map(r=>[r[0]+'/USDT',price(r[1]),pct(r[2]),pct(r[3]),'<meter min="0" max="1" value="'+progress(r)+'"></meter>'+n(100*progress(r),0)+' %']));
+table('positions',['Měna','Nákup','Cena','Množství','Stop','Výstup do','Signál'],d.positions.map(([a,t,b,q,s,l,w])=>[a,t,price(b),n(q,6),price(s),l,w]),'Účet nedrží žádnou měnu.');
+table('trades',['Pár','Vstup','Výstup','Nákup','Prodej','Čistý zisk USDT','Důvod','Signál'],d.trades.map(([a,sg,t,u,b,s,q,v,f,p,r,w])=>[a,t,u,price(b),price(s),n(p),r,w==='replay'?'Dopočet':w]),'Zatím žádné uzavřené obchody.');
+const labels={research:'Vývoj · 01/2022–11/2026',earlier:'Kontrola · 2021',control:'Jiné páry · 01/2022–11/2026'};
+const flabels={research:'Vývoj · 2022–2024',recent:'01/2025–11/2026',earlier:'2021',control:labels.control,new:'Jiné páry · 2021'};
+table('volumeTests',['Období a deník','Bez filtru','Obrat 4×','Převaha nákupů','4× bez tří dnů','4× dvojí náklady'],Object.entries(d.flowTests||{}).map(([k,v])=>['<a href="../flow/'+k+'/trades.csv">'+flabels[k]+' ↓</a>',pct(v.price[0]),pct(v.flow[0]),pct(v.buy[0]),pct(v.flow[2]),pct(v.double[0])]),'Historické testy vytvoří příkaz python flow.py.');
+table('checks',['Období a deník','Výnos','Max. propad','Bez tří dnů','Dvojí náklady','Obchody','Aktivní dny'],Object.entries(d.tests).map(([k,v])=>['<a href="'+k+'/trades.csv">'+labels[k]+' ↓</a>',pct(v.base[0]),n(100*v.base[1])+' %',pct(v.base[2]),pct(v.double[0]),v.base[3],v.base[4]]),'Historické testy vytvoří příkaz python audit.py.');
+</script>
+</html>
+

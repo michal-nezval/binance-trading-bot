@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trénink na odrazech · účet 24</title>
+<style>
+*{box-sizing:border-box}body{max-width:1140px;margin:auto;padding:32px 4%;background:#0b141f;color:#e3edf8;font:15px/1.55 system-ui;font-variant-numeric:tabular-nums}
+small,a,.pos{color:#70e1c4}a{margin-right:16px;display:inline-block}h1{font-size:clamp(28px,4vw,39px);line-height:1.2;margin:14px 0}
+h2{font-size:20px;margin:27px 0 8px}p,th,span{color:#b4c6dc}p{max-width:94ch}.neg{color:#ffac90}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:10px}
+section div{background:#142335;padding:16px;border-radius:12px}strong{font-size:25px;display:block}article{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #273952;padding:9px}
+th{font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left}footer{margin-top:24px}
+select{max-width:100%;color:inherit;background:#142335;border:1px solid #385267;border-radius:9px;padding:8px;font:inherit;margin:8px 0 16px}
+</style></head>
+<body><a href="../paper.html">← Účet 24</a><a href="rebounds.html">Živé odhady odrazů</a><a href="index.html">Test všech příležitostí</a>
+<h1>Pomůže modelům trénink na odrazech?</h1>
+<small>HISTORICKÁ SIMULACE · ADA, DOGE A LINK · 2025–2026</small>
+<p>Pro každý den jsme modelům zpřístupnili jen výsledky uzavřené před půlnocí UTC. První dva dny sloužily k tréninku. V dalších dnech vybíraly všechny varianty ze stejných odrazů. Dny jsou od sebe vzdálené jeden až dva měsíce.</p>
+<section id="cards"></section>
+<h2>Výsledek po poplatcích a skluzu</h2>
+<label>Porovnat <select id="method"><option value="">Všechny modely</option><option value="ridge">Lineární regresi</option><option value="neighbors">Podobné situace</option><option value="trees">Rozhodovací stromy</option></select></label>
+<article><table><thead><tr><th>Model a trénink</th><th>Čistě v USDT</th><th>Obchody</th><th>Ziskové</th><th>Bez nejlepšího dne</th><th>Odmítnuto</th><th>Přerušeno</th><th>Chyba v p. b.</th></tr></thead><tbody id="results"></tbody></table></article>
+<p id="notes"></p>
+<p>Krátká historie zahrnuje všechny příklady za 90 dní s poloviční vahou po 30 dnech. Dlouhá historie sahá až 730 dní zpět s poloviční vahou po 180 dnech. Varianta „jen odrazy“ používá stejné dlouhé období a vyřadí pravidelné vzorky. Minulý průměr je vážený výnos předchozích odrazů. Slouží ke srovnání chyby předpovědi (RMSE), nižší je lepší.</p>
+<p>Pravidla vyžadují převahu kupujících. Modely vyžadují odhad čistého výnosu nad 0,10 %. Každá varianta začíná s 10 000 virtuálními USDT, na pozici připadá nejvýše 125 USDT. Platí jedna pozice, nejvýše tři nákupy denně a 30 minut přestávky po uzavření. Sloupec bez nejlepšího dne odečítá jeho příspěvek. Pomlčka znamená nedostatek dat.</p>
+<details><summary>Kolik příkladů bylo dostupných v každém testu?</summary>
+<article><table><thead><tr><th>Den UTC</th><th>Krátká historie</th><th>Dlouhá historie</th><th>Jen odrazy</th><th>Odrazů v testu</th><th>Dokončeno</th></tr></thead><tbody id="days"></tbody></table></article></details>
+<footer><a href="rebound_history.csv">Odhady a výsledky</a><a href="rebound_days.csv">Rozsah tréninků</a></footer>
+<script>
+const d=__DATA__, el=id=>document.getElementById(id)
+const group={short:"krátká historie",long:"dlouhá historie",focus:"jen odrazy"}
+const method={ridge:"Regrese",neighbors:"Podobné situace",trees:"Stromy"}
+const fmt=(x,k=2)=>x==null?"—":x.toLocaleString("cs-CZ",{minimumFractionDigits:k,maximumFractionDigits:k})
+el("cards").innerHTML=[["Dnů v archivu",d.dates],["Odrazů pro živý start",d.seed],["Testovacích dnů",d.sessions.length],["Dokončených v testu",d.counts.done]].map(([k,v])=>"<div><span>"+k+"</span><strong>"+v+"</strong></div>").join("")
+el("notes").textContent="V testu chybí výsledky pro "+d.counts.skip+" odmítnutých a "+d.counts.gap+" přerušených příležitostí. Tabulka uvádí, kolik takových vstupů by jednotlivé varianty zkusily. Odrazy se mohou překrývat. Jediný úspěšný obchod nestačí k závěru o ziskovosti."
+el("days").innerHTML=d.sessions.map(row=>"<tr><td>"+row.join("</td><td>")+"</td></tr>").join("")
+function render(){
+ el("results").innerHTML=d.results.map(r=>{
+  const [g,m]=r.arm.split("_")
+  if(m && el("method").value && el("method").value!==m)return ""
+  const name=m?method[m]+" · "+group[g]:g==="base"?"Pravidla":"Minulý průměr"
+  const net=r.n?fmt(r.net):"—"
+  return '<tr><td>'+name+'</td><td class="'+(r.net>0?"pos":r.net<0?"neg":"")+'">'+net+'</td>'+[r.n,r.wins,r.days>1?fmt(r.withoutBest):"—",r.skipped,r.missing,fmt(r.rmse,4)].map(x=>"<td>"+(x??"—")+"</td>").join("")+"</tr>"
+ }).join("")
+}
+el("method").onchange=render
+render()
+</script></body></html>

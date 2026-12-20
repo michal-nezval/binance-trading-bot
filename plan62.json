@@ -1,0 +1,9 @@
+{
+  "objective": "Test whether the timing effect in the relative-price experiment 61 comes from broad market shocks. No live orders, no tuning. Development sample. Use the same dynamic exit and minute simulator as experiment 61.",
+  "reference": "fa9288a32931766358dde7b046243aec4005e0264ba533f165ed39bcf2030d0b",
+  "market": "From eight USDT spot markets use the last fully closed minute, one and five minutes earlier. Require positive turnover at all three endpoints for all assets. A downward shock is a five-minute median simple return <= -1 percent and declines in at least six markets. Symmetric upward shock as a momentum control. Each episode begins on first qualifying close, rearms on a nonnegative five-minute median after a fall or nonpositive after a rise. No carry of open episode state across UTC days. Include the preceding six observed minutes for decisions starting at midnight.",
+  "drop": 0.01,
+  "quorum": 6,
+  "entry": "Buy BTC on each independent account. Compare immediate entry on a drop, waiting for at least six increases in one closed minute strictly after the drop and no later than its rearm, and immediate entry on a rise. One signal per episode per strategy, no late catch-up if occupied. Check every minute through 23:15 UTC. Reversal observed at rearm is valid. Discard open episodes on missing data. Input clock shared by USDC and USDT, with no cross-market fills.",
+  "tests": "January 2025 through November 2026 in both quotes. Original plan40 limits, latency, costs, three scenarios, remove best three days by replay, and six gates. Paired 28-day block intervals for differences and absolute normal net. Report the 61 signal and trade overlap with drop or rise onsets in the last 15 minutes inclusive of decision and compare to background. Independent replication from raw minute ZIPs. No promotion."
+}

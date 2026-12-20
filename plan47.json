@@ -1,0 +1,7 @@
+{
+  "objective": "Repeat the archive cost comparison on the next block alone. No strategy changes.",
+  "development": ["2026-11-01","2026-11-07"],
+  "check": ["2026-11-08","2026-11-14"],
+  "rules": "Keep plan43 amounts, ages, latency and 15-minute holding cost. Compare mean absolute error of the rolling previous 24h median per pair to fixed plan40 costs and the latest observable book. Allow preceding block for warmup, never current or future decisions. Match both endpoints within one segment on the same UTC day. Report aggregate, per asset, per day and coverage; do not lower trading costs on two weeks of results.",
+  "hypothesis": "The median has lower MAE than both alternatives on the second week pooled sample. Report even if some individual assets disagree."
+}

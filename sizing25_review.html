@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velikost pozice podle volatility</title>
+<style>
+*{box-sizing:border-box}body{max-width:1120px;margin:auto;padding:32px 4%;background:#0b141f;color:#e3edf8;font:15px/1.55 system-ui;font-variant-numeric:tabular-nums}
+small,a,.pos{color:#70e1c4}a{margin-right:16px;display:inline-block}h1{font-size:clamp(28px,4vw,39px);line-height:1.2;margin:14px 0}
+h2{font-size:20px;margin:27px 0 8px}p,th,span{color:#b4c6dc}p{max-width:94ch}.neg{color:#ffac90}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:10px}
+section div{background:#142335;padding:16px;border-radius:12px}strong{font-size:25px;display:block}article{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #273952;padding:9px}
+th{font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left}footer{margin-top:24px}
+select{max-width:100%;color:inherit;background:#142335;border:1px solid #385267;border-radius:9px;padding:8px;font:inherit;display:block;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 16px}label{max-width:100%}#summary tr:last-child{background:#142335}
+</style></head>
+<body><a href="../paper.html">← Účet 25</a><small>BOD 7 · VIRTUÁLNÍ OBCHODY</small>
+<h1>Pomůže menší nákup při prudkých pohybech?</h1>
+<p>Porovnáváme dvě pevná omezení a velikost pozice podle změn ceny za posledních 14 minut. Nad volatilitou 0,8 % se limit snižuje v poměru k její hodnotě. Při 1,6 % tak bot využije nejvýše polovinu běžného rozpočtu. Ostatní pravidla vstupu a výstupu jsou stejná.</p>
+<nav>
+<label>Data a provedení<select id="mode"><option value="book">Kniha objednávek · 18 dní</option><option value="normal">Minutová data · 1 min</option><option value="late">Minutová data · 3 min</option><option value="stress">Minutová data · vyšší skluz</option></select></label>
+<label>Období<select id="period"><option value="all">Celé období</option><option value="first">2025</option><option value="last">2026</option></select></label>
+</nav>
+<p id="source"></p>
+<section id="cards" aria-live="polite"></section>
+<h2>Výsledek po nákladech</h2>
+<article><table><thead><tr><th>Limit pozice</th><th>Nákupy</th><th>Objem nákupů</th><th>Čistě</th><th>Na 1 000 USDT</th><th>Bez nejlepšího dne</th><th>Nejhorší den</th><th>Nejhorších 10 % dní</th></tr></thead><tbody id="summary"></tbody></table></article>
+<p>Částky jsou v USDT. Poslední sloupec ukazuje průměr nejslabší desetiny dní zaokrouhlené počtem dní nahoru. Výsledky zahrnují poplatek 0,10 % a skluz 0,05 % na každé straně. Při testu vyššího skluzu počítáme s 0,20 % a minutovým zpožděním.</p>
+<h2>Výhoda proměnlivého limitu po přepočtu</h2>
+<label>Srovnat při stejné hodnotě<select id="scale"><option value="cost">Celkový objem nákupů</option><option value="risk">Objem vážený volatilitou</option></select></label>
+<article><table><thead><tr><th>Srovnání</th><th>Rozdíl v USDT</th><th>Orientační 95% interval</th><th>Počet bloků</th></tr></thead><tbody id="effects"></tbody></table></article>
+<p id="explain"></p>
+<div id="detail">
+<h2>Kdy se rozpočet zmenšil?</h2>
+<article><table><thead><tr><th>Signál UTC</th><th>Měna</th><th>Volatilita</th><th>Plný nákup</th><th>Menší nákup</th><th>Výsledek původní</th><th>Výsledek nový</th><th>Rozdíl</th></tr></thead><tbody id="cuts"></tbody></table></article>
+<p>Částky jsou v USDT. Srovnáváme provedené nákupy ze stejného signálu. Menší nákup může změnit cenu plnění i čas prodeje. Pomlčka znamená, že odpovídající signál chybí.</p>
+<details><summary>Výsledky všech jednotlivých dní</summary>
+<article><table><thead><tr><th>Datum UTC</th><th>Plný limit</th><th>Nižší limit</th><th>Podle volatility</th></tr></thead><tbody id="byday"></tbody></table></article></details>
+</div>
+<footer><a href="summary.csv">Souhrn</a><a href="effects.csv">Přepočet</a><a href="daily.csv">Výsledky po dnech</a><a href="book-orders.csv">Obchody s knihou</a><a href="minutes-orders.csv">Minutové obchody</a></footer>
+<script>
+const d=__DATA__,el=id=>document.getElementById(id)
+const names={full:"Plný · 1,25 %",fixed:"Nižší · 0,9375 %",adaptive:"Podle volatility"}
+const fmt=(x,k=2)=>x==null?"—":x.toLocaleString("cs-CZ",{minimumFractionDigits:k,maximumFractionDigits:k})
+const money=(x,k=2)=>'<td class="'+(x>0?"pos":x<0?"neg":"")+'">'+fmt(x,k)+'</td>'
+function render(){
+ const mode=el("mode").value,book=mode==="book",period=el("period").value,scale=el("scale").value
+ const matches=r=>r.mode===mode&&r.period===period
+ const group=d.totals.filter(matches),a=group.find(r=>r.arm==="adaptive")
+ el("period").options[1].text=book?"2025":"2022 – 2024"
+ el("period").options[2].text=book?"2026":"Leden 2025 – listopad 2026"
+ el("source").textContent=book?"Varianta účtu 25 s filtrem toku obchodů a hodinovým limitem. ADA, LINK a DOGE ve vybraných prvních dnech měsíců. Každý den začíná s 10 000 USDT.":"Orientační test odrazu a převahy nákupů z minutových svíček osmi měn bez knihy objednávek. Zůstatek od ledna 2022 navazuje mezi dny. U "+a.large+" obchodů s proměnlivým limitem nákup nebo prodej přesáhl 1 % skutečného minutového obratu."
+ el("cards").innerHTML=[["Počet dní",fmt(a.days,0)],["Snížené limity",fmt(a.reduced,0)+" z "+fmt(a.trades,0)],["Podle volatility",fmt(a.net)+" USDT"],["Rozdíl proti plnému",fmt(a.net-group[0].net)+" USDT"]].map(([label,v])=>"<div><span>"+label+"</span><strong>"+v+"</strong></div>").join("")
+ el("summary").innerHTML=group.map(r=>"<tr><td>"+names[r.arm]+"</td><td>"+r.trades+"</td><td>"+fmt(r.cost)+"</td>"+money(r.net)+money(r.per1000,3)+money(r.without_best)+money(r.worst)+money(r.tail)+"</tr>").join("")
+ el("effects").innerHTML=d.effects.filter(r=>matches(r)&&r.scale===scale).map(r=>"<tr><td>"+names[r.arm]+"</td>"+money(r.extra)+"<td>"+fmt(r.low)+" až "+fmt(r.high)+"</td><td>"+r.blocks+"</td></tr>").join("")
+ el("explain").textContent="Kladná hodnota znamená lepší výsledek proměnlivého limitu. Výsledek pevné varianty zpětně přepočítáváme podle poměru "+(scale==="cost"?"součtů vynaložených částek.":"součtů částek násobených volatilitou před nákupem. Jde o přibližné měřítko rizika.")+" Přepočet nelze použít jako obchodní pravidlo předem. Interval vychází ze 2 000 společných výběrů "+(book?"celých dní.":"kalendářních týdnů.")+" Pokud zahrnuje nulu, směr rozdílu je nejistý."
+ el("detail").hidden=!book
+ const included=r=>period==="all"||r.day.startsWith(period==="first"?"2025":"2026")
+ el("cuts").innerHTML=d.cuts.filter(included).map(r=>"<tr><td>"+new Date(r.signal).toISOString().slice(0,19).replace("T"," ")+"</td><td>"+r.asset+"</td><td>"+fmt(r.vol*100)+" %</td><td>"+fmt(r.base)+"</td><td>"+fmt(r.cost)+"</td>"+money(r.prior)+money(r.net)+money(r.prior==null?null:r.net-r.prior)+"</tr>").join("")||'<tr><td colspan="8">V tomto období se limit nesnížil.</td></tr>'
+ el("byday").innerHTML=d.book.filter(r=>included(r)&&r.arm==="full").map(r=>"<tr><td>"+r.day+"</td>"+d.book.filter(a=>a.day===r.day).map(a=>money(a.net)).join("")+"</tr>").join("")
+}
+document.querySelectorAll("select").forEach(s=>s.onchange=render)
+render()
+</script></body></html>

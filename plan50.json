@@ -1,0 +1,6 @@
+{
+  "objective": "Test confirmation of a BTC rebound. Hypothesis formed after inspecting 49, not a held-out test. Do not select or optimize thresholds.",
+  "scores": "50d69f509b7dff3b4c0a125188dd7d0d55a14e31af43c86ff6b50054a6851da8",
+  "entry": "Buy only when the current and immediately previous score were both positive and the latest fully closed 15-minute BTC bar closed higher than the preceding close. No carry of prior score across UTC midnight. Re-evaluate continuously while flat. All other rules, order size, fees, scenarios, date range and ATR exit identical to 49. No real orders.",
+  "evaluation": "Original six gates plus improving both overall and 2026 USDC normal net vs 49. Compare paired daily profit after admitting newly available entries. Keep no-signal days, 28-day block diagnostics, gross/fee breakdown, and fixed-size opportunity comparisons. Do not treat skipped entries as attainable portfolio trades."
+}

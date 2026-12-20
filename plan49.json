@@ -1,0 +1,5 @@
+{
+  "objective": "Align the BTC-only price forecast of 45 with the exact ATR exit of 48. Historical virtual account only.",
+  "restriction": "Frozen model 45 inputs, weights, volatility scaling, parameters, training window and score rule. No futures. Only the gross movement labels change to simulated outcomes following the new exit. Training is on USDC. Apply the same monthly models to BTCUSDT as a transfer check.",
+  "validation": "Run the unchanged six plan40 gates, paired 28-day timing controls using the new BTC labels, unrestricted portfolio replay with the same risk halt and no overlapping positions, and independent verification of fills. Report the full history, Jan-Nov 2026 and the replay without each scenario's three best days. No tuning or live deployment."
+}

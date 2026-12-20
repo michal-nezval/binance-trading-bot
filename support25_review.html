@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nákupní podpora v knize objednávek</title>
+<style>
+*{box-sizing:border-box}body{max-width:1120px;margin:auto;padding:32px 4%;background:#0b141f;color:#e3edf8;font:15px/1.55 system-ui;font-variant-numeric:tabular-nums}
+small,a,.pos{color:#70e1c4}a{margin-right:16px;display:inline-block}h1{font-size:clamp(28px,4vw,39px);line-height:1.2;margin:14px 0}
+h2{font-size:20px;margin:27px 0 8px}p,th,span{color:#b4c6dc}p{max-width:96ch}.neg{color:#ffac90}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:10px}
+section div{background:#142335;padding:16px;border-radius:12px}strong{font-size:25px;display:block}article{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid #273952;padding:9px}
+th{font-size:13px;font-weight:500}th:first-child,td:first-child{text-align:left}footer{margin-top:24px}
+select{max-width:100%;color:inherit;background:#142335;border:1px solid #385267;border-radius:9px;padding:8px;font:inherit;cursor:pointer}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 16px}label{max-width:100%}#summary tr:first-child{background:#142335}
+#bar{display:flex;height:24px;overflow:hidden;border-radius:6px;margin:14px 0 8px;background:#213445}
+#legend{display:flex;flex-wrap:wrap;gap:14px}i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}
+</style></head>
+<body><a href="../paper.html">← Účet 25</a><small>BOD 8 · HISTORICKÉ VIRTUÁLNÍ OBCHODY</small>
+<h1>Vydrží nákupní podpora?</h1>
+<p>U pěti nejlepších nákupních cen měříme, kolik objemu je po zhruba 30 sekundách dál vidět na stejných cenách. Úbytek porovnáváme s prodeji na každé ceně zvlášť. Neznáme totožnost vlastníků objednávek ani jejich úmysl.</p>
+<nav><label>Období <select id="period"><option value="all">18 vybraných dní</option><option value="2025">6 dní roku 2025</option><option value="2026">12 dní roku 2026</option></select></label></nav>
+<section id="cards"></section>
+<h2>Výsledek po nákladech</h2>
+<article><table><thead><tr><th>Strategie</th><th>Odmítnuté signály</th><th>Obchody</th><th>Ziskové</th><th>Čistě v USDT</th><th>Proti základu</th><th>Bez nejlepšího dne</th><th>Nejhorší den</th></tr></thead><tbody id="summary"></tbody></table></article>
+<p>Základem je nákup po odrazu s převahou nákupů v knize i v uskutečněných obchodech. Druhá varianta odmítá vstup, pokud prodeje nevysvětlují úbytek alespoň 50 % počátečního objemu. Třetí vyžaduje prodeje za alespoň 5 % původní hodnoty a stále viditelných alespoň 50 %. Po zamítnutí čeká daný pár minutu. Pak může přijít nový signál.</p>
+<p>Každý den začíná s 10 000 virtuálními USDT. Obchodujeme nejvýše třikrát denně na ADA, LINK a DOGE s jednou pozicí, limitem 1,25 % hotovosti a půlhodinovou přestávkou. Výsledky zahrnují poplatek 0,10 % a rezervu na skluz 0,05 % na každé straně. Výstup má hodinový časový limit.</p>
+<h2>Rozbor jednoho původního nákupu</h2>
+<label>Signál UTC <select id="pick"></select></label>
+<p id="note"></p>
+<div id="bar"></div><div id="legend"></div>
+<p id="detail"></p>
+<article><table><thead><tr><th>Cena</th><th>Původně</th><th>Na konci</th><th>Prodeje</th><th>Vysvětlitelný úbytek</th><th>Nevysvětlený úbytek</th><th>Neznámé</th></tr></thead><tbody id="levels"></tbody></table></article>
+<p>Viditelný objem může zahrnovat nově doplněné objednávky. Přiřazené prodeje mohou úbytek vysvětlit nejvýše do výše poklesu na příslušné ceně. Pro jistotu započítáváme také prodeje do jedné sekundy před i po měřeném úseku. Když je cena pod dvacátou viditelnou úrovní, zůstává objem neurčený.</p>
+<h2>Co se stalo s původními obchody?</h2>
+<article><table><thead><tr><th>Stav podpory</th><th>Obchody</th><th>Ziskové</th><th>Čistě v USDT</th><th>Průměr na obchod</th></tr></thead><tbody id="groups"></tbody></table></article>
+<p>Rozdělení původních nákupů podle stavu knihy nepočítá s náhradními obchody. Ty zahrnuje horní tabulka, kde každá varianta sleduje vlastní pozice.</p>
+<h2>Které obchody přísnější varianta přidala?</h2>
+<article><table><thead><tr><th>Potvrzená podpora</th><th>Obchody</th><th>Ziskové</th><th>Čistě v USDT</th></tr></thead><tbody id="overlap"></tbody></table></article>
+<p>Porovnáváme přesný čas signálu a měnu. Po vynechání vstupu se uvolní místo pro jiné obchody. Rozdělení vychází z deníku přísnější varianty. Výsledek společných signálů sám o sobě neprokazuje, jak by dopadla samostatná strategie.</p>
+<details><summary>Výsledky po jednotlivých dnech v USDT</summary><article><table><thead><tr><th>Den UTC</th><th>Základ</th><th>Bez úbytku nad limit</th><th>Potvrzená podpora</th></tr></thead><tbody id="daily"></tbody></table></article></details>
+<aside id="probe"><h2>Jednorázová zkouška přenosu</h2><p id="sample"></p></aside>
+<footer><a href="totals.csv">Souhrn</a><a href="daily.csv">Dny</a><a href="orders.csv">Obchody</a><a href="checks.csv">Signály</a><a id="raw" href="probe.csv">Zkouška přenosu</a></footer>
+<script>
+const d=__DATA__,el=id=>document.getElementById(id)
+const names={base:"Základ",protect:"Bez velkého úbytku",held:"Potvrzená podpora"}
+const states={faded:"Velký nevysvětlený úbytek",held:"Potvrzená podpora",consumed:"Částečně spotřebováno",untested:"Malé nebo žádné prodeje",unknown:"Neúplné pokrytí cen",missing:"Chybí časový úsek"}
+const fmt=(x,k=2)=>Number(x).toLocaleString("cs-CZ",{minimumFractionDigits:k,maximumFractionDigits:k})
+const money=x=>'<td class="'+(x<0?"neg":x>0?"pos":"")+'">'+fmt(x)+'</td>'
+const stamp=t=>new Date(Number(t)).toISOString().slice(0,19).replace('T',' ')
+let choices=[]
+function show(){
+ const trade=choices[el("pick").selectedIndex]
+ el("bar").replaceChildren()
+ el("legend").replaceChildren()
+ el("note").textContent=trade?states[trade.state]+" · výsledek obchodu "+fmt(trade.net)+" USDT":""
+ el("detail").textContent=""
+ el("levels").replaceChildren()
+ if(!trade||trade.state==="missing")return
+ const r=d.checks.find(c=>c.arm==="base"&&c.asset===trade.asset&&c.signal===trade.signal)
+ el("levels").innerHTML=d.levels.filter(v=>v.asset===r.asset&&v.signal===r.signal).map(v=>"<tr><td>"+Number(v.price).toLocaleString("cs-CZ",{maximumFractionDigits:10})+"</td>"+["initial","final","sold","covered","lost","unseen"].map(k=>"<td>"+(v[k]===""?"—":fmt(v[k]))+"</td>").join("")+"</tr>").join("")
+ for(const [key,name,color] of [["kept","Viditelné","#70e1c4"],["covered","Vysvětlitelné prodeji","#7eb8ff"],["lost","Nevysvětlený úbytek","#ffac90"],["unseen","Neznámé","#8694a8"]]){
+  const ratio=r[key]/r.initial*100,bar=document.createElement("div"),legend=document.createElement("span")
+  bar.style.background=color;bar.style.width=ratio+"%";el("bar").append(bar)
+  legend.innerHTML='<i style="background:'+color+'"></i>'+name+" "+fmt(ratio,1)+" %";el("legend").append(legend)
+ }
+ el("detail").textContent="Počáteční objem "+fmt(r.initial)+" USDT · prodeje na stejných cenách uvnitř okna "+fmt(r.sold)+" USDT · měření skončilo "+fmt((r.signal-r.end)/1000,1)+" s před signálem."
+}
+function render(){
+ const p=el("period").value,match=r=>p==="all"||r.day.startsWith(p)
+ const group=d.totals.filter(r=>r.period===p)
+ choices=d.orders.filter(r=>match(r)&&r.arm==="base")
+ el("pick").replaceChildren(...choices.map((r,i)=>new Option(stamp(r.signal)+" · "+r.asset+" · "+states[r.state],i)))
+ el("pick").selectedIndex=Math.max(0,choices.findIndex(r=>r.state==="faded"))
+ show()
+ el("cards").innerHTML=[["Původní obchody",choices.length],["Velký úbytek",choices.filter(r=>r.state==="faded").length],["Potvrzená podpora",choices.filter(r=>r.state==="held").length],["Změněné dny při zákazu",group[1].changed+" z "+group[1].days]].map(([k,v])=>"<div><span>"+k+"</span><strong>"+v+"</strong></div>").join("")
+ el("summary").innerHTML=group.map(r=>"<tr><td>"+names[r.arm]+"</td><td>"+r.rejected+"</td><td>"+r.trades+"</td><td>"+r.wins+"</td>"+money(r.net)+money(r.delta)+money(r.without_best)+money(r.worst)+"</tr>").join("")
+ el("groups").innerHTML=Object.entries(states).map(([k,label])=>{
+  const rows=choices.filter(r=>r.state===k),net=rows.reduce((s,r)=>s+Number(r.net),0)
+  return rows.length?"<tr><td>"+label+"</td><td>"+rows.length+"</td><td>"+rows.filter(r=>r.net>0).length+"</td>"+money(net)+money(net/rows.length)+"</tr>":""
+ }).join("")
+ el("daily").innerHTML=d.days.filter(r=>match(r)&&r.arm==="base").map(r=>"<tr><td>"+r.day+"</td>"+d.days.filter(v=>v.day===r.day).map(x=>money(x.net)).join("")+"</tr>").join("")
+ const strict=d.orders.filter(r=>match(r)&&r.arm==="held")
+ el("overlap").innerHTML=[true,false].map(shared=>{
+  const rows=strict.filter(r=>choices.some(c=>c.signal===r.signal&&c.asset===r.asset)===shared)
+  return "<tr><td>"+(shared?"Společné se základem":"Pouze přísnější varianta")+"</td><td>"+rows.length+"</td><td>"+rows.filter(r=>r.net>0).length+"</td>"+money(rows.reduce((s,r)=>s+Number(r.net),0))+"</tr>"
+ }).join("")
+}
+el("probe").hidden=el("raw").hidden=!d.probe.length
+if(d.probe.length)el("sample").textContent="Veřejná data od "+stamp(d.probe[0].signal)+" do "+stamp(d.probe.at(-1).signal)+" UTC poskytla "+d.probe.length+" překrývajících se měření na "+new Set(d.probe.map(r=>r.asset)).size+" párech. Měření slouží pouze ke kontrole přenosu. Nejde o obchodní signály a do historického testu se nezapočítávají."
+el("period").onchange=render;el("pick").onchange=show;render()
+</script></body></html>

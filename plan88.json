@@ -1,0 +1,8 @@
+{
+  "task": "Map opportunity density on USDC. No training, threshold search or modification of any model. Ex post diagnostics only.",
+  "tickets": [125,1000],
+  "data": "Every USDC 15 minute decision of all eight assets, April 2024 through Nov 2026 after one day of feature warm-up. Evaluate the same 699 historical days as 81. Use only minute model 79 throughout, including comparisons to the original proposals. Check the original 125 results at all proposed slots against 83.",
+  "cases": "Keep the risk and decline exits. Compare (i) the selected asset at the 425 actual proposal times (ii) any of the eight at those times (iii) any asset/time on proposal days (iv) any asset/time on all days. Allow hindsight, no loss, no day halt, fixed ticket cash budget and a single position. Compare perfect single trade per day with unrestricted sequential trades.",
+  "uncertainty": "Normal uses the normal sale time and net. Conservative proxy separately chooses the lowest net across normal, late and thin per proposal and locks until the latest completion. Missing fills are zero, unsold inventory never selectable. Report schedule totals as descriptions of these fixed scenarios only. Neither implies attainable profits, an upper bound on other execution models, or predictions.",
+  "goal": "Measure how much opportunity survives without hindsight on exits and how often the best trade of the day manages to earn 3000/365. Express dollar differences relative to initial 10000. No hindsight fields imported by forward account."
+}
