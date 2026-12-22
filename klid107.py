@@ -1,7 +1,7 @@
 """Pokus 107: klidnější držení BTC a ETH na spotu podle trendu a kolísání. Pravidla v PLAN107.md.
 
     python klid107.py            duben 2018 až prosinec 2024
-    python klid107.py --open     leden 2025 až listopad 2026, jen po zmrazení
+    python klid107.py --open     leden 2025 až 20. prosinec 2026, jen po zmrazení
 """
 import json, sys
 from dataclasses import dataclass, replace
@@ -51,7 +51,7 @@ def account(fill, goal, r, fee, slip, first):
             have, want = units[j] * price[j] / worth, float(goal.iat[d, j])
             if (want == 0 and units[j] > 0) or abs(want - have) >= r.band:
                 change = (want - have) * worth
-                units[j] += change / price[j]
+                units[j] = want * worth / price[j]               # po úplném prodeji nesmí zůstat zbytek
                 cash -= change + abs(change) * (fee + slip)
                 trades += 1
         end = fill.iloc[d + 1].to_numpy()
