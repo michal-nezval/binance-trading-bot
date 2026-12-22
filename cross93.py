@@ -45,6 +45,19 @@ class Panel:
         buy = self.cube[..., t.BASE].reshape(self.n, 24, len(use)).sum(1)
         self.close = pd.DataFrame(self.d["close"].astype(float)).ffill(limit=2).to_numpy()
         self.exec = {}
+        self.crypto = None
+
+    def only_crypto(self, label):
+        """Oprava po otevření kontrolního období: jen mince, které ten den mají i spotový pár. Vyřadí akcie, indexy a komodity."""
+        ok = np.zeros((self.n, len(self.names)), bool)
+        for quote in ("USDT", "USDC"):
+            names, cube = t.load(quote, label)
+            for j, a in enumerate(self.names):
+                if a in names:
+                    c = ~np.isnan(np.asarray(cube[:self.n * 24, names.index(a), t.C]))
+                    ok[:, j] |= c.reshape(self.n, 24).any(1)
+        self.crypto = ok
+        return self
 
     def price(self, delay):
         """Cena plnění rozhodnutí z konce dne d. Když se neobchoduje, poslední známá cena."""
@@ -60,6 +73,8 @@ class Panel:
 
     def universe(self, count, age=30, floor=5e6):
         ok = (self.age >= age) & self.d["fresh"] & (np.nan_to_num(self.liquid) >= floor)
+        if self.crypto is not None:
+            ok &= self.crypto
         sigma = self.sigma()
         ok &= np.isfinite(sigma) & (sigma > .10)
         rank = np.where(ok, -np.nan_to_num(self.liquid), 1).argsort(1, kind="stable").argsort(1, kind="stable")

@@ -1,0 +1,7 @@
+numpy>=2.1,<2.5
+pandas
+scipy
+scikit-learn
+lightgbm==4.6.0
+numba
+requests

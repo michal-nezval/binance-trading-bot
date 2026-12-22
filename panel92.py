@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from panel91 import END, HOLDOUT, HOUR, ROOT, T0, one, tradable
+from panel91 import END, HOLDOUT, HOUR, ROOT, T0, forget, one, tradable
 
 # Kontrakty na tisíc nebo milion mincí a jejich spotové názvy
 SCALE = ("1000000", "1000", "1M")
@@ -39,6 +39,7 @@ def funding(job):
 
 
 def main():
+    forget()
     keys = json.loads((ROOT / "keys92.json").read_text())
     files = {"klines": {}, "fundingRate": {}}
     for k in keys:
@@ -63,8 +64,9 @@ def main():
             names.append(name); scale.append(s); cube.append(a); rates.append(f)
     cube, rates = np.stack(cube, 1), np.stack(rates, 1)
     cut = (HOLDOUT - T0) // HOUR
-    # Měsíční archivy perpetualů končí listopadem 2026. Bez zkrácení by všechny kontrakty vypadaly jako zrušené.
-    last = (int(pd.Timestamp("2026-12-01", tz="UTC").timestamp() * 1000) - T0) // HOUR
+    # Konec posledního měsíčního archivu sazeb. Bez zkrácení by všechny kontrakty vypadaly jako zrušené.
+    month = max(Path(k).stem[-7:] for k in keys if "/fundingRate/BTCUSDT/" in k)
+    last = (int((pd.Timestamp(month + "-01", tz="UTC") + pd.DateOffset(months=1)).timestamp() * 1000) - T0) // HOUR
     cube, rates = cube[:last], rates[:last]
     np.save(ROOT / "PERP-dev.npy", cube[:cut]); np.save(ROOT / "PERP-full.npy", cube)
     np.save(ROOT / "RATE-dev.npy", rates[:cut]); np.save(ROOT / "RATE-full.npy", rates)

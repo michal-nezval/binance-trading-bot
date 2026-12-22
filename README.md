@@ -2,6 +2,10 @@
 
 Projekt simuluje obchodování na Binance Spot z veřejných dat. Žádné objednávky na burzu neposílá. Dosavadní testy neprokázaly dlouhodobou ziskovost.
 
+## Bot 93 · hlavní kandidát
+
+[Bot 93](BOT93.md) drží portfolio longů a shortů na perpetualech a každý den ho obměňuje. V letech 2025 a 2026 vyšel po nákladech v zisku, část důkazu ale vznikla až po opravě chyby. Rozhodne virtuální účet na nových datech. Spuštění ve Windows popisuje stejný dokument.
+
 ## Aktuální vývoj na USDC
 
 - [Archiv 32](USDC32.md) sbírá obchody a knihy objednávek pro osm párů. Průběh je v `data/history32/status.json`. Počet stažených dní nezaručuje úplnost knih po kontrole kvality.

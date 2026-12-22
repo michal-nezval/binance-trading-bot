@@ -28,7 +28,7 @@ class Panel:
 
     def __init__(self, quote, label, allowed=None, execution=None, keep=40):
         names, cube = t.load(quote, label)
-        cache = t.ROOT / f"panel-{quote}-{label}.npz"
+        cache = t.ROOT / f"panel-{quote}-{label}{'' if keep == 40 else keep}.npz"
         if cache.exists():
             use = np.load(cache)["use"]
         else:

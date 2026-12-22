@@ -1,0 +1,40 @@
+{
+ "quarter": "2026-10-01",
+ "features": [
+  "obrat1",
+  "obrat3",
+  "sila7",
+  "sila14",
+  "sila30",
+  "sila60",
+  "maximum",
+  "klid",
+  "loterie",
+  "beta",
+  "sazba3",
+  "sazba14",
+  "stari",
+  "objem",
+  "velikost"
+ ],
+ "context": 6,
+ "holds": [
+  1,
+  3,
+  7
+ ],
+ "files": {
+  "1": {
+   "name": "2026-10-01-h1.txt",
+   "sha256": "ab069cad7595db05623fb38c7022f7f7c0d8841908add6b24db12f51ce7935cf"
+  },
+  "3": {
+   "name": "2026-10-01-h3.txt",
+   "sha256": "753d31f51e8fde286a3f1988576528eb9d4f3985f74301c20edf5f78b9ba8442"
+  },
+  "7": {
+   "name": "2026-10-01-h7.txt",
+   "sha256": "a1e761bceae5f4f2d9620ec148c696b7a9824e4350ec321a255a330835e31d23"
+  }
+ }
+}

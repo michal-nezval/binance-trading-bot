@@ -1,5 +1,5 @@
 """Sestaví denní a hodinové tabulky z archivu. Vývoj a kontrolní období ukládá odděleně."""
-import io, json, sys, zipfile
+import io, json, os, sys, zipfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent / "data" / "trend91"
 HOUR = 3_600_000
 T0 = int(pd.Timestamp("2017-08-17", tz="UTC").timestamp() * 1000)
 HOLDOUT = int(pd.Timestamp("2025-01-01", tz="UTC").timestamp() * 1000)
-END = int(pd.Timestamp("2026-12-21", tz="UTC").timestamp() * 1000)
+END = int(pd.Timestamp(os.environ.get("ARCHIVE_END", "2026-12-21"), tz="UTC").timestamp() * 1000)
 STABLE = set("""USDC BUSD TUSD USDP PAX DAI FDUSD UST USTC SUSD USDS USDSB AEUR EURI EUR GBP AUD BIDR BKRW IDRT NGN RUB TRY UAH ZAR BRL
 VAI BVND GYEN XUSD USD1 USDE BFUSD RLUSD USDD FRAX LUSD PAXG XAUT WBTC WBETH BETH BNSOL STETH USDT PYUSD MXN ARS COP CZK JPY PLN RON KGST U""".split())
 FIELDS = ("open", "high", "low", "close", "base", "quote")
@@ -47,7 +47,15 @@ def one(job):
     return pair, out
 
 
+def forget():
+    """Odvozené mezipaměti odkazují na pořadí sloupců, po novém sestavení by neplatily."""
+    for pattern in ("panel-*.npz", "crypto93.npz", "weights93*.npz", "combine93.pkl"):
+        for f in ROOT.glob(pattern):
+            f.unlink()
+
+
 def main():
+    forget()
     keys = json.loads((ROOT / "keys.json").read_text())
     files = {}
     for k in keys:

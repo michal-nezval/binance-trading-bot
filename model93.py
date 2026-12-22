@@ -43,29 +43,38 @@ def blend(p, r, ok, first="2021-01-01", context=False, holds=(1, 3, 7)):
     return x.rank(np.where(ok, np.mean([learned(p, r, ok, "lgb", first, hold=k, extra=state(p, ok) if context else None)[0] for k in holds], 0), np.nan), ok)
 
 
+def fit(p, r, ok, kind, start, hold=HOLD, extra=None, y=None, z=None):
+    """Učení z dní, jejichž výsledek byl k začátku období `start` už celý známý."""
+    from sklearn.linear_model import Ridge
+    z = table(r, ok, extra) if z is None else z
+    y = goal(p, ok, hold) if y is None else y
+    past = np.flatnonzero(p.index <= start - pd.Timedelta(days=hold + 1))
+    mask = ok[past]
+    tx, ty = z[past][mask], y[past][mask]
+    if kind == "ridge":
+        return Ridge(alpha=len(tx) * .01, fit_intercept=False).fit(tx, ty)
+    import lightgbm as lgb
+    return lgb.LGBMRegressor(n_estimators=150, learning_rate=.03, num_leaves=15, min_child_samples=500, subsample=.7, subsample_freq=1,
+                             colsample_bytree=.6, reg_lambda=10, n_jobs=2, random_state=93, verbose=-1).fit(tx, ty)
+
+
+def table(r, ok, extra=None):
+    z = np.stack([r[k] for k in r], -1).astype(np.float32)
+    return z if extra is None else np.concatenate([z, np.repeat(extra[:, None], ok.shape[1], 1)], -1)
+
+
 def learned(p, r, ok, kind="ridge", first="2021-01-01", months=3, hold=HOLD, extra=None):
     """Každé čtvrtletí nové učení z celé minulosti. Příklady, jejichž výsledek ještě nebyl znám, se vynechají."""
-    from sklearn.linear_model import Ridge
     names = list(r)
-    z = np.stack([r[k] for k in names], -1).astype(np.float32)
-    if extra is not None:
-        z = np.concatenate([z, np.repeat(extra[:, None], ok.shape[1], 1)], -1)
-    y = goal(p, ok, hold)
+    z, y = table(r, ok, extra), goal(p, ok, hold)
     out = np.zeros(ok.shape)
     cuts = list(pd.date_range(first, p.index[-1], freq=f"{months}MS")) + [p.index[-1] + pd.Timedelta(days=1)]
     use = []
     for a, b in zip(cuts[:-1], cuts[1:]):
-        past = np.flatnonzero(p.index <= a - pd.Timedelta(days=hold + 1))
         now = np.flatnonzero((p.index >= a) & (p.index < b))
-        mask = ok[past]
-        tx, ty = z[past][mask], y[past][mask]
+        m = fit(p, r, ok, kind, a, hold, y=y, z=z)
         if kind == "ridge":
-            m = Ridge(alpha=len(tx) * .01, fit_intercept=False).fit(tx, ty)
             use.append(m.coef_)
-        else:
-            import lightgbm as lgb
-            m = lgb.LGBMRegressor(n_estimators=150, learning_rate=.03, num_leaves=15, min_child_samples=500, subsample=.7, subsample_freq=1,
-                                  colsample_bytree=.6, reg_lambda=10, n_jobs=2, random_state=93, verbose=-1).fit(tx, ty)
         q = z[now]
         s = (m.booster_ if kind == "lgb" else m).predict(q.reshape(-1, q.shape[-1])).reshape(q.shape[:2])
         out[now] = np.where(ok[now], s, 0)

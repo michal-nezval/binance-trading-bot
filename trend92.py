@@ -78,8 +78,8 @@ def ledger(w, act, close, price, volume, rate, gone, fee, slip, share, cut, band
 
 
 class Panel(h.Panel):
-    def __init__(self, label):
-        super().__init__("PERP", label)
+    def __init__(self, label, keep=40):
+        super().__init__("PERP", label, keep=keep)
         import json
         names = json.loads((t.ROOT / "PERP-names.json").read_text())
         rate = np.load(t.ROOT / f"RATE-{label}.npy", mmap_mode="r")
