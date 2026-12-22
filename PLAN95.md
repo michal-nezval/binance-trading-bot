@@ -43,6 +43,6 @@ Směr C se místo bodu 3 posuzuje opatrným modelem plnění: limitní pokyn se 
 
 ## Sestavení a jediný pohled na roky 2025 a 2026
 
-Přijaté prvky se složí bez dalšího ladění a složená verze musí splnit body 1 až 4 znovu. Potom se zmrazí do `plan95.json`. Pokud neprojde nic, pokus končí a zveřejní se jako neúspěšný.
+Přijaté prvky se složí bez dalšího ladění a složená verze musí splnit body 1 až 4 znovu. Potom se zmrazí do `plan95-nova.json` (`plan95.json` patří starší studii se stejným číslem). Pokud neprojde nic, pokus končí a zveřejní se jako neúspěšný.
 
 Po zmrazení se jednou spočítají roky 2025 a 2026. Pro toto období je to osmý pohled, výsledek proto není nezávislý důkaz a uvede se bez ohledu na to, jak dopadne. Nový účet verze 95 se založí jen tehdy, když verze 95 na tomto období neprodělá při běžných nákladech a není horší než 94 o víc než 3 procentní body ročně. O kvalitě rozhodnou nová data.

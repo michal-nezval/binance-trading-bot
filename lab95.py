@@ -12,7 +12,7 @@ import cross93 as x
 import holdout93 as z
 import model93 as m
 import neutral94 as v
-from data95 import LAB, METRICS
+from nova95 import LAB, METRICS
 
 FIELDS = {"metrics": METRICS, "premium": ("close", "mean"), "flow-perp": ("quote", "buy", "count"), "flow-spot": ("quote", "buy", "count")}
 LIMIT = 12
