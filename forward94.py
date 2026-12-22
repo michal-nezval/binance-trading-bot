@@ -1,4 +1,4 @@
-"""Průběžné virtuální účty bota 94, kontrolní verze 93 a vyzyvatele 97 z veřejného archivu Binance, se zpožděním jednoho dne.
+"""Průběžné virtuální účty bota 94, kontrolní verze 93 a vyzyvatelů 97 a 99 z veřejného archivu Binance, se zpožděním jednoho dne.
 
     python forward94.py --box ucet94
     python forward94.py --box data/forward94/prosinec --begin 2026-12-01     zpětné přehrání
@@ -220,8 +220,8 @@ class Archive:
 
     def book(self, p):
         x = self.cube[self.h(), self.names.index(p)]
-        price = x[5] / x[4]
-        return [(price * (1 - SLIP), 1e18)], [(price * (1 + SLIP), 1e18)]
+        price, slip = x[5] / x[4], SLIP * (2 if self.clock - self.onboard[p] < 30 * DAY else 1)     # nové kontrakty mají dvojnásobný skluz, verze 94 je neobchoduje
+        return [(price * (1 - slip), 1e18)], [(price * (1 + slip), 1e18)]
 
 
 def follow(api, box, version, first):
@@ -247,7 +247,7 @@ def main():
     a.add_argument("--box", default=str(b.ROOT / "data" / "forward94" / "ucet"), help="složka se stavem účtu")
     a.add_argument("--zip", default=str(b.ROOT / "data" / "forward94" / "zip"), help="stažené archivy")
     a.add_argument("--begin", default=str(BEGIN.date()), help="první den nového účtu")
-    a.add_argument("--versions", default="94,93,97")
+    a.add_argument("--versions", default="94,93,97,99")
     a = a.parse_args()
     # Každá verze pokračuje od svého posledního dne
     boxes = {v: Path(a.box) / v for v in a.versions.split(",")}

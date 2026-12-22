@@ -1,0 +1,9 @@
+{
+  "zapsano": "2026-12-22, pred prvnim rozhodnutim uctu",
+  "verze": "99 = verze 94 a dve tretiny slozky novych kontraktu podle plan99-nova.json",
+  "hlavni": "94, jeji zkouska podle plan94b.json se nemeni",
+  "ucet": "stejny jako u verze 94, jen podle archivu (forward94.py), u kontraktu mladsich 30 dni dvojnasobny skluz",
+  "vyhodnoceni": "nejdriv po 30 uzavrenych obchodech slozky, bez ohledu na cas",
+  "rozhodnuti": "99 nahradi 94 jen kdyz slozka po nakladech vydela, denni rozdil proti 94 pri stejnem kolisani je kladny s jednostrannou nahodou pod 10 % a propad neni horsi o vic nez 2 procentni body",
+  "ocekavani": "do prvniho noveho kontraktu se spotovym parem je ucet kopii verze 94"
+}

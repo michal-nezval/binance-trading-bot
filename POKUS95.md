@@ -1,6 +1,6 @@
 # Pokusy 95 až 98 · Hledání lepší verze než 94
 
-22. prosince 2026 · výběr jen na letech 2021 až 2024 · plány [95](PLAN95.md), [96](PLAN96.md), [97](PLAN97.md), [98](PLAN98.md) · všech 67 variant v [registr95.csv](registr95.csv)
+22. prosince 2026 · výběr jen na letech 2021 až 2024 · plány [95](PLAN95.md), [96](PLAN96.md), [97](PLAN97.md), [98](PLAN98.md) · 67 variant, úplný registr v [registr95.csv](registr95.csv)
 
 **Nejlepší verze zůstává 94.** Z devíti směrů splnil podmínky jediný, společné učení (verze 97). Na letech 2021 až 2024 přidalo 2,7 % ročně, na letech 2025 a 2026 už jen 0,2 %, tedy prakticky nic. Podle předem zapsaného pravidla dostane verze 97 vlastní virtuální účet vedle verze 94. Důkaz, že je lepší, nemáme.
 

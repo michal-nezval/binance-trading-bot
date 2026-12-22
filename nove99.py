@@ -88,6 +88,35 @@ def together(base, comp, share=SHARE):
     return s[:, None] * base + extra
 
 
+def young(p, day, born, turnover, prices, state):
+    """Živé rozhodnutí složky nad tabulkami bota. Mění `state` ({"held": {kontrakt: vstupní cena}, "done": [...]}) a vrací váhy ve sloupcích p.symbols.
+
+    Stejná pravidla jako `component`. Vstupní cenou je cena v okamžiku rozhodnutí."""
+    import neutral94 as v
+    ok = p.universe(60, 30, 5e6)
+    beta, last, fresh, allowed = v.betas(p.close, ok)[-1], p.close[-1], p.d["fresh"][-1], p.crypto[-1]
+    at = {s: j for j, s in enumerate(p.symbols)}
+    whole = {s: (day + (born[s] % -86_400_000) - born[s]) // 86_400_000 for s in p.symbols if s in born}     # celé dny UTC od první svíčky
+    held = state.setdefault("held", {})
+    done = set(state.setdefault("done", []))
+    for s in list(held):
+        if s not in at or whole.get(s, LAST) >= LAST or last[at[s]] >= STOP * held[s]:
+            del held[s]
+    for s, days in whole.items():
+        if s not in done and FIRST <= days < LAST and turnover.get(s, 0) > FLOOR and fresh[at[s]] and allowed[at[s]] and prices.get(s, 0) > 0:
+            held[s] = prices[s]
+            done.add(s)
+    state["done"] = sorted(s for s in done if whole.get(s, 0) < 2 * LAST or s in held)
+    w, on, basket = np.zeros(len(at)), np.array(sorted(at[s] for s in held), int), ok[-1].copy()
+    basket[on] = False
+    if len(on) and basket.sum() >= 10:
+        b = beta[on] / beta[basket].mean()
+        u = min(CAP, GROSS / (len(on) + b.sum()))
+        w[on] = -u
+        w[basket] = min((u * b).sum(), GROSS - u * len(on)) / basket.sum()
+    return w
+
+
 def profits(d, grid, comp, first):
     """Hrubý příspěvek každé mince včetně jejího podílu na zajištění a financování, od dne `first`."""
     n = len(d.last)

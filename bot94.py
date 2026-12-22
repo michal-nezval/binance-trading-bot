@@ -15,7 +15,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent
 DATA, REPORT, MODELS = ROOT / "data" / "bot94", ROOT / "reports" / "bot94", ROOT / "models94"
 # Pravidla a modely verzí. Verze 93 používá z modelů 94 jen koš 60 měn, 97 má jeden model pro všechny koše.
-VERSIONS = {"94": ("plan94.json", MODELS), "93": ("plan93.json", MODELS), "97": ("plan97-nova.json", ROOT / "models97")}
+VERSIONS = {"94": ("plan94.json", MODELS), "93": ("plan93.json", MODELS), "97": ("plan97-nova.json", ROOT / "models97"),
+            "99": ("plan94.json", MODELS)}      # 94 a k ní dvě třetiny složky nově zalistovaných kontraktů (nove99.py)
 DAY, HOUR = 86_400_000, 3_600_000
 CAPITAL, FEE = 10_000.0, .0005
 BAND, MINIMUM = .001, 10.0      # změna aspoň 0,1 % účtu a 10 USDT
@@ -378,6 +379,11 @@ class Bot:
         contracts, spots = self.api.contracts(), self.api.spot_bases()
         p = panel(self.api, day, contracts, spots, self.s["units"], self.meta.get("born"))
         w = targets(p, self.plan, self.boosters)
+        if self.version == "99":
+            import nove99
+            born = {a: c["onboard"] for a, c in contracts.items()}
+            new = nove99.young(p, day, born, self.api.turnover(), marks, self.s.setdefault("mladi", {}))
+            w = nove99.together(w[None], dict(w=new[None]))[0]
         goal = {a: float(v) for a, v in zip(p.symbols, w) if abs(v) > 1e-9}
         # Záznam rozhodnutí vzniká před plněním, aby se nedal zpětně upravit podle výsledku.
         text = json.dumps(dict(time=now, day=stamp(day), model=self.meta["quarter"], delay_minutes=round((now - day) / 60000, 1),
