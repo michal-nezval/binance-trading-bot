@@ -79,6 +79,7 @@ Kontrola proběhla dvakrát, nejdřív u verze 93 a potom u verze 94. Recenzenti
 
 - **Nahlížení do budoucnosti se nenašlo.** Po odříznutí nebo znehodnocení všech pozdějších dat zůstaly dřívější váhy beze změny.
 - **Zisk je skutečná aritmetika.** Simulace napsaná od nuly vyšla pro verzi 94 na +32,77 % proti +32,75 %.
+- **Jednorázové výpočty.** Tato simulace a varianta verze 93 bez akcií a komodit vznikly jen pro kontrolu, jejich kód v repozitáři není.
 - **Živý kód odpovídá výzkumu.** Váhy mají korelaci 0,9996.
 - **Opravené chyby bota:** načtení nového modelu bez restartu, zákaz použít model na dny, ze kterých se učil, zrušené kontrakty, poškozený stav, zamčené tabulky, výpadky cen, knih a spojení, platby na začátku hodiny.
 - **Opravené chyby archivního účtu:** sazba financování BNB, která se odhadovala s opačným účinkem, zbytečný prodej celého portfolia při opožděném spotovém archivu a ztracené platby při chybějícím prémiovém indexu.
@@ -96,7 +97,7 @@ Bot potřebuje Python 3.12 nebo 3.13 a vlastní prostředí s přesně danými v
 ```powershell
 py -3.13 -m venv .venv94
 .\.venv94\Scripts\python.exe -m pip install -r requirements94.txt
-.\.venv94\Scripts\python.exe -m unittest test_bot94
+.\.venv94\Scripts\python.exe -m unittest test_bot94 test_forward94 test_trend91 test_carry92
 .\.venv94\Scripts\python.exe bot94.py --once
 ```
 

@@ -1,7 +1,11 @@
 import json, tempfile, time, unittest
+from importlib.util import find_spec
 from unittest import mock
 from pathlib import Path
 import numpy as np
+
+if not all(map(find_spec, ("numba", "requests", "lightgbm"))):
+    raise unittest.SkipTest("Potřebuje knihovny z requirements94.txt")
 import bot94 as b
 
 START = 1_791_000_000_000 // b.DAY * b.DAY

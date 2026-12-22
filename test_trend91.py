@@ -1,5 +1,9 @@
 import unittest
+from importlib.util import find_spec
 import numpy as np
+
+if not all(map(find_spec, ("numba", "requests", "lightgbm"))):
+    raise unittest.SkipTest("Potřebuje knihovny z requirements94.txt")
 import trend91 as t
 
 

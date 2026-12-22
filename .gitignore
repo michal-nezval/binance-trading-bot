@@ -5,6 +5,7 @@ __pycache__/
 data/
 reports/
 /sites/
+/ucet94/
 /.playwright-mcp/
 node_modules/
 .pytest_cache/

@@ -1,6 +1,6 @@
 {
   "zapsano": "2026-12-22, pred prvnim rozhodnutim virtualniho uctu 23. prosince 2026 v 00:00 UTC",
-  "nahrazuje": "plan93b.json, jehoz zkouska nikdy nezacala",
+  "nahrazuje": "plan93b.json (commit 96fe135), jehoz zkouska nikdy nezacala",
   "hlavni": "verze 94 podle plan94.json",
   "kontrolni": "verze 93 podle plan93.json, kos jen z minci se spotovym parem",
   "model": "models94 pro obe verze (93 z nich pouziva kos 60 men), nove uceni k zacatku ctvrtleti skriptem train94.py bez zmeny priznaku a parametru; pro kazdy den plati nejnovejsi model, jehoz ctvrtleti uz zacalo",

@@ -103,6 +103,9 @@ def report(label, start, end):
     y = pd.DataFrame(rows)
     y.to_csv(t.ROOT / f"neutral94-{label}.csv", index=False)
     h.show(y.drop(columns=["obrat", "hrube", "top3"]))
+    e = x.evaluate(p, w["94"], x.MARKETS[0], start)[:end]
+    for year, net in e.net.groupby(e.index.year):
+        print("94", year, {k: round(float(v), 3) for k, v in tilt(p, ok[60], net).items()})
     return p, w
 
 

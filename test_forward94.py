@@ -1,6 +1,10 @@
 import unittest
+from importlib.util import find_spec
 import numpy as np
 import pandas as pd
+
+if not all(map(find_spec, ("numba", "requests", "lightgbm"))):
+    raise unittest.SkipTest("Potřebuje knihovny z requirements94.txt")
 import forward94 as f
 
 
