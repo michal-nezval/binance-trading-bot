@@ -23,7 +23,7 @@ class Fake:
         self.cash, self.units, self.orders, self.ids, self.nonce = 100.0, {}, [], set(), 0
         self.coins, self.general, self.transfer, self.part, self.trouble = {}, "FULL_ACCESS", "NO_ACCESS", 1.0, []
         self.prices, self.closed, self.suspended, self.eur, self.funding, self.move, self.readings = dict(MARKS), set(), set(), 0.0, {}, 1.0, 0
-        self.broken, self.silent, self.blank, self.fills = set(), set(), 0, []
+        self.broken, self.silent, self.blank, self.fills, self.logs, self.history = set(), set(), 0, [], [], True
         fake = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -59,8 +59,15 @@ class Fake:
                         fake.blank -= 1
                         return self.reply(dict(result="success", openPositions=[]))
                     return self.reply(dict(result="success", openPositions=[dict(symbol=s, side="long" if v > 0 else "short", size=abs(v), price=1.0, unrealizedFunding=fake.funding.get(s)) for s, v in fake.units.items() if v]))
-                if name == "fills":
-                    return self.reply(dict(result="success", fills=fake.fills))
+                if name in ("fills", "account-log") and not fake.history:
+                    return self.reply(dict(result="error", error="Unavailable"), 503)
+                if name == "fills":                             # podle dokumentace: 100 nejnovějších, starší přes lastFillTime
+                    old = datetime.fromisoformat(q["lastFillTime"].replace("Z", "+00:00")) if "lastFillTime" in q else datetime.max.replace(tzinfo=timezone.utc)
+                    return self.reply(dict(result="success", fills=[f for f in reversed(fake.fills) if datetime.fromisoformat(f["fillTime"].replace("Z", "+00:00")) < old][:100]))
+                if name == "account-log":
+                    first, since = int(q.get("from", 1)), int(q.get("since", 0))
+                    rows = [r for r in fake.logs if r["id"] >= first and datetime.fromisoformat(r["date"].replace("Z", "+00:00")).timestamp() * 1000 >= since - 1]
+                    return self.reply(dict(accountUid="x", logs=rows[:min(int(q.get("count", 500)), fake.page)]))
                 if name == "sendorder":
                     return self.order(q)
                 self.reply(dict(result="error", error="notFound"), 404)
@@ -104,8 +111,8 @@ class Fake:
                     status = "wouldNotReducePosition"
                 else:
                     done = round((min(size, abs(have)) if q["reduceOnly"] == "true" else size) * fake.part / lot) * lot
-                    fake.units[s] = round(have + sign * done, 9)
-                    fake.cash -= sign * done * mark + done * mark * .0005
+                    if done:
+                        fake.trade(s, sign * done, mark, q["cliOrdId"])
                     events = [dict(type="EXECUTION", amount=done, price=mark)] if done and s not in fake.silent else []
                 fake.ids.add(q["cliOrdId"])
                 if trouble == "odpoved":                        # provedeno, ale odpověď se ztratila
@@ -124,8 +131,31 @@ class Fake:
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.url = f"http://127.0.0.1:{self.server.server_port}"
 
+    page, last = 10_000, datetime.min.replace(tzinfo=timezone.utc)
+
+    def stamp(self):
+        self.last = max(datetime.now(timezone.utc), self.last + timedelta(milliseconds=1))      # dva záznamy nikdy nemají stejný čas
+        return self.last.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+    def trade(self, s, amount, price, name=None):
+        """Obchod na účtu: pokyn bota, nebo zásah člověka či burzy (bez čísla). Do deníku jdou dva řádky, jak to popisuje Kraken."""
+        uid, paid, have = f"u{len(self.fills)}", self.funding.pop(s, None) or 0.0, self.units.get(s, 0.0)
+        self.units[s] = round(have + amount, 9)
+        self.cash += paid - amount * price - abs(amount) * price * .0005
+        self.fills.append(dict(fill_id=uid, order_id=uid, symbol=s, side="buy" if amount > 0 else "sell", size=abs(amount), price=price, fillTime=self.stamp()) | (dict(cliOrdId=name) if name else {}))
+        common = dict(date=self.stamp(), execution=uid, info="futures trade", contract=s.lower(), trade_price=price, mark_price=price, realized_funding=paid, fee=abs(amount) * price * .0005)
+        self.logs += [dict(common, id=len(self.logs) + 1, asset="usd", new_balance=self.cash), dict(common, id=len(self.logs) + 2, asset=s.lower(), new_balance=self.units[s])]
+
+    def hour(self):
+        """Konec hodiny: burza vypořádá financování, zapíše ho do deníku a počítá od nuly."""
+        for s, paid in self.funding.items():
+            if self.units.get(s) and paid:
+                self.cash += paid
+                self.logs.append(dict(id=len(self.logs) + 1, date=self.stamp(), execution="", info="funding rate change", asset="usd", contract=s.lower(), realized_funding=paid, trade_price=0.0, mark_price=0.0))
+        self.funding = {}
+
     def worth(self):
-        return self.cash + self.eur + sum(self.coins.values()) + sum(v * self.prices[s] for s, v in self.units.items())
+        return self.cash + self.eur + sum(self.coins.values()) + sum(v * self.prices[s] for s, v in self.units.items()) + sum(v or 0 for v in self.funding.values())
 
 
 class TraderTest(unittest.TestCase):
@@ -265,7 +295,7 @@ class TraderTest(unittest.TestCase):
         t = self.trader()
         t.load()
         v = t.read()
-        self.assertAlmostEqual(v.result, self.fake.worth() - 100 + .03, 6)
+        self.assertAlmostEqual(v.result, self.fake.worth() - 100, 6)
         self.assertAlmostEqual(t.read().result, v.result, 9)                        # opakované čtení nic nepřičte podruhé
 
     def test_big_manual_position_in_same_coin_is_not_touched(self):
@@ -339,17 +369,21 @@ class TraderTest(unittest.TestCase):
 
     def test_position_reduced_from_outside_stays_ours(self):
         self.run_day({"PF_ADAUSD": .15, "PF_SOLUSD": -.15})
-        self.fake.units["PF_ADAUSD"] = 10.0                                         # člověk nebo burza zavřela část za lepší cenu, než je teď
-        self.fake.cash += 20 * .52 * (1 - .0005)
-        self.fake.fills = [dict(symbol="PF_ADAUSD", side="sell", size=20.0, price=.52, fillTime=(datetime.now(timezone.utc) + timedelta(seconds=1)).isoformat())]
+        self.fake.trade("PF_ADAUSD", -20.0, .52)                                    # člověk nebo burza zavřela část za lepší cenu, než je teď
         self.run_day(None)
         t = self.trader()
         t.load()
         v = t.read()
         self.assertEqual((v.own, v.foreign), ({"PF_ADAUSD": 10.0, "PF_SOLUSD": -.25}, []))
-        self.assertAlmostEqual(v.result, self.fake.worth() - 100, 2)
+        self.assertAlmostEqual(v.result, self.fake.worth() - 100, 9)
         self.fake.prices["PF_SOLUSD"] = 160.0                                       # ztráta 25 USD na skutečně držené části
         self.assertEqual(self.run_day(None), {})
+
+    def test_repeated_closing_from_outside_uses_each_price_once(self):
+        self.run_day({"PF_ADAUSD": .15})
+        for price in (.52, .44, .47):
+            self.fake.trade("PF_ADAUSD", -5.0, price)
+            self.assertAlmostEqual(*self.books(), 9)
 
     def test_opposite_position_from_outside_is_foreign(self):
         self.run_day(self.TWO)
@@ -404,15 +438,116 @@ class TraderTest(unittest.TestCase):
             self.run_day({"PF_ADAUSD": -.10, "PF_SHIBUSD": .05}, 1)
         self.assertEqual(self.held(), {"PF_XBTUSD": .001})
 
-    def test_hourly_settled_funding_is_counted(self):
-        self.run_day(self.TWO)
+    def books(self):
+        """Nové čtení stavu včetně deníku. Vrací (výsledek podle bota, skutečný výsledek)."""
         t = self.trader()
-        for k in range(1, 30):                                                      # každou hodinu se vypořádá půl dolaru a počítá se od nuly
-            self.fake.funding, self.fake.cash = {"PF_ADAUSD": -.5}, self.fake.cash - .5
+        t.load()
+        return t.read(True).result, self.fake.worth() - 100
+
+    def test_funding_comes_from_the_ledger(self):
+        self.run_day(self.TWO)
+        for page in (10_000, 1000):
+            self.fake.page = page
+            for _ in range(30):                                                     # program celou dobu neběžel, burza vypořádala třicet hodin
+                self.fake.funding = {"PF_ADAUSD": -.05, "PF_SOLUSD": .01}
+                self.fake.hour()
+            self.fake.funding = {"PF_ADAUSD": -.03}
+            self.assertAlmostEqual(*self.books(), 9)
+        self.run_day({"PF_ADAUSD": .05}, 1)                                         # změna pozice vypořádá zbytek, v deníku je na dvou řádcích
+        self.assertAlmostEqual(*self.books(), 9)
+
+    def test_funding_without_the_ledger_is_estimated_and_later_corrected(self):
+        self.run_day(self.TWO)
+        self.fake.history = False
+        self.fake.funding = {"PF_ADAUSD": -.05}
+        self.run_day(None)
+        self.fake.hour()
+        with mock.patch.object(o.Exchange, "now", lambda x: datetime.now(timezone.utc) + timedelta(hours=1)):
+            self.assertAlmostEqual(*self.books(), 9)
+        self.fake.funding = {"PF_ADAUSD": -.70}                                     # tohle v průběžných čteních nikdy nebylo vidět
+        self.fake.hour()
+        self.fake.history = True
+        self.assertAlmostEqual(*self.books(), 9)
+
+    def test_ledger_reads_all_pages_once(self):
+        self.run_day(self.TWO)
+        for _ in range(1300):
+            self.fake.funding = {"PF_ADAUSD": .001, "PF_SOLUSD": -.002}
+            self.fake.hour()
+        for _ in range(3):
+            t = self.trader()
             t.load()
-            t.s["hour"] = k
-            t.read()
-        self.assertAlmostEqual(t.s["funding"], -14.5, 6)
+            self.assertAlmostEqual(t.read(True).result, self.fake.worth() - 100, 6)
+
+    def test_crash_anywhere_keeps_exact_books(self):
+        """Program spadne před každým uložením i po něm a po každém pokynu. Ceny se mezitím pohnou o 10 %."""
+        real, points = o.Trader.save, 0
+        class Crash(BaseException):
+            pass
+        for history in (True, False):
+            for n in range(1, 200):
+                left = [n]
+                def tick():
+                    left[0] -= 1
+                    if not left[0]:
+                        raise Crash
+                def save(t):
+                    tick()
+                    real(t)
+                    tick()
+                send = o.Exchange.send
+                def sent(x, q):
+                    r = send(x, q)
+                    tick()
+                    return r
+                self.fake.__dict__.update(units={}, cash=100.0, prices=dict(MARKS), funding={}, fills=[], logs=[], orders=[], ids=set(), history=True)
+                for f in (self.box / "data").glob("stav.*"):
+                    f.unlink()
+                self.run_day({"PF_ADAUSD": -.05, "PF_XBTUSD": .08})
+                self.fake.funding, self.fake.history = {"PF_ADAUSD": .03, "PF_XBTUSD": -.02}, history
+                with mock.patch.object(o.Trader, "save", save), mock.patch.object(o.Exchange, "send", sent):
+                    try:
+                        self.run_day(self.TWO, 1)
+                        done = True
+                    except Crash:
+                        done, points = False, points + 1
+                self.fake.prices = {s: p * 1.1 for s, p in self.fake.prices.items()}
+                self.fake.funding |= {"PF_SOLUSD": .01} if self.fake.units.get("PF_SOLUSD") else {}
+                self.fake.hour()
+                if not history:
+                    self.books()                                                    # historie ještě nejde přečíst, zapíše se odhad
+                    self.fake.history = True
+                got, true = self.books()
+                self.assertAlmostEqual(got, true, 8, (history, n))
+                if done:
+                    break
+        self.assertGreater(points, 40)
+
+    def test_many_fills_are_paged(self):
+        self.run_day({"PF_ADAUSD": .10})
+        self.fake.trouble = ["odpoved"]
+        with mock.patch.object(o.Exchange, "fills", lambda *a: None):               # odpověď se ztratila a historie nejde přečíst
+            self.run_day({"PF_ADAUSD": .05}, 1)
+        for k in range(350):                                                        # mezitím stovky ručních obchodů s jinou mincí
+            self.fake.trade("PF_SHIBUSD", 1000.0 if k % 2 else -1000.0, 4e-6)
+        t = self.trader()
+        t.load()
+        self.assertEqual(len(t.s["open"]), 1)
+        t.read(True)
+        self.assertEqual((t.s["open"], t.s["soft"], t.s["own"]), ({}, {}, {"PF_ADAUSD": 10.0}))
+        self.assertAlmostEqual(t.s["cash"], -10 * .5 - 30 * .5 * .0005, 9)          # 20 koupeno, 10 prodáno, z obojího poplatek
+
+    def test_opposite_interventions_while_history_is_down(self):
+        self.run_day({"PF_ADAUSD": .15})
+        self.fake.history = False
+        self.fake.trade("PF_ADAUSD", -30.0, .47)                                    # člověk zavřel celý long
+        self.assertEqual(self.run_day({"PF_ADAUSD": -.05}, 1), {"PF_ADAUSD": -9.0})
+        self.fake.trade("PF_ADAUSD", 4.0, .55)                                      # a potom i část nového shortu
+        self.books()
+        self.assertTrue(self.state()["soft"])
+        self.fake.history = True
+        self.assertAlmostEqual(*self.books(), 9)
+        self.assertEqual(self.state()["soft"], {})
 
     def test_accepted_without_execution_report(self):
         self.fake.silent = {"PF_ADAUSD"}
