@@ -1,0 +1,21 @@
+{
+  "zapsano": "2026-12-22 pred prvnim rozhodnutim uctu 23. prosince 2026 v 00:00 UTC",
+  "otevreni_2025_2026": {
+    "binance_proti_94": {"rozdil": 0.0070, "horsi_naklady": 0.0064, "nahoda": 0.31, "roky": [0.0277, -0.0158], "propad": 0.0579, "propad_94": 0.0566},
+    "binance_proti_97": {"rozdil": 0.0084, "nahoda": 0.27, "roky": [0.0297, -0.0148]},
+    "kraken_proti_97EU": {"rozdil": 0.0174, "horsi_skluz": 0.0176, "nahoda": 0.11, "roky": [0.0334, -0.0002]},
+    "zaver": "podminky A i B splneny, prinos je ale proti letum 2021 az 2024 mnohem mensi a v roce 2026 zadny"
+  },
+  "ucty": {
+    "94C": "94 se signalem Coinbase podle plan109-nova.json, 10000 USDT, naklady a pravidla jako ucet 94",
+    "97EU100C": "97EU100 se stejnym signalem, 100 USD, 1,5nasobek pozic, ochrana 20 %, naklady a pravidla jako ucet 97EU100"
+  },
+  "kdyz_coinbase_neodpovida": "v pocitaci bot zkousi tri hodiny, potom rozhodne z poslednich ulozenych dat; mince bez aspon peti ze sedmi poslednich dni nema nazor. V cloudu rozhodnuti pocka na dalsi spusteni.",
+  "zacatek": "2026-12-23",
+  "vyhodnoceni": ["2027-06-23", "2027-12-23"],
+  "rozhodnuti": {
+    "94C": "nahradi 94 nejdriv 23. 12. 2027, a to jen kdyz je denni rozdil proti 94 pri stejnem kolisani kladny s jednostrannou nahodou pod 10 % (blokovy bootstrap, bloky 20 dni) a propad neni horsi o vic nez 2 procentni body",
+    "97EU100C": "stejne pravidlo proti 97EU100"
+  },
+  "ocekavani": "0 az 2 % rocne, signal nejspis slabne"
+}
