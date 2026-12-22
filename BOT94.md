@@ -79,7 +79,7 @@ Souběžná řada studií až po číslo 164 obchoduje odrazy po prudkých propa
 
 ### Co bylo dál
 
-Pokusy 95 až 101 zkusily dalších 92 variant: nové údaje, levnější provedení, jiné učení, jiné portfolio, častější obchodování a devět samostatných zdrojů zisku. Verzi 94 prokazatelně nepřekonala žádná. Vyzyvatelé 97 a 99 mají vlastní virtuální účty. Podrobnosti jsou v [POKUS95.md](POKUS95.md) a [POKUS99.md](POKUS99.md).
+Pokusy 95 až 101 zkusily dalších 92 variant: nové údaje, levnější provedení, jiné učení, jiné portfolio, častější obchodování a devět samostatných zdrojů zisku. Verzi 94 prokazatelně nepřekonala žádná. Vyzyvatelé 97 a 99 mají vlastní virtuální účty. Podrobnosti jsou v [POKUS95.md](POKUS95.md) a [POKUS99.md](POKUS99.md). Přenos na Kraken popisuje [POKUS102.md](POKUS102.md).
 
 ### Vyšší výnos za vyšší riziko
 
@@ -175,7 +175,7 @@ Podmínky počítá `hodnoceni94.py`, napsaný před prvním dnem zkoušky. Prů
 - Shorty v malých mincích mohou při prudkém růstu prodělat víc než vložený díl. Limit na měnu a rozložení do desítek pozic riziko snižují, neruší.
 - Přehrání nezná nucené snižování pozic burzou (ADL) ani likvidaci.
 - Zajištění proti trhu je odhad z posledních 60 dní. V prudkém obratu může selhat.
-- **Skutečné peníze:** podle sekundárních zdrojů Binance od 1. července 2026 omezila služby pro obyvatele EHP a perpetualy podléhají zvláštní regulaci. Oficiální oznámení jsme neověřili. Před úvahou o skutečném účtu je nutné zjistit, kde lze takové kontrakty z Česka legálně obchodovat. Virtuálního provozu se to netýká.
+- **Skutečné peníze:** podle sekundárních zdrojů Binance od 1. července 2026 omezila služby pro obyvatele EHP. Oficiální oznámení jsme neověřili. Na Krakenu, který perpetualy v EHP nabízí, by verze 94 rok 2026 prodělala, protože má na výběr méně mincí ([pokus 102](POKUS102.md)). Virtuálního provozu se to netýká.
 
 ## Zopakování výzkumu
 
