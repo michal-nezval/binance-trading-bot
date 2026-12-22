@@ -134,7 +134,8 @@ def account(w, price, pay, fee, slip):
     return dict(gross=pnl.sum(1), fund=-(w * pay).sum(1), cost=(trade * (fee + slip)).sum(1), turnover=trade.sum(1))
 
 
-def result():
+def market():
+    """Ceny, sazby, dostupnost a náklady Krakenu ve dnech a sloupcích laboratoře."""
     import cross93 as x
     import lab95 as l
     import neutral94 as v
@@ -165,11 +166,20 @@ def result():
     today = pd.Series(np.median(day[-31:-1], 0), p.names)
     b, model = cost(today)
     print("měřeno mincí", len(b), "| náklad pro 100 USD při obratu 0,1 / 1 / 10 milionu:", [round(float(model(q)), 1) for q in (1e5, 1e6, 1e7)], "bp | sazby Krakenu od", known.date())
+    slip = np.where(np.isfinite(med), model(med), 100.0) / 1e4
+    return dict(lab=lab, index=index, row=row, price=price, pay=pay, med=np.nan_to_num(med), alive=alive, slip=slip)
+
+
+def result():
+    import cross93 as x
+    import neutral94 as v
+    k = market()
+    lab, index, row, price, pay, med, alive, slip = (k[a] for a in ("lab", "index", "row", "price", "pay", "med", "alive", "slip"))
+    p = lab.p
     base = x.evaluate(p, lab.base, x.NORMAL, str(index[0].date()))
     for floor in (1e5, 3e4, 5e5):
-        ok = {c: a[row] & alive & (np.nan_to_num(med) > floor) for c, a in lab.ok.items()}
+        ok = {c: a[row] & alive & (med > floor) for c, a in lab.ok.items()}
         w = v.weights([s[row] for s in lab.s.values()], list(ok.values()), lab.sigma[row], lab.beta[row])
-        slip = np.where(np.isfinite(med), model(med), 100.0) / 1e4
         if floor == 1e5:                            # rozklad: stejné váhy na cenách, financování a nákladech Binance
             bp = p.price(0)[row]
             for label, pr, fu, sl in (("vše Binance, výběr Krakenu", bp, p.next[row], .0005), ("ceny Krakenu, zbytek Binance", price, p.next[row], .0005), ("ceny i financování Krakenu", price, pay, .0005)):

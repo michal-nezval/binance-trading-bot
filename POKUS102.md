@@ -1,4 +1,4 @@
-# Pokus 102 · Verze 94 na Krakenu
+# Pokusy 102 a 103 · Verze 94 na Krakenu
 
 22. prosince 2026 · [plán zapsaný předem](PLAN102.md) · výpočet `kraken102.py`
 
@@ -24,6 +24,18 @@ Naopak příjemné překvapení jsou náklady. Pokyn za 100 USD stojí na Kraken
 - **Virtuálních účtů se výsledek netýká.** Běží dál beze změny.
 - **Pro skutečné peníze v EU zatím verze 94 není použitelná.** Na Binance tam podle sekundárních zdrojů perpetualy nejdou obchodovat a na Krakenu nestačí výběr.
 - Je to i varování o verzi 94 samotné: s užším výběrem prodělala ve třech letech z pěti. Její výsledek na šířce trhu závisí víc, než ukázaly zkoušky s náhodnou polovinou koše.
+
+## Pokus 103: dá se bot na užší výběr naučit?
+
+Zkusili jsme dvě předem zapsané úpravy ([plán](PLAN103.md)), výběr jen na dubnu 2022 až prosinci 2024. Postoupit mohla jen varianta v zisku v každém z těchto let.
+
+| Na Krakenu po naměřených nákladech | Ročně | 2022 | 2023 | 2024 | Propad |
+|---|---:|---:|---:|---:|---:|
+| Verze 94 | +5,1 % | −3,7 % | −3,1 % | +22,4 % | 11,0 % |
+| 1. Společné učení (verze 97) | +7,7 % | +0,3 % | −1,8 % | +23,9 % | 8,5 % |
+| 2. Pořadí jen mezi dostupnými mincemi | +4,1 % | −4,2 % | −5,1 % | +22,5 % | 14,3 % |
+
+**Neprošla žádná**, roky 2025 a 2026 se proto neotevřely. Společné učení pomohlo i tady, rok 2023 ale zůstal ve ztrátě. Hlavní hypotéza, že pomůže řadit mince jen uvnitř dostupného výběru, se nepotvrdila. Porovnání s celým trhem je naopak užitečné. Úzký výběr tedy nespraví drobná úprava bota, chtělo by to jiný zdroj zisku. Výpočet je v `uzky103.py`.
 
 ## Podmínky pro obyvatele EU
 
