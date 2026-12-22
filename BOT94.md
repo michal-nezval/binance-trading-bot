@@ -47,7 +47,7 @@ Pořadí měn nese informaci. Ze 150 náhodných portfolií se stejnou expozicí
 
 ### Starší nezávislé období
 
-Sílu měn (třetina až polovina signálu) jsme navíc změřili na spotu z let 2018 až 2020, která projekt pro výběr mezi měnami nikdy nepoužil. Stejná pravidla bez financování vyšla před náklady kladně v každém roce: 2018 +5,8 %, 2019 +3,4 až +8,3 %, 2020 +25 až +57 % podle velikosti koše. Rok 2020 se částečně kryje s obdobím, kde se příznaky měřily, nezávislé jsou tedy jen roky 2018 a 2019. Zkoušku opakuje `spot95.py`.
+Sílu měn, tedy polovinu pevné kombinace, jsme navíc změřili na spotu z let 2018 až 2020. Stejná pravidla bez financování vyšla před náklady kladně v každém roce: 2018 +5,8 %, 2019 +3,4 až +8,3 %, 2020 +25 až +57 % podle velikosti koše. Rok 2020 se kryje s obdobím, na kterém se příznaky měřily. Nezávislé jsou tedy jen roky 2018 a 2019 s malým ziskem a jen s 11 až 23 měnami v koši. Zkoušku opakuje `spot95.py`.
 
 ### Prosinec 2026
 
