@@ -153,6 +153,14 @@ class BotTest(unittest.TestCase):
         s = self.bot.step()
         self.assertLess(sum(abs(q) * s["marks"][a] for a, q in s["units"].items()), .1 * b.CAPITAL)
 
+    def test_blocked_location_is_reported_without_retries(self):
+        calls = []
+        api = b.Binance()
+        api.http = type("H", (), {"get": lambda self, *a, **k: calls.append(1) or type("R", (), {"status_code": 451})()})()
+        with self.assertRaisesRegex(RuntimeError, "451"):
+            api.now()
+        self.assertEqual(len(calls), 1)
+
     def test_sweep_walks_levels(self):
         self.assertEqual(b.sweep([(10., 1.), (11., 1.)], 1.5), (1.5, (10 + 5.5) / 1.5))
         self.assertEqual(b.sweep([(10., 1.)], 5.)[0], 1.)

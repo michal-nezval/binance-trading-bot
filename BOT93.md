@@ -95,6 +95,8 @@ Model platí pro čtvrtletí od 1. října 2026. Další je potřeba **k 1. ledn
 
 Poprvé stáhne přibližně 2 GB veřejných archivů do `data/trend91`, později jen nové soubory. S tabulkami počítejte asi s 10 GB na disku a 16 GB operační paměti. Po doučení bota restartujte příkazy `pause` a `resume`.
 
+Celý postup jsme vyzkoušeli znovu pro říjen 2026. Kvůli zaokrouhlování nevznikne bajt po bajtu stejný soubor, předpovědi obou modelů ale řadily měny s korelací 0,997.
+
 ## Kdy výsledku věřit
 
 Podmínky jsou zapsané v [plan93b.json](plan93b.json) před prvním spuštěním. První vyhodnocení proběhne po šesti měsících, druhé po dvanácti. Účet musí být v zisku po nákladech, s propadem do 20 %, obchodovat aspoň v 90 % týdnů, mít průměrný skluz nejvýše 0,15 % a zůstat v zisku i bez tří nejlepších dní. Změna pravidel zakládá nový účet.

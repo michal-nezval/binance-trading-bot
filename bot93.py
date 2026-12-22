@@ -35,6 +35,8 @@ class Binance:
         for k in range(4):
             try:
                 r = self.http.get(base + path, params=query, timeout=20)
+                if r.status_code == 451:
+                    raise RuntimeError(f"Binance z tohoto místa data neposkytuje (451): {base}")
                 if r.status_code in (418, 429):
                     raise RuntimeError(f"Limit požadavků Binance ({r.status_code})")
                 r.raise_for_status()
