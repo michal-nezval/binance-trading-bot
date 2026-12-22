@@ -45,6 +45,10 @@ Pořadí měn nese informaci. Ze 150 náhodných portfolií se stejnou expozicí
 
 **Střízlivé očekávání je proto několik procent až zhruba 10 % ročně, se ztrátovými měsíci a možná i roky.**
 
+### Starší nezávislé období
+
+Sílu měn (třetina až polovina signálu) jsme navíc změřili na spotu z let 2018 až 2020, která projekt pro výběr mezi měnami nikdy nepoužil. Stejná pravidla bez financování vyšla před náklady kladně v každém roce: 2018 +5,8 %, 2019 +3,4 až +8,3 %, 2020 +25 až +57 % podle velikosti koše. Rok 2020 se částečně kryje s obdobím, kde se příznaky měřily, nezávislé jsou tedy jen roky 2018 a 2019. Zkoušku opakuje `spot95.py`.
+
 ### Prosinec 2026
 
 Prosincové ceny perpetualů se k návrhu ani učení nepoužily. Archivní účet od 1. do 21. prosince skončil u verze 94 na 10 255,99 USDT (+2,6 %, propad 1,5 %, 1 052 obchodů) a u verze 93 na 10 286,74 USDT (+2,9 %). BTC mezitím ztratil 24 %. Bez tří nejlepších dní by byla verze 94 na −0,1 %. Tři týdny nic nedokazují a verze 94 vznikla až po prvním pohledu na prosinec s verzí 93.
@@ -132,6 +136,12 @@ Poprvé stáhne přibližně 2 GB veřejných archivů do `data/trend91`. S tabu
 ## Kdy výsledku věřit
 
 Podmínky jsou zapsané v [plan94b.json](plan94b.json). První vyhodnocení proběhne 23. června 2027, druhé 23. prosince 2027. Účet musí být v zisku po nákladech i po odečtení pohybu trhu, s propadem do 15 % a s obchody aspoň v 90 % týdnů. Změna pravidel zakládá nový účet.
+
+Podmínky počítá `hodnoceni94.py`, napsaný před prvním dnem zkoušky. Průběžný stav živého účtu:
+
+```powershell
+.\.venv94\Scripts\python.exe hodnoceni94.py data\bot94
+```
 
 ## Omezení
 
