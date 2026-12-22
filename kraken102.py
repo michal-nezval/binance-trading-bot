@@ -162,16 +162,17 @@ def market():
     alive = np.vstack([np.zeros((1, day.shape[1]), bool), day[:-1] > 0])
     paid = np.nancumsum(np.vstack([np.zeros((1, rate.shape[1])), np.nan_to_num(rate)]), 0)
     mine = np.vstack([paid[24 * (np.arange(n - 1) + 1)] - paid[24 * np.arange(n - 1)], np.zeros((1, rate.shape[1]))])
-    known = at[np.isfinite(rate).sum(1) > 20][0].ceil("D")
+    # Veřejné sazby začínají 17. prosince 2025. Dřívější ojedinělé záznamy jsou jen závěrečné sazby zrušených kontraktů, proto se rozhoduje po mincích.
+    own = np.isfinite(rate[:n * 24]).reshape(n, 24, -1).sum(1) >= 12
     index = at[::24][:n]
     row = p.index.get_indexer(index)
     keep = row >= 0
     index, row = index[keep], row[keep]
-    price, med, alive, mine = price[keep], med[keep], alive[keep], mine[keep]
-    pay = np.where((index >= known)[:, None], mine, p.next[row])
+    price, med, alive, mine, own = price[keep], med[keep], alive[keep], mine[keep], own[keep]
+    pay = np.where(own, mine, p.next[row])
     today = pd.Series(np.median(day[-31:-1], 0), p.names)
     b, model = cost(today)
-    print("měřeno mincí", len(b), "| náklad pro 100 USD při obratu 0,1 / 1 / 10 milionu:", [round(float(model(q)), 1) for q in (1e5, 1e6, 1e7)], "bp | sazby Krakenu od", known.date())
+    print("měřeno mincí", len(b), "| náklad pro 100 USD při obratu 0,1 / 1 / 10 milionu:", [round(float(model(q)), 1) for q in (1e5, 1e6, 1e7)], "bp | sazby Krakenu od", index[own.sum(1) > 50][0].date())
     slip = np.where(np.isfinite(med), model(med), 100.0) / 1e4
     return dict(lab=lab, index=index, row=row, price=price, pay=pay, med=np.nan_to_num(med), alive=alive, slip=slip)
 
