@@ -1,0 +1,9 @@
+{
+  "zmrazeno": "2026-12-22, pred prvnim pohledem na prurezove vysledky 2025 a 2026",
+  "hlavni": {"count": 60, "age": 30, "floor": 5000000.0, "smooth": 0.2, "gross": 1.0, "cap": 0.05, "holds": [1, 3, 7], "context": true, "months": 3},
+  "skore": "prumer poradi: pevna kombinace (sazba3, sazba14, sila7, sila14, sila30) a stromy LightGBM ucene kazde ctvrtleti z cele minulosti od roku 2020",
+  "kontrola": {"od": "2025-01-01", "do": "2026-11-29"},
+  "vyvoj": "15 priznaku na 2 kosich, 12 a 16 kombinaci modelu a vyhlazeni, bez ladeni parametru stromu",
+  "podminky": "PLAN93.md, body 1 az 5",
+  "poradi_hypotezy_na_kontrolnim_obdobi": 3
+}
