@@ -118,6 +118,11 @@ class Exchange:
     def permissions(self):
         return self.call("GET", "/api/auth/v1/api-keys/v3/check", True)["permissions"]
 
+    def currencies(self):
+        """Měny, ve kterých burza vyplácí zisk. Jiná než USD by rozbila účetnictví financování."""
+        x = self.get("pnlpreferences", True)
+        return {x["accountWidePnlCurrency"].upper()} | {i["pnlCurrency"].upper() for i in x["preferences"]}
+
     def wallet(self):
         """Hodnota účtu v USD, podíl zajištění, který není v penězích, jeho názvy a blokovaná záloha."""
         x = self.get("accounts", True)["accounts"]["flex"]
@@ -159,10 +164,15 @@ class Exchange:
         out = {}
         for r in rows:
             name = next((str(r[k]).upper() for k in ("contract", "asset") if str(r.get(k)).upper().startswith("PF_")), "")
-            x = out.setdefault(r.get("execution") or name and (r["date"], name, r["info"]) or int(r["id"]), dict(symbol="", funding=0.0, price=0.0, info=r["info"]))
+            x = out.setdefault(r.get("execution") or name and (r["date"], name, r["info"]) or int(r["id"]), dict(symbol="", funding=0.0, price=0.0, fee=0.0, info=r["info"]))
+            if name and not x["symbol"]:
+                x["info"] = r["info"]                                                   # k obchodu může patřit i řádek o převodu měny
             x["symbol"] = x["symbol"] or name
             x["funding"] = x["funding"] or float(r.get("realized_funding") or 0)
             x["price"] = x["price"] or float(r.get("trade_price") or r.get("mark_price") or 0)
+            x["fee"] = x["fee"] or float(r.get("liquidation_fee") or 0)
+            if r["info"] == "interest payment" and str(r.get("asset")).upper() == "USD":
+                x["funding"] = float(r["new_balance"]) - float(r["old_balance"])        # úrok ze ztráty nekryté dolary
         return list(out.values()), last, whole
 
     # Zápis ---------------------------------------------------------------------------------------------------------
@@ -384,15 +394,17 @@ class Trader:
             rows, self.s["log"], whole = self.x.journal(self.s["log"], self.s["since"])
         except (*TROUBLE, Refused):
             return False, {}                                                            # do příště platí průběžný odhad
+        worth = {s: abs(size) * self.s["last"].get(s, entry) for s, (size, entry, _) in v.held.items()}
+        whose = {"": sum(worth[s] * v.part[s] for s in worth) / (sum(worth.values()) or 1) if worth else 1.0}   # úrok se dělí podle velikosti pozic
         for r in rows:
-            self.s["funding"] += r["funding"] * self.s["share"].get(r["symbol"], v.part.get(r["symbol"], 0.0))
+            self.s["funding"] += (r["funding"] - r["fee"]) * self.s["share"].get(r["symbol"], (v.part | whose).get(r["symbol"], 0.0))
         return whole, {r["symbol"]: r["price"] for r in rows if r["price"] and r["info"] != "funding rate change" and r["info"] != "futures trade"}
 
     def read(self, books=False):
         """Načte burzu a srovná s ní účetnictví. Nic neodmítá, aby ochrana fungovala i při potížích. `books` = přečíst i deník burzy."""
         v = View()
-        v.at = self.x.now()
         v.worth, v.share, v.other, v.margin = self.x.wallet()
+        v.at = self.x.now()                                                             # až po první odpovědi, předtím by to byl čas počítače
         v.held, v.market = self.x.positions(), self.x.market()
         if not v.held and self.s["own"] and v.margin > 0:
             raise OSError("Kraken vrátil prázdný seznam pozic, i když drží zajištění")
@@ -445,6 +457,9 @@ class Trader:
             raise Refused("Klíč smí převádět peníze. Vytvořte nový, který to nemá povolené")
         if p.get("general") != "FULL_ACCESS":
             raise Refused("Klíč nesmí obchodovat")
+        other = self.x.currencies() - {"USD"}
+        if other:
+            raise Refused("Zisk se na burze vyplácí v jiné měně než USD: " + ", ".join(sorted(other)))
         self.clean(v)
 
     def clean(self, v):
@@ -545,6 +560,8 @@ class Trader:
                 raise Refused("Obchodník už běží")
             self.load()
             self.log()
+            if self.s["open"]:
+                self.x.wallet()                                                         # srovná hodiny s burzou
             ages = [(self.x.now() - moment(q["at"])).total_seconds() for q in self.s["open"].values()]
             if ages and min(ages) < self.patience:                                      # program spadl před chvílí, pokyn může být ještě na cestě
                 time.sleep(self.patience)

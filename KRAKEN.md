@@ -54,7 +54,7 @@ Vypíše pokyny, které by dnes odešly. Klíč k tomu není potřeba.
 - **Ochrana před ztrátou běží vždy první.** Při ztrátě 20 % z obchodované částky se vše zavře a bot čeká na člověka. Funguje i bez dnešního rozhodnutí, s cizí pozicí na účtu nebo se špatným klíčem. Vklady ani kurz eura ji nespustí, bot si vede vlastní účetnictví. Když vyberete tolik, že na účtu zbyde méně než obchodovaná částka, limit se zmenší s ní.
 - Zavře i tehdy, když ochrana zastaví virtuálního bota nebo když bot 36 hodin nerozhodne.
 - Obchoduje se nejvýš se 100 USD, i kdyby na účtu bylo víc. Skutečná hrubá expozice nejvýš 1,55násobek, jeden nový pokyn nejvýš 16 %.
-- Nové obchody odmítne s klíčem, který smí převádět peníze, na účtu s pozicemi, které sám neotevřel, a s kryptoměnami jako zajištěním. Cizích pozic se nikdy nedotkne.
+- Nové obchody odmítne s klíčem, který smí převádět peníze, na účtu s pozicemi, které sám neotevřel, s kryptoměnami jako zajištěním a s výplatou zisku v jiné měně než USD. Cizích pozic se nikdy nedotkne.
 - Když po zavírání něco zůstane otevřené, skončí hlasitou chybou, ne tichem. Další průchod v zavírání pokračuje.
 - **Účetnictví přežije pád programu.** Každý pokyn se zapíše dřív, než odejde. Po pádu nebo ztracené odpovědi se jeho skutečná cena dohledá v historii burzy podle čísla. Stejně se zaúčtuje i pozice, kterou někdo zavře ručně. Financování se bere z účetního deníku burzy, mezi jednotlivými čteními deníku platí odhad.
 - Pokyn, který dorazí o víc než pět vteřin později, burza zahodí. Po ztracené odpovědi se nic neopakuje naslepo, nejdřív se přečte skutečný stav.

@@ -24,6 +24,7 @@ class Fake:
         self.coins, self.general, self.transfer, self.part, self.trouble = {}, "FULL_ACCESS", "NO_ACCESS", 1.0, []
         self.prices, self.closed, self.suspended, self.eur, self.funding, self.move, self.readings = dict(MARKS), set(), set(), 0.0, {}, 1.0, 0
         self.broken, self.silent, self.blank, self.fills, self.logs, self.history = set(), set(), 0, [], [], True
+        self.profit, self.late = [], timedelta(0)
         fake = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -31,7 +32,7 @@ class Fake:
                 pass
 
             def reply(self, x, code=200):
-                body = json.dumps(dict(x, serverTime=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"))).encode()
+                body = json.dumps(dict(x, serverTime=(datetime.now(timezone.utc) - fake.late).isoformat().replace("+00:00", "Z"))).encode()
                 self.send_response(code)
                 self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
@@ -51,6 +52,8 @@ class Fake:
                 q, name = dict(parse_qsl(data)), u.path.rsplit("/", 1)[-1]
                 if name == "check":
                     return self.reply(dict(permissions=dict(general=fake.general, transfer=fake.transfer)))
+                if name == "pnlpreferences":
+                    return self.reply(dict(result="success", accountWidePnlCurrency="USD", preferences=fake.profit))
                 if name == "accounts":
                     coins = {k: dict(value=v) for k, v in fake.coins.items()} | {"EUR": dict(value=fake.eur), "GBP": dict(value=None)}
                     return self.reply(dict(result="success", accounts=dict(cash={}, flex=dict(portfolioValue=fake.worth(), initialMargin=sum(abs(v) * fake.prices[s] for s, v in fake.units.items()) / 10, balanceValue=fake.cash + fake.eur + sum(fake.coins.values()), currencies={"USD": dict(value=fake.cash)} | coins))))
@@ -95,7 +98,7 @@ class Fake:
                 even = lambda v, k: abs(v / k - round(v / k)) < 1e-6
                 if q["cliOrdId"] in fake.ids:
                     status = "clientOrderIdAlreadyExist"
-                elif datetime.fromisoformat(q["processBefore"].replace("Z", "+00:00")) < datetime.now(timezone.utc):
+                elif datetime.fromisoformat(q["processBefore"].replace("Z", "+00:00")) < datetime.now(timezone.utc) - fake.late:
                     status = "wouldProcessAfterSpecifiedTime"
                 elif s in fake.suspended:
                     status = "marketSuspended"
@@ -134,7 +137,7 @@ class Fake:
     page, last = 10_000, datetime.min.replace(tzinfo=timezone.utc)
 
     def stamp(self):
-        self.last = max(datetime.now(timezone.utc), self.last + timedelta(milliseconds=1))      # dva záznamy nikdy nemají stejný čas
+        self.last = max(datetime.now(timezone.utc) - self.late, self.last + timedelta(milliseconds=1))      # dva záznamy nikdy nemají stejný čas
         return self.last.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
     def trade(self, s, amount, price, name=None):
@@ -384,6 +387,33 @@ class TraderTest(unittest.TestCase):
         for price in (.52, .44, .47):
             self.fake.trade("PF_ADAUSD", -5.0, price)
             self.assertAlmostEqual(*self.books(), 9)
+
+    def test_computer_clock_ahead_does_not_spoil_the_books(self):
+        for late in (timedelta(minutes=10), timedelta(minutes=-10)):                # hodiny počítače jdou proti burze napřed a pozadu
+            with self.subTest(late):
+                self.fake.__dict__.update(units={}, cash=100.0, funding={}, fills=[], logs=[], orders=[], ids=set(), late=late, last=datetime.min.replace(tzinfo=timezone.utc))
+                for f in (self.box / "data").glob("stav.*"):
+                    f.unlink()
+                self.run_day({"PF_ADAUSD": .15}, 1)
+                self.fake.trade("PF_ADAUSD", -10.0, .47)
+                self.assertAlmostEqual(*self.books(), 9)
+
+    def test_interest_liquidation_fee_and_conversion_rows(self):
+        self.run_day(self.TWO)
+        self.fake.cash -= .25                                                       # úrok
+        self.fake.logs.append(dict(id=len(self.fake.logs) + 1, date=self.fake.stamp(), execution="", info="interest payment", asset="usd", contract=None, realized_funding=None, old_balance=1.0, new_balance=.75))
+        self.fake.trade("PF_ADAUSD", -20.0, .48)                                    # likvidace s poplatkem navíc, před ní řádek o převodu měny
+        uid = self.fake.logs[-1]["execution"]
+        for r in self.fake.logs[-2:]:
+            r.update(info="futures liquidation", liquidation_fee=.3, id=r["id"] + 1)
+        self.fake.logs.insert(-2, dict(id=self.fake.logs[-2]["id"] - 1, date=self.fake.stamp(), execution=uid, info="conversion", asset="eur", contract=None, realized_funding=None, old_balance=1.0, new_balance=.75))
+        self.fake.cash -= .3
+        self.assertAlmostEqual(*self.books(), 9)
+
+    def test_profit_in_other_currency_is_refused(self):
+        self.fake.profit = [dict(symbol="PF_ADAUSD", pnlCurrency="EUR")]
+        with self.assertRaisesRegex(o.Refused, "jiné měně než USD: EUR"):
+            self.run_day(self.TWO)
 
     def test_opposite_position_from_outside_is_foreign(self):
         self.run_day(self.TWO)
