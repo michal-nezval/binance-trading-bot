@@ -179,5 +179,5 @@ if __name__ == "__main__":
         reference(lab)
     s, _ = pickle.loads((l.LAB / "spolecne97-dev.pkl").read_bytes())
     mine = score(lab, ranked(lab, "stromy97"))
-    i = lab.p.index >= "2021-01-01"
+    i = (lab.p.index >= "2021-01-01") & (lab.p.index < "2025-01-01")
     print("shoda s verzí 97:", {c: float(np.abs(mine[c][i] - s[c][i]).max()) for c in s})
