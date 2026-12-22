@@ -303,6 +303,19 @@ class BotTest(unittest.TestCase):
         self.assertEqual(len(self.rows("trades.csv")), s["trades"])
         self.assertEqual(s["pending"], [])
 
+    def test_running_bot_writes_page_for_browser(self):
+        box = Path(self.box.name)
+        b.Web(self.api, box / "web", box / "web-report").step()
+        text = (box / "web-report" / "portfolio.html").read_text(encoding="utf-8")
+        self.assertIn("Virtuální bot 94", text)
+        self.assertIn("USDT", text)
+        self.assertTrue((box / "web-report" / "stav.md").exists())
+        old = b.Web(self.api, box / "web", box / "web-report")
+        old.s.pop("capital", None)                                                  # účet založený starší verzí programu
+        old.write()
+        b.Bot(self.api, box / "cloud", box / "cloud").step()
+        self.assertFalse((box / "cloud" / "portfolio.html").exists())               # v cloudu stránka nevzniká
+
     def test_rows_are_not_doubled_after_crash_before_final_save(self):
         self.bot.step()
         with mock.patch.object(b.Bot, "write", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):

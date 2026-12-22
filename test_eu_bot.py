@@ -10,6 +10,7 @@ if not all(map(find_spec, ("numba", "requests", "lightgbm"))):
     raise unittest.SkipTest("Potřebuje knihovny z requirements94.txt")
 import bot94 as b
 import eu_bot as u
+import portfolio as p
 
 HOUR = b.HOUR
 NOW = 460_000 * HOUR + 900_000
@@ -80,19 +81,19 @@ class PageTest(unittest.TestCase):
         n = 4000
         equity = pd.DataFrame(dict(time=NOW - (n - 1 - np.arange(n)) * 300_000, equity=np.linspace(100, 103, n)))
         trades = pd.DataFrame(dict(time=[NOW], side=["nákup"], symbol=["AUSDT"], value=[1.5]))
-        text = u.page(self.state(), equity, trades, .2)
+        text = p.page(self.state(), equity, trades, .2, "97EU100", "Krakenu")
         self.assertIn('<td>A<td>10,00<td class="u">+2,00', text)
         self.assertIn("&lt;b&gt;<td>4,00", text)
         self.assertNotIn("<b>USDT", text)
         self.assertIn("pokles z maxima 6,36 % (při 20 % vše zavře)", text)
         self.assertLess(text.count("L"), 1600)
         self.assertNotIn("zastavený", text)
-        self.assertIn("zastavený", u.page(self.state(halted=True), equity.head(1), trades.head(0), .2))
+        self.assertIn("zastavený", p.page(self.state(halted=True), equity.head(1), trades.head(0), .2, "97EU100", "Krakenu"))
 
     def test_bot_writes_page(self):
         with tempfile.TemporaryDirectory() as box:
             bot = u.Bot.__new__(u.Bot)
-            bot.data, bot.report, bot.s, bot.stop, bot.meta, bot.api = Path(box), Path(box), self.state(), .2, dict(quarter="2022-01-01"), live()
+            bot.version, bot.data, bot.report, bot.s, bot.stop, bot.meta, bot.api = u.VERSION, Path(box), Path(box), self.state(), .2, dict(quarter="2022-01-01"), live()
             (Path(box) / "equity.csv").write_text(f"time,equity\n{NOW - 600_000},101.0\n{NOW - 300_000}\n{NOW},103.0\n")
             (Path(box) / "trades.csv").write_text(f"time,side,symbol,value\n{NOW},nák\n")
             with mock.patch.object(b.Bot, "write"):
@@ -105,7 +106,7 @@ class PageTest(unittest.TestCase):
 
     def test_day_follows_czech_time(self):
         at = [int(pd.Timestamp(t, tz="Europe/Prague").timestamp() * 1000) for t in ("2026-12-23 23:50", "2026-12-24 00:10", "2026-12-24 00:30")]
-        text = u.page(self.state(), pd.DataFrame(dict(time=at, equity=[100.0, 102.0, 103.0])), pd.DataFrame(columns=["time", "side", "symbol", "value"]), .2)
+        text = p.page(self.state(), pd.DataFrame(dict(time=at, equity=[100.0, 102.0, 103.0])), pd.DataFrame(columns=["time", "side", "symbol", "value"]), .2, "97EU100", "Krakenu")
         self.assertIn('Dnes <b class="u">+3,00</b>', text)
 
 

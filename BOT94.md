@@ -138,7 +138,7 @@ Windows ve výchozím nastavení spouštění skriptů blokuje. Část `-Executi
 | `.\.venv94\Scripts\python.exe bot94.py --status` | Hodnota účtu, pozice, poslední dny a případná chyba |
 | `.\.venv94\Scripts\python.exe bot94.py --resume` | Obnoví bota zastaveného ochranou účtu. Nejdřív použijte `pause`, potom `resume`. |
 
-Přehled je v `reports/bot94/stav.md`, obchody, financování a denní rozhodnutí v `data/bot94`. Po výpadku bot doplní zmeškané platby financování a pokračuje dalším rozhodnutím. Počítač nemusí běžet nepřetržitě, uživatel ale musí být přihlášený. Pozdější obměna během dne výsledek v přehrání verze 93 výrazně nezhoršila.
+Portfolio pro prohlížeč je v `reports/bot94/portfolio.html` a samo se obnovuje. Textový přehled je v `reports/bot94/stav.md`, obchody, financování a denní rozhodnutí v `data/bot94`. Po výpadku bot doplní zmeškané platby financování a pokračuje dalším rozhodnutím. Počítač nemusí běžet nepřetržitě, uživatel ale musí být přihlášený. Pozdější obměna během dne výsledek v přehrání verze 93 výrazně nezhoršila.
 
 **První živý průchod proběhl 22. prosince 2026 ve Windows.** Otevřel 89 pozic s průměrným skluzem 1,6 bazického bodu proti středu knihy, výzkum počítá s 5. Váhy mají se stejným rozhodnutím dopočteným z archivu korelaci 0,9985. Jeden průchod o budoucím skluzu mnoho neříká. Z některých míst, například z cloudových serverů, vrací `fapi.binance.com` chybu 451 a bot tam běžet nemůže.
 

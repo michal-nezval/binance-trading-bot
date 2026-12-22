@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 import numpy as np
 import pandas as pd
+import portfolio
 
 ROOT = Path(__file__).resolve().parent
 DATA, REPORT, MODELS = ROOT / "data" / "bot94", ROOT / "reports" / "bot94", ROOT / "models94"
@@ -505,6 +506,14 @@ class Bot:
         (self.report / "stav.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
+class Web(Bot):
+    """Běžící bot v počítači navíc píše stránku do prohlížeče. Účty v cloudu ji nepotřebují."""
+
+    def write(self):
+        super().write()
+        portfolio.write(self, "Binance", "USDT")
+
+
 def stamp(ms):
     return pd.Timestamp(ms, unit="ms").strftime("%Y-%m-%d %H:%M")
 
@@ -560,7 +569,7 @@ def main(make=Binance, version="94", kind=None, about=__doc__):
             return
         api, bot = make(), None                      # jedno spojení, aby po chybě nezmizela pauza po překročení limitu
         if a.resume:
-            bot = (kind or Bot)(api, DATA, REPORT, version)
+            bot = (kind or Web)(api, DATA, REPORT, version)
             if not bot.s or not bot.s["halted"]:
                 print("Bot není zastavený ochranou účtu.")
                 return
@@ -570,7 +579,7 @@ def main(make=Binance, version="94", kind=None, about=__doc__):
             return
         while True:
             try:
-                bot = bot or (kind or Bot)(api, DATA, REPORT, version)
+                bot = bot or (kind or Web)(api, DATA, REPORT, version)
                 if a.once and api.now() % HOUR < SETTLE:        # začátek hodiny patří platbám financování, obchoduje se až po nich
                     print(f"Čekám na {SETTLE // 60_000}. minutu této hodiny.", flush=True)
                 while a.once and api.now() % HOUR < SETTLE:
