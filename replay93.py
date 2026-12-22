@@ -37,8 +37,13 @@ def hourly(w, names, q):
 
 if __name__ == "__main__":
     crypto = "--crypto" in sys.argv
-    w, names = weights(crypto)
-    q = r.Panel("full", keep=130)
+    tag = "94" if "--94" in sys.argv else "93c" if crypto else "93"
+    if tag == "94":                                         # váhy uloží neutral94.py --open
+        a = np.load(t.ROOT / "weights94.npz", allow_pickle=True)
+        w, names = a["w"], list(a["names"])
+    else:
+        w, names = weights(crypto)
+    q = r.Panel("full", keep=150)
     missing = sorted(set(names) - set(q.names))
     lost = float(np.abs(w[:, [names.index(a) for a in missing]]).sum() / np.abs(w).sum())
     big, act = hourly(w, names, q)
@@ -48,7 +53,7 @@ if __name__ == "__main__":
         for cash in (10_000.0, 100_000.0):
             for m in r.MARKETS + (WIDE,) if cash == 10_000 else r.MARKETS[:1]:
                 e = r.simulate(q, big, act, plan, m, start, cash, MINIMUM)[:stop]
-                e.to_csv(t.ROOT / f"replay93{'c' if crypto else ''}-{start[:4]}-{int(cash)}-{m.label}.csv")
+                e.to_csv(t.ROOT / f"replay{tag}-{start[:4]}-{int(cash)}-{m.label}.csv")
                 rows.append(dict(od=start, ucet=int(cash), market=m.label, celkem=e.equity.iloc[-1] / cash - 1, **r.stats(e)))
     print("mimo panel přehrání", missing[:10], "podíl vah", round(lost, 5), "za rok 2026", round(float(np.abs(w[-330:, [names.index(a) for a in missing]]).sum() / np.abs(w[-330:]).sum()), 5))
     h.show(pd.DataFrame(rows).drop(columns=["long", "short"]))

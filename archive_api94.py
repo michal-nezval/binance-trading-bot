@@ -1,9 +1,9 @@
-"""Falešná burza nad místním archivem. Bot 93 se přes ni zkouší se stejným kódem jako naživo."""
+"""Falešná burza nad místním archivem. Bot 94 se přes ni zkouší se stejným kódem jako naživo."""
 import json
 import numpy as np
 import pandas as pd
 import trend91 as t
-from bot93 import DAY, HOUR
+from bot94 import DAY, HOUR
 
 T0 = int(t.START.tz_localize("UTC").timestamp() * 1000)
 

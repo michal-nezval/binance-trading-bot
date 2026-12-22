@@ -1,0 +1,44 @@
+# Virtuální účet bota 94 a kontrolní verze 93 podle denního archivu Binance. Bez klíčů a bez pokynů na burzu.
+# Plánované spouštění funguje až po sloučení do výchozí větve. Stav účtu se ukládá do větve ucet94.
+name: Virtuální účet 94
+on:
+  schedule:
+    - cron: "17 14 * * *"
+    - cron: "17 20 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ucet94
+jobs:
+  den:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements94.txt
+      - run: pip install -r requirements94.txt
+      - name: Načíst stav účtu
+        run: |
+          if git ls-remote --exit-code --heads origin ucet94; then
+            git fetch --depth 1 origin ucet94
+            git worktree add -B ucet94 ucet94 FETCH_HEAD
+          else
+            git worktree add --orphan -b ucet94 ucet94
+          fi
+      - run: python -m unittest test_bot94 test_forward94
+      - run: python forward94.py --box ucet94
+      - name: Uložit stav účtu
+        working-directory: ucet94
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          test -d 94 || exit 0
+          { cat 94/stav.md; echo; echo "[Kontrolní verze 93](93/stav.md)"; } > README.md
+          git add -A
+          git diff --cached --quiet || git commit -m "Účet 94: $(tail -n 1 94/equity.csv | cut -d, -f2)"
+          git push origin ucet94

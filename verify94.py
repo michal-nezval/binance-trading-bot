@@ -3,19 +3,22 @@ import shutil, sys, tempfile
 from pathlib import Path
 import numpy as np
 import pandas as pd
-import bot93 as b
+import bot94 as b
 import hourly91 as h
 import replay93 as rp
+import trend91 as t
 import trend92 as r
-from archive_api93 import Archive
+from archive_api94 import Archive
 
 if __name__ == "__main__":
-    start, stop = (sys.argv + ["2026-10-10", "2026-11-20"])[1:3] if len(sys.argv) > 2 else ("2026-10-10", "2026-11-20")
-    w, names = rp.weights(True)
+    start, stop = "2026-10-10", "2026-11-20"
+    version = "93" if "--93" in sys.argv else "94"
+    a = np.load(t.ROOT / ("weights93c.npz" if version == "93" else "weights94.npz"), allow_pickle=True)
+    w, names = a["w"], list(a["names"])
     index = b.pd.Timestamp("2017-08-17") + pd.to_timedelta(np.arange(len(w)) + 1, "D")
     box = Path(tempfile.mkdtemp())
     api = Archive()
-    bot = b.Bot(api, box / "data", box / "report")
+    bot = b.Bot(api, box / "data", box / "report", version)
     near, line = [], []
     for day in pd.date_range(start, stop):
         ms = int(day.tz_localize("UTC").timestamp() * 1000)
@@ -31,7 +34,7 @@ if __name__ == "__main__":
         near.append((np.corrcoef(g, v)[0, 1], np.abs(g - v).sum() / 2))
     near = np.array(near)
     print("dní", len(near), "| korelace vah s výzkumem: průměr", near[:, 0].mean().round(4), "nejhorší", near[:, 0].min().round(4), "| rozdílná část portfolia", near[:, 1].mean().round(4))
-    q = r.Panel("full", keep=130)
+    q = r.Panel("full", keep=150)
     big, act = rp.hourly(w, names, q)
     e = r.simulate(q, big, act, h.Plan(band=rp.BAND), r.MARKETS[0], start, 10_000.0, rp.MINIMUM)[:pd.Timestamp(stop) + pd.Timedelta(hours=16)]
     print("bot", round(s["equity"], 2), "výzkum", round(e.equity.iloc[-1], 2), "| obchodů", s["trades"], int(e.trades.sum()), "| financování", round(s["funding"], 2), round(e.funding.sum(), 2),

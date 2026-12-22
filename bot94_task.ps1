@@ -1,9 +1,9 @@
 param([ValidateSet('install','pause','resume','status')][string]$Action='status')
 $ErrorActionPreference='Stop'
-$name="BinancePaper-$env:USERNAME-bot93"
-$scriptPath=Join-Path $PSScriptRoot 'bot93.py'
-$python=Join-Path $PSScriptRoot '.venv93\Scripts\pythonw.exe'
-$dir=Join-Path $PSScriptRoot 'data\bot93'
+$name="BinancePaper-$env:USERNAME-bot94"
+$scriptPath=Join-Path $PSScriptRoot 'bot94.py'
+$python=Join-Path $PSScriptRoot '.venv94\Scripts\pythonw.exe'
+$dir=Join-Path $PSScriptRoot 'data\bot94'
 $stop=Join-Path $dir 'stop'
 $description="Virtual perpetual portfolio, public data only. $scriptPath"
 $task=Get-ScheduledTask -TaskPath '\' -TaskName $name -ErrorAction SilentlyContinue
@@ -16,7 +16,7 @@ if ($Action -eq 'install' -and -not $task) {
     $principal=New-ScheduledTaskPrincipal -UserId $owner -LogonType Interactive -RunLevel Limited
     $logon=New-ScheduledTaskTrigger -AtLogOn -User $owner
     $watch=New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Minutes 5)
-    $settings=New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+    $settings=New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
     $exec=New-ScheduledTaskAction -Execute $python -Argument ('-E -s -u "' + $scriptPath + '" --watch') -WorkingDirectory $PSScriptRoot
     $task=Register-ScheduledTask -TaskName $name -Action $exec -Trigger @($logon,$watch) -Settings $settings -Principal $principal -Description $description
 }

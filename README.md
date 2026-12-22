@@ -2,9 +2,9 @@
 
 Projekt simuluje obchodování na Binance Spot z veřejných dat. Žádné objednávky na burzu neposílá. Dosavadní testy neprokázaly dlouhodobou ziskovost.
 
-## Bot 93 · hlavní kandidát
+## Bot 94 · hlavní kandidát
 
-[Bot 93](BOT93.md) drží portfolio longů a shortů na perpetualech a každý den ho obměňuje. V letech 2025 a 2026 vyšel po nákladech v zisku, část důkazu ale vznikla až po opravě chyby. Rozhodne virtuální účet na nových datech. Spuštění ve Windows popisuje stejný dokument.
+[Bot 94](BOT94.md) drží portfolio longů a shortů na perpetualech, zajištěné proti pohybu trhu, a každý den ho obměňuje. V přehrání let 2025 a 2026 vydělal po nákladech 16 % ročně. Rozhodne virtuální účet na nových datech od 23. prosince 2026. Spuštění v cloudu i ve Windows popisuje stejný dokument.
 
 ## Aktuální vývoj na USDC
 

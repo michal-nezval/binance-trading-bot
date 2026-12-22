@@ -49,7 +49,7 @@ def one(job):
 
 def forget():
     """Odvozené mezipaměti odkazují na pořadí sloupců, po novém sestavení by neplatily."""
-    for pattern in ("panel-*.npz", "crypto93.npz", "weights93*.npz", "combine93.pkl"):
+    for pattern in ("panel-*.npz", "crypto93.npz", "weights9*.npz", "combine93.pkl", "neutral94-*.npz"):
         for f in ROOT.glob(pattern):
             f.unlink()
 

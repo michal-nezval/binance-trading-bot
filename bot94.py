@@ -1,10 +1,10 @@
-"""Virtuální bot 93: tržně neutrální portfolio perpetualů. Čte jen veřejná data, žádné pokyny na burzu neposílá.
+"""Virtuální bot 94: tržně neutrální portfolio perpetualů. Čte jen veřejná data, žádné pokyny na burzu neposílá.
 
-    python bot93.py --once      jeden průchod (ocenění, financování, případná denní obměna)
-    python bot93.py --watch     trvalý provoz
-    python bot93.py --status    výpis stavu
+    python bot94.py --once      jeden průchod (ocenění, financování, případná denní obměna)
+    python bot94.py --watch     trvalý provoz
+    python bot94.py --status    výpis stavu
 """
-import argparse, csv, hashlib, json, os, time
+import argparse, csv, hashlib, io, json, os, time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
@@ -12,12 +12,12 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
-DATA, REPORT, MODELS = ROOT / "data" / "bot93", ROOT / "reports" / "bot93", ROOT / "models93"
+DATA, REPORT, MODELS = ROOT / "data" / "bot94", ROOT / "reports" / "bot94", ROOT / "models94"
 DAY, HOUR = 86_400_000, 3_600_000
 CAPITAL, FEE = 10_000.0, .0005
 BAND, MINIMUM = .001, 10.0      # změna aspoň 0,1 % účtu a 10 USDT
 STOP = .20                      # propad účtu, při kterém bot vše uzavře a čeká na člověka
-CANDIDATES, HISTORY = 160, 200
+CANDIDATES, HISTORY = 260, 200
 SETTLE = 120_000                # první dvě minuty hodiny počkat na zveřejnění sazby financování
 SCALES = ("1000000", "1000", "1M")
 
@@ -30,19 +30,25 @@ class Binance:
         import requests
         self.http = requests.Session()
         self.http.headers["User-Agent"] = "paper-bot"
+        self.quiet = 0.0                                # do kdy po překročení limitu nic neposílat
 
     def get(self, base, path, **query):
         for k in range(4):
+            if time.monotonic() < self.quiet:
+                raise RuntimeError("Čekání po překročení limitu požadavků Binance")
+            final = k == 3
             try:
                 r = self.http.get(base + path, params=query, timeout=20)
+                final |= 400 <= r.status_code < 500     # chybný dotaz se opakováním nespraví
                 if r.status_code == 451:
                     raise RuntimeError(f"Binance z tohoto místa data neposkytuje (451): {base}")
                 if r.status_code in (418, 429):
+                    self.quiet = time.monotonic() + max(60, int(r.headers.get("Retry-After") or 0))
                     raise RuntimeError(f"Limit požadavků Binance ({r.status_code})")
                 r.raise_for_status()
                 return r.json()
             except (OSError, ValueError):
-                if k == 3:
+                if final:
                     raise
                 time.sleep(2 ** k)
 
@@ -97,23 +103,34 @@ def spot_base(base, spots):
     return None
 
 
-def models():
+def newest(folder, day):
+    """Popis nejnovějšího modelu, který směl v daný den existovat. Pozdější model by znal budoucnost."""
+    good = [f for f in Path(folder).glob("????-??-??.json") if f.stem <= stamp(day)[:10]]
+    if not good:
+        raise ValueError(f"Pro {stamp(day)[:10]} není ve složce {Path(folder).name} žádný model")
+    return max(good)
+
+
+def models(file):
+    """Stromy podle velikosti koše: {počet měn: [model pro každý výhled]}. Otisk chrání před poškozením i záměnou."""
     import lightgbm as lgb
-    meta = json.loads((MODELS / "current.json").read_text(encoding="utf-8"))
-    out = []
-    for f in meta["files"].values():
-        raw = (MODELS / f["name"]).read_bytes()
+    meta = json.loads(file.read_text(encoding="utf-8"))
+    out = {}
+    for key, f in meta["files"].items():
+        raw = (file.parent / f["name"]).read_bytes()
         if hashlib.sha256(raw).hexdigest() != f["sha256"]:
             raise ValueError("Model neodpovídá otisku: " + f["name"])
-        out.append(lgb.Booster(model_str=raw.decode()))
+        out.setdefault(int(key.split("-")[0]), []).append(lgb.Booster(model_str=raw.decode()))
     return meta, out
 
 
-def panel(api, end, contracts, spots, keep=()):
+def panel(api, end, contracts, spots, keep=(), births=None):
     """Denní tabulky ve stejném tvaru, jaký používá výzkum. Poslední řádek je den končící v `end`."""
     import cross93 as x
     import trend91 as t
     from panel91 import tradable
+    if "BTCUSDT" not in contracts:
+        raise ValueError("Seznam kontraktů je neúplný, rozhodnutí se odkládá")
     turnover = api.turnover()
     good = [s for s, c in contracts.items() if tradable(c["base"]) and spot_base(c["base"], spots)]
     good = sorted(good, key=lambda s: -turnover.get(s, 0))[:CANDIDATES]
@@ -134,7 +151,8 @@ def panel(api, end, contracts, spots, keep=()):
             i = ((at + HOUR // 2) // HOUR * HOUR - first) // DAY
             if 0 <= i < n:
                 fund[i, j] += rate
-        born = contracts[s]["onboard"] // DAY * DAY
+        # Výzkum počítá stáří znovu po výpadku archivu. Bez stejného začátku by stromy dostaly jiné číslo než při učení.
+        born = max(contracts[s]["onboard"] // DAY * DAY, (births or {}).get(spot_base(contracts[s]["base"], spots) or contracts[s]["base"], 0))
         age[:, j] = np.maximum(0, (first + np.arange(n) * DAY - born) // DAY + 1) * ~np.isnan(d["close"][:, j])
     p = object.__new__(x.Panel)
     p.names = ["BTC" if s == "BTCUSDT" else s for s in good]
@@ -155,16 +173,19 @@ def targets(p, plan, boosters):
     """Cílové váhy posledního dne. Vyhlazení se přepočítá z posledních 90 dní, stav na disku k tomu není potřeba."""
     import cross93 as x
     import model93 as m
-    ok = p.universe(plan["count"], plan["age"], plan["floor"])
-    r = m.ranks(p, x.features(p), ok)
-    z = m.table(r, ok, m.state(p, ok))
-    keep = slice(p.n - 90, p.n)
-    raw = [np.where(ok[keep], b.predict(z[keep].reshape(-1, z.shape[-1])).reshape(90, -1), np.nan) for b in boosters]
-    n = lambda v: x.rank(np.where(ok[keep], v, np.nan), ok[keep])
-    trees = n(np.mean([n(v) for v in raw], 0))
-    score = n(n(m.fixed(r)[keep]) + trees)
-    w = x.portfolio(score, ok[keep], p.sigma()[keep], plan["smooth"], plan["gross"], plan["cap"])
-    return w[-1], score[-1]
+    import neutral94 as v
+    f, keep = x.features(p), slice(p.n - 90, p.n)
+    scores, oks = [], []
+    for count, trees in sorted(boosters.items()):
+        ok = p.universe(count, plan["age"], plan["floor"])
+        r = m.ranks(p, f, ok)
+        z = m.table(r, ok, m.state(p, ok))[keep]
+        raw = [np.where(ok[keep], b.predict(z.reshape(-1, z.shape[-1])).reshape(90, -1), np.nan) for b in trees]
+        n = lambda a: x.rank(np.where(ok[keep], a, np.nan), ok[keep])
+        scores.append(n(n(m.fixed(r)[keep]) + n(np.mean([n(a) for a in raw], 0))))
+        oks.append(ok[keep])
+    beta = v.betas(p.close, p.universe(60, plan["age"], plan["floor"]))[keep] if plan.get("neutral") else None
+    return v.weights(scores, oks, p.sigma()[keep], beta, plan["smooth"])[-1]
 
 
 def sweep(levels, qty):
@@ -187,35 +208,75 @@ def fresh(now):
 
 
 class Bot:
-    def __init__(self, api, data=DATA, report=REPORT):
+    def __init__(self, api, data=DATA, report=REPORT, version="94"):
         self.api, self.data, self.report = api, Path(data), Path(report)
         self.data.mkdir(parents=True, exist_ok=True)
         self.report.mkdir(parents=True, exist_ok=True)
         self.file = self.data / "state.json"
-        self.rows = []
-        self.s = json.loads(self.file.read_text(encoding="utf-8")) if self.file.exists() else None
-        self.meta, self.boosters = models()
-        self.plan = json.loads((ROOT / "plan93.json").read_text(encoding="utf-8"))["hlavni"]
+        self.s = self.load()
+        self.version, self.models = version, MODELS.with_name("models" + version)
+        self.mark, self.meta, self.boosters = None, None, None
+        self.plan = json.loads((ROOT / f"plan{version}.json").read_text(encoding="utf-8"))["hlavni"]
+
+    def refresh(self, now):
+        """Nový model se načte sám, bez restartu."""
+        file = newest(self.models, now)
+        mark = (file.name, file.read_bytes())
+        if mark != self.mark:
+            self.meta, self.boosters = models(file)
+            if sorted(self.boosters) != sorted(self.plan.get("counts") or [self.plan["count"]]):
+                raise ValueError("Modely neodpovídají velikostem koše v plánu")
+            self.mark = mark
+
+    def load(self):
+        """Poslední úplný stav. Poškozený soubor nahradí záloha z předchozího zápisu."""
+        for f in (self.file, self.file.with_suffix(".bak")):
+            if f.exists():
+                try:
+                    return json.loads(f.read_text(encoding="utf-8"))
+                except ValueError:
+                    say("poškozený soubor", f.name)
+        if self.file.exists():
+            raise ValueError("Stav účtu nejde přečíst ani ze zálohy")
+        return None
 
     def save(self):
         tmp = self.file.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.s, indent=1), encoding="utf-8")
+        with tmp.open("w", encoding="utf-8") as h:
+            h.write(json.dumps(self.s, indent=1))
+            h.flush()
+            os.fsync(h.fileno())
+        if self.file.exists():
+            os.replace(self.file, self.file.with_suffix(".bak"))
         os.replace(tmp, self.file)
 
     def append(self, name, row):
-        """Řádky čekají na konec průchodu. Po chybě uprostřed se zahodí spolu s neuloženým stavem."""
-        self.rows.append((name, row))
+        """Řádky se ukládají se stavem a do tabulek se přepíšou až potom. Po chybě průchodu zmizí spolu s ním."""
+        self.s.setdefault("pending", []).append([name, row])
 
     def flush(self):
-        for name, row in self.rows:
+        """Zápis do tabulek. Když je soubor zamčený (třeba otevřený v Excelu), řádky počkají ve stavu."""
+        left = []
+        for name in dict.fromkeys(n for n, _ in self.s.get("pending", [])):
+            rows = [r for n, r in self.s["pending"] if n == name]
             f = self.data / name
-            new = not f.exists()
-            with f.open("a", newline="", encoding="utf-8") as h:
-                w = csv.DictWriter(h, list(row))
-                if new:
+            try:
+                old = f.read_bytes() if f.exists() else b""
+                tail = set(old[-400 * len(rows) - 400:].decode("utf-8", "replace").splitlines())
+                text = io.StringIO()
+                w = csv.DictWriter(text, list(rows[0]), lineterminator="\n")
+                if not old:
                     w.writeheader()
-                w.writerow(row)
-        self.rows = []
+                w.writerows(rows)
+                lines = [k for k in text.getvalue().splitlines() if k not in tail]
+                with f.open("ab") as h:
+                    if old and not old.endswith(b"\n"):    # nedopsaný řádek po výpadku proudu
+                        h.write(b"\n")
+                    h.write("".join(k + "\n" for k in lines).encode())
+            except OSError as e:
+                say("tabulka čeká na zápis", name, type(e).__name__)
+                left += [[name, r] for r in rows]
+        self.s["pending"] = left
 
     def value(self):
         s = self.s
@@ -223,32 +284,39 @@ class Bot:
 
     def step(self):
         now = self.api.now()
+        self.refresh(now)
         if self.s is None:
             self.s = fresh(now)
         s = self.s
-        marks = self.api.marks()
+        marks = {a: v for a, v in self.api.marks().items() if v > 0}
         s["marks"] = {a: marks.get(a) or s["marks"][a] for a in s["units"]}
-        s["btc"] = s["btc"] or marks["BTCUSDT"]
+        s["btc_last"] = marks.get("BTCUSDT") or s.get("btc_last") or s["marks"].get("BTCUSDT", 0)
+        s["btc"] = s["btc"] or s["btc_last"]
         self.collect(now)
         s["equity"] = self.value()
         s["peak"] = max(s["peak"], s["equity"])
         day = now // DAY * DAY
-        if s["halted"] or s["equity"] < s["peak"] * (1 - STOP):
+        ready = now % HOUR >= SETTLE                    # nejdřív financování za držené pozice, teprve potom obchody
+        if ready and (s["halted"] or s["equity"] < s["peak"] * (1 - STOP)):
             s["halted"] = True
             if s["units"]:                              # zbytek po tenké knize se zavírá i v dalších průchodech
                 self.rebalance(now, {}, "ochrana účtu")
-        elif s["last_day"] != day and now - day >= SETTLE:
+        elif ready and s["last_day"] != day:
             self.decide(now, day, marks)
         s["equity"] = self.value()
         if not np.isfinite(s["equity"]) or s["equity"] <= 0:
             raise ValueError("Neplatné ocenění účtu, průchod se nezapíše")
         s["seen"] = now
-        self.append("equity.csv", dict(time=now, utc=stamp(now), equity=round(s["equity"], 4), btc=marks["BTCUSDT"],
+        self.append("equity.csv", dict(time=now, utc=stamp(now), equity=round(s["equity"], 4), btc=s["btc_last"],
                                        gross=round(sum(abs(q) * s["marks"][a] for a, q in s["units"].items()) / s["equity"], 4),
                                        net=round(sum(q * s["marks"][a] for a, q in s["units"].items()) / s["equity"], 4), positions=len(s["units"])))
         self.save()
         self.flush()
-        self.write()
+        self.save()
+        try:
+            self.write()
+        except (OSError, ValueError) as e:              # přehled nesmí zastavit účet
+            say("přehled se nezapsal", type(e).__name__, e)
         return s
 
     def collect(self, now):
@@ -259,8 +327,21 @@ class Bot:
             return
         if now // HOUR == s["funded"] // HOUR or now % HOUR < SETTLE:
             return
+        def ask(a):
+            try:
+                return self.api.funding(a, s["funded"] + 1, now)
+            except OSError as e:
+                return e
         with ThreadPoolExecutor(6) as ex:
-            rows = list(ex.map(lambda a: self.api.funding(a, s["funded"] + 1, now), s["units"]))
+            rows = list(ex.map(ask, s["units"]))
+        if any(isinstance(r, OSError) for r in rows):
+            live = self.api.contracts()
+            for a, r in zip(s["units"], rows):
+                if isinstance(r, OSError):
+                    if a in live:
+                        raise r
+                    say("zrušený kontrakt nemá historii financování", a)     # vypořádá ho denní obměna
+            rows = [[] if isinstance(r, OSError) else r for r in rows]
         for (a, q), pays in zip(s["units"].items(), rows):
             for at, rate, mark in pays:
                 x = -q * (mark or s["marks"][a]) * rate
@@ -271,8 +352,8 @@ class Bot:
 
     def decide(self, now, day, marks):
         contracts, spots = self.api.contracts(), self.api.spot_bases()
-        p = panel(self.api, day, contracts, spots, self.s["units"])
-        w, score = targets(p, self.plan, self.boosters)
+        p = panel(self.api, day, contracts, spots, self.s["units"], self.meta.get("born"))
+        w = targets(p, self.plan, self.boosters)
         goal = {a: float(v) for a, v in zip(p.symbols, w) if abs(v) > 1e-9}
         # Záznam rozhodnutí vzniká před plněním, aby se nedal zpětně upravit podle výsledku.
         text = json.dumps(dict(time=now, day=stamp(day), model=self.meta["quarter"], delay_minutes=round((now - day) / 60000, 1),
@@ -286,15 +367,23 @@ class Bot:
     def rebalance(self, now, goal, why, contracts=None, marks=None):
         s = self.s
         contracts = contracts or self.api.contracts()
-        marks = marks or self.api.marks()
+        marks = marks or {a: v for a, v in self.api.marks().items() if v > 0}
+        absent = s.setdefault("absent", {})
+        for a in list(absent):
+            if a in contracts or a not in s["units"]:
+                del absent[a]
         value = s["equity"]
         for a in sorted(set(goal) | set(s["units"])):
             held = s["units"].get(a, 0.0)
-            if a not in contracts:                      # zrušený kontrakt: vypořádání za poslední cenu se srážkou
+            if a not in contracts:
+                if now - absent.setdefault(a, now) < DAY // 2:
+                    continue                            # krátké pozastavení ještě neznamená zrušení
                 price = s["marks"][a] * (1 - .02 * np.sign(held))
-                self.fill(now, a, -held, price, s["marks"][a], "zrušený kontrakt")
+                self.fill(now, a, -held, price, s["marks"][a], "zrušený kontrakt")   # poslední cena se srážkou 2 %
                 continue
-            mark = marks[a]
+            mark = marks.get(a) or s["marks"].get(a)
+            if not mark:
+                continue
             s["marks"][a] = mark
             want = goal.get(a, 0.0) * value / mark
             step = contracts[a]["step"]
@@ -308,7 +397,7 @@ class Bot:
                 continue
             bids, asks = self.api.book(a)
             done, price = sweep(asks if change > 0 else bids, qty)
-            if done > 0:
+            if done > 0 and bids and asks:
                 self.fill(now, a, done if change > 0 else -done, price, (bids[0][0] + asks[0][0]) / 2, why)
         s["marks"] = {a: s["marks"][a] for a in s["units"]}
 
@@ -342,14 +431,14 @@ class Bot:
     def write(self):
         """Přehled pro člověka."""
         s = self.s
-        e = pd.read_csv(self.data / "equity.csv")
+        e = pd.read_csv(self.data / "equity.csv", on_bad_lines="skip")
         daily = e.assign(day=e.utc.str[:10]).groupby("day").equity.last()
         down = 1 - e.equity / e.equity.cummax().clip(lower=CAPITAL)
-        t = pd.read_csv(self.data / "trades.csv") if (self.data / "trades.csv").exists() else pd.DataFrame(columns=["value", "slip_bp", "utc"])
+        t = pd.read_csv(self.data / "trades.csv", on_bad_lines="skip") if (self.data / "trades.csv").exists() else pd.DataFrame(columns=["value", "slip_bp", "utc"])
         slip = (t.slip_bp * t.value).sum() / t.value.sum() if len(t) else 0
         rows = sorted(((a, q * s["marks"][a], (s["marks"][a] - s["entry"][a]) * q) for a, q in s["units"].items()), key=lambda v: -v[1])
         num = lambda v, k=2: f"{v:,.{k}f}".replace(",", " ").replace(".", ",")
-        out = [f"# Virtuální bot 93", "", f"Stav k {stamp(s['seen'])} UTC. Běží od {stamp(s['start'])} UTC. Žádné skutečné pokyny ani klíče.", "",
+        out = [f"# Virtuální bot {self.version}", "", f"Stav k {stamp(s['seen'])} UTC. Běží od {stamp(s['start'])} UTC. Žádné skutečné pokyny ani klíče.", "",
                "| | |", "|---|---:|", f"| Hodnota účtu | {num(s['equity'])} USDT |", f"| Výsledek od začátku | {num((s['equity'] / CAPITAL - 1) * 100)} % |",
                f"| Největší propad | {num(down.max() * 100)} % |", f"| Držení BTC za stejnou dobu | {num((e.btc.iloc[-1] / s['btc'] - 1) * 100)} % |",
                f"| Obchodů | {s['trades']} |", f"| Poplatky | {num(-s['fees'])} USDT |", f"| Skluz proti středu knihy | {num(-s['slippage'])} USDT, průměr {num(slip)} bp |",
@@ -357,7 +446,7 @@ class Bot:
         if s["halted"]:
             out += ["**Bot je zastavený ochranou účtu (propad 20 %).** Obnoví ho jen člověk.", ""]
         if pd.Timestamp(stamp(s["seen"])) >= pd.Timestamp(self.meta["quarter"]) + pd.DateOffset(months=3):
-            out += ["**Model je starší než čtvrtletí.** Spusťte doučení podle BOT93.md.", ""]
+            out += ["**Model je starší než čtvrtletí.** Spusťte doučení podle BOT94.md.", ""]
         out += ["Test na nových datech začal spuštěním. Do nasbírání několika měsíců výsledků jde o pozorování, nikoli o důkaz výnosnosti.", "",
                 "## Poslední dny", "", "| Den | Hodnota | Změna |", "|---|---:|---:|"]
         change = daily.pct_change().fillna(daily.iloc[0] / CAPITAL - 1)
@@ -375,6 +464,7 @@ def say(*parts):
     text = " ".join(map(str, parts))
     print(text, flush=True)
     f = DATA / "bot.log"
+    f.parent.mkdir(parents=True, exist_ok=True)
     if f.exists() and f.stat().st_size > 1_000_000:
         os.replace(f, DATA / "bot.old.log")
     with f.open("a", encoding="utf-8") as h:
@@ -408,27 +498,38 @@ def main():
     a.add_argument("--every", type=int, default=300, help="sekundy mezi kontrolami")
     a = a.parse_args()
     if a.status:
-        f = REPORT / "stav.md"
-        print(f.read_text(encoding="utf-8") if f.exists() else "Bot ještě neběžel.")
+        for f in (REPORT / "chyba.txt", REPORT / "stav.md"):
+            if f.exists():
+                print(f.read_text(encoding="utf-8"))
+        if not (REPORT / "stav.md").exists():
+            print("Bot ještě neběžel.")
         return
     with lock(DATA / "lock") as mine:
         if not mine:
             print("Bot už běží.")
             return
-        bot = Bot(Binance())
+        bot = None
+        if a.once:                                      # začátek hodiny patří platbám financování, obchoduje se až po nich
+            time.sleep(max(0, SETTLE - time.time() * 1000 % HOUR) / 1000)
         while True:
             try:
+                bot = bot or Bot(Binance())
                 s = bot.step()
                 say(stamp(s["seen"]), "účet", round(s["equity"], 2), "pozic", len(s["units"]), "obchodů", s["trades"])
+                (REPORT / "chyba.txt").unlink(missing_ok=True)
             except Exception as e:
                 # Rozpracovaný průchod se zahodí a stav se načte z posledního úplného zápisu.
                 say("chyba", type(e).__name__, e)
+                REPORT.mkdir(parents=True, exist_ok=True)
+                (REPORT / "chyba.txt").write_text(f"Poslední pokus {time.strftime('%Y-%m-%d %H:%M:%S')} skončil chybou {type(e).__name__}: {e}\n", encoding="utf-8")
                 if a.once:
                     raise
-                bot = Bot(Binance())
+                bot = None
+            until = time.monotonic() + a.every
+            while not a.once and not (DATA / "stop").exists() and time.monotonic() < until:
+                time.sleep(2)
             if a.once or (DATA / "stop").exists():
                 return
-            time.sleep(a.every)
 
 
 if __name__ == "__main__":

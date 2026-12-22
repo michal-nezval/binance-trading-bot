@@ -1,0 +1,22 @@
+{
+  "zapsano": "2026-12-22, pred prvnim rozhodnutim virtualniho uctu 23. prosince 2026 v 00:00 UTC",
+  "nahrazuje": "plan93b.json, jehoz zkouska nikdy nezacala",
+  "hlavni": "verze 94 podle plan94.json",
+  "kontrolni": "verze 93 podle plan93.json, kos jen z minci se spotovym parem",
+  "model": "models94 a models93, nove uceni k zacatku ctvrtleti skriptem train94.py bez zmeny priznaku a parametru; pro kazdy den plati nejnovejsi model, jehoz ctvrtleti uz zacalo",
+  "ucet": {"kapital": 10000, "poplatek": 0.0005, "zmena_nejmene": "0,1 % uctu a 10 USDT", "zastaveni_pri_propadu": 0.20},
+  "plneni": {"nazivo": "pruchod verejnou knihou objednavek (bot94.py)", "archiv": "prumerna cena hodiny po rozhodnuti a skluz 0,05 % (forward94.py)"},
+  "zkouska": {
+    "zacatek": "2026-12-23",
+    "prvni_vyhodnoceni": "2027-06-23",
+    "druhe_vyhodnoceni": "2027-12-23",
+    "podminky_pro_verzi_94": [
+      "kladny cisty vysledek po poplatcich, skluzu a financovani",
+      "kladny vysledek po odecteni pohybu trhu (regrese na prumerny vynos kose)",
+      "propad do 15 %",
+      "obchody alespon v 90 % tydnu",
+      "nazivo prumerny skluz proti stredu knihy nejvyse 15 bazickych bodu"
+    ],
+    "zmena_pravidel": "Jakakoli zmena kose, skore nebo velikosti pozic zaklada novy ucet a novou zkousku."
+  }
+}

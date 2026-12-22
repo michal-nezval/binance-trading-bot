@@ -63,16 +63,15 @@ def weights(scores, oks, sigma, beta=None, smooth=.2):
 
 def build(label):
     """Skóre všech košů s mezipamětí."""
-    f = t.ROOT / f"neutral94-{label}.npz"
-    p, plan = x.Panel(label).only_crypto(label), z.frozen()
-    if not f.exists():
-        got = {}
-        for c in COUNTS:
+    p, plan, out = x.Panel(label).only_crypto(label), z.frozen(), {}
+    for c in COUNTS:
+        f = t.ROOT / f"neutral94-{label}-{c}.npz"
+        if not f.exists():
             s, ok = z.scores(p, dict(plan, count=c))
-            got[f"s{c}"], got[f"ok{c}"] = s.astype("f4"), ok
-        np.savez_compressed(f, **got)
-    a = np.load(f)
-    return p, {c: a[f"s{c}"].astype(float) for c in COUNTS}, {c: a[f"ok{c}"] for c in COUNTS}
+            np.savez_compressed(f, s=s.astype("f4"), ok=ok)
+            print("koš", c, flush=True)
+        out[c] = np.load(f)
+    return p, {c: a["s"].astype(float) for c, a in out.items()}, {c: a["ok"] for c, a in out.items()}
 
 
 def variants(p, s, ok):
