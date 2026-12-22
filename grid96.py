@@ -14,17 +14,21 @@ import lab95 as l
 import trend91 as t
 
 SINCE = pd.Timestamp("2020-06-01")
-LIMITS = {"F": 6, "G": 12}
+LIMITS = {"F": 6, "G": 12, "H": 1, "L": 8}
 
 
 class Grid:
-    def __init__(self, lab):
-        self.lab = lab
-        file = l.LAB / f"bars-{lab.label}.npy"
+    def __init__(self, lab, wide=False):
+        """`wide` přidá za sloupce lab.p.names i kontrakty, které se mezi nejobchodovanější nikdy nedostaly."""
+        self.lab, self.names = lab, list(lab.p.names)
+        names, cube = t.load("PERP", lab.label)
+        if wide:
+            seen = [n for j, n in enumerate(names) if n not in self.names and np.isfinite(cube[12::24, j, t.C]).any()]
+            self.names += seen
+        file = l.LAB / f"bars-{lab.label}{'-wide' if wide else ''}.npy"
         if not file.exists():
-            names, cube = t.load("PERP", lab.label)
             rate = np.load(t.ROOT / f"RATE-{lab.label}.npy", mmap_mode="r")
-            a, use = int((SINCE - t.START) / pd.Timedelta(hours=1)), [names.index(n) for n in lab.p.names]
+            a, use = int((SINCE - t.START) / pd.Timedelta(hours=1)), [names.index(n) for n in self.names]
             out = np.full((len(cube) - a, len(use), 7), np.nan, np.float32)
             for i in range(0, len(use), 40):                    # po částech kvůli paměti
                 out[:, i:i + 40, :6] = cube[a:, use[i:i + 40]]
@@ -49,12 +53,13 @@ class Grid:
         """Denní váhy (řádek = rozhodnutí v lab.p.index) na síť: během dne se drží jednotky, ne váhy."""
         at = self.at(step)
         day = self.lab.p.index.get_indexer(at)
-        out = np.full((len(at), w.shape[1]), np.nan)
-        out[day >= 0] = w[day[day >= 0]]
+        out = np.full((len(at), self.fill.shape[1]), np.nan)
+        out[day >= 0] = 0.0
+        out[day >= 0, :w.shape[1]] = w[day[day >= 0]]
         return out                                              # NaN = beze změny jednotek
 
-    def evaluate(self, w, market=x.NORMAL, step=6, first="2021-01-02"):
-        """Čistý výnos po krocích. Řádek NaN znamená, že se v tom kroku neobchoduje a drží se jednotky."""
+    def evaluate(self, w, market=x.NORMAL, step=6, first="2021-01-02", heavy=None):
+        """Čistý výnos po krocích. Řádek NaN znamená, že se v tom kroku neobchoduje a drží se jednotky. `heavy` označí obchody s dvojnásobným skluzem."""
         h = np.arange(len(w)) * step + market.delay
         h = h[h + step < self.hours]
         price = self.fill[h]
@@ -68,18 +73,18 @@ class Grid:
         held = np.zeros(w.shape[1])
         for k in range(n):
             goal = held if np.isnan(w[k]).all() else np.nan_to_num(w[k])
-            trade = np.abs(goal - held).sum()
-            turn[k], cost[k] = trade, trade * (market.fee + market.slip)
+            trade = np.abs(goal - held)
+            turn[k], cost[k] = trade.sum(), trade.sum() * (market.fee + market.slip) + (0 if heavy is None else trade[heavy[k]].sum() * market.slip)
             gross[k], fund[k] = (goal * ret[k]).sum(), -(goal * pay[k]).sum()
             held = goal * (1 + ret[k]) / (1 + gross[k])
         e = pd.DataFrame(dict(gross=gross, fund=fund, cost=cost, turnover=turn), self.at(step)[:n])
         e["net"] = e["gross"] + e.fund - e.cost
         return e.groupby(e.index.floor("D")).sum()[first:].iloc[:-2]
 
-    def measure(self, w, step=6, first="2021-01-02", markets=x.MARKETS):
+    def measure(self, w, step=6, first="2021-01-02", markets=x.MARKETS, heavy=None):
         rows, base = [], self.spread(self.lab.base, step)
         for k in markets:
-            e, b = self.evaluate(w, k, step, first), self.evaluate(base, k, step, first)
+            e, b = self.evaluate(w, k, step, first, heavy), self.evaluate(base, k, step, first)
             q = lambda z: dict(rocne=(1 + z.net).prod() ** (365.25 / len(z)) - 1, sharpe=z.net.mean() / z.net.std() * 365 ** .5,
                                dd=(1 - (1 + z.net).cumprod() / (1 + z.net).cumprod().cummax()).max(), obrat=z.turnover.mean())
             m = self.market().reindex(e.index).fillna(0)
@@ -96,7 +101,7 @@ class Grid:
         ok = self.lab.ok[60][:-1] & np.isfinite(r)
         return pd.Series(np.where(ok, r, 0).sum(1) / np.maximum(ok.sum(1), 1), p.index[:-1])
 
-    def trial(self, track, name, w, note="", step=6):
+    def trial(self, track, name, w, note="", step=6, heavy=None):
         """Změří a zapíše variantu do stejného registru jako lab95."""
         with open(l.LAB / "registry.lock", "w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
@@ -104,7 +109,7 @@ class Grid:
             seen = {r["name"] for r in map(json.loads, log.read_text().splitlines()) if r["track"] == track}
             if len(seen | {name}) > LIMITS[track]:
                 raise SystemExit(f"Směr {track} vyčerpal {LIMITS[track]} variant.")
-            y = self.measure(w, step)
+            y = self.measure(w, step, heavy=heavy)
             with open(log, "a") as f:
                 f.write(json.dumps(dict(track=track, name=name, note=note, step=step, at=time.strftime("%F %T"), rows=y.round(5).to_dict("records")), ensure_ascii=False) + "\n")
         np.savez_compressed(l.LAB / f"trial-{track}-{name}.npz", w=w.astype("f4"), step=step)

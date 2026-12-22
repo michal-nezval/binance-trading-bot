@@ -31,6 +31,12 @@ class GridTest(unittest.TestCase):
         self.assertAlmostEqual(e.net.iloc[1], -.002)
         self.assertAlmostEqual(e.net.iloc[2:].abs().sum(), 0)
 
+    def test_double_slippage_only_where_marked(self):
+        w, heavy = np.full((40, 2), np.nan), np.zeros((40, 2), bool)
+        w[0], heavy[:, 1] = [.5, -.5], True
+        e = grid(np.full((240, 2), 100.0)).evaluate(w, x.NORMAL, 6, self.first, heavy)
+        self.assertAlmostEqual(e.net.iloc[0], -.001 - .5 * .0005)
+
     def test_empty_row_keeps_units_not_weights(self):
         p = np.full((240, 1), 100.0)
         p[24:], p[48:] = 200.0, 400.0
