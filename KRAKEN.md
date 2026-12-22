@@ -51,7 +51,7 @@ Vypíše pokyny, které by dnes odešly. Klíč k tomu není potřeba.
 ### Pojistky
 
 - Na skutečnou burzu pokyn odejít nemůže, zámek je v jediné funkci, která pokyny posílá.
-- **Ochrana před ztrátou běží vždy první.** Při ztrátě 20 % z obchodované částky se vše zavře a bot čeká na člověka. Funguje i bez dnešního rozhodnutí, s cizí pozicí na účtu nebo se špatným klíčem. Vklady, výběry ani kurz eura ji nespustí, bot si vede vlastní účetnictví.
+- **Ochrana před ztrátou běží vždy první.** Při ztrátě 20 % z obchodované částky se vše zavře a bot čeká na člověka. Funguje i bez dnešního rozhodnutí, s cizí pozicí na účtu nebo se špatným klíčem. Vklady ani kurz eura ji nespustí, bot si vede vlastní účetnictví. Když vyberete tolik, že na účtu zbyde méně než obchodovaná částka, limit se zmenší s ní.
 - Zavře i tehdy, když ochrana zastaví virtuálního bota nebo když bot 36 hodin nerozhodne.
 - Obchoduje se nejvýš se 100 USD, i kdyby na účtu bylo víc. Skutečná hrubá expozice nejvýš 1,55násobek, jeden nový pokyn nejvýš 16 %.
 - Nové obchody odmítne s klíčem, který smí převádět peníze, na účtu s pozicemi, které sám neotevřel, a s kryptoměnami jako zajištěním. Cizích pozic se nikdy nedotkne.

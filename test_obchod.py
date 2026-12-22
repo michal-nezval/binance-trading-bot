@@ -23,6 +23,7 @@ class Fake:
         self.cash, self.units, self.orders, self.ids, self.nonce = 100.0, {}, [], set(), 0
         self.coins, self.general, self.transfer, self.part, self.trouble = {}, "FULL_ACCESS", "NO_ACCESS", 1.0, []
         self.prices, self.closed, self.suspended, self.eur, self.funding, self.move, self.readings = dict(MARKS), set(), set(), 0.0, {}, 1.0, 0
+        self.broken, self.silent, self.blank, self.fills = set(), set(), 0, []
         fake = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -52,9 +53,14 @@ class Fake:
                     return self.reply(dict(permissions=dict(general=fake.general, transfer=fake.transfer)))
                 if name == "accounts":
                     coins = {k: dict(value=v) for k, v in fake.coins.items()} | {"EUR": dict(value=fake.eur), "GBP": dict(value=None)}
-                    return self.reply(dict(result="success", accounts=dict(cash={}, flex=dict(portfolioValue=fake.worth(), balanceValue=fake.cash + fake.eur + sum(fake.coins.values()), currencies={"USD": dict(value=fake.cash)} | coins))))
+                    return self.reply(dict(result="success", accounts=dict(cash={}, flex=dict(portfolioValue=fake.worth(), initialMargin=sum(abs(v) * fake.prices[s] for s, v in fake.units.items()) / 10, balanceValue=fake.cash + fake.eur + sum(fake.coins.values()), currencies={"USD": dict(value=fake.cash)} | coins))))
                 if name == "openpositions":
+                    if fake.blank:
+                        fake.blank -= 1
+                        return self.reply(dict(result="success", openPositions=[]))
                     return self.reply(dict(result="success", openPositions=[dict(symbol=s, side="long" if v > 0 else "short", size=abs(v), price=1.0, unrealizedFunding=fake.funding.get(s)) for s, v in fake.units.items() if v]))
+                if name == "fills":
+                    return self.reply(dict(result="success", fills=fake.fills))
                 if name == "sendorder":
                     return self.order(q)
                 self.reply(dict(result="error", error="notFound"), 404)
@@ -75,6 +81,8 @@ class Fake:
                 if trouble == "podminky":
                     return self.reply(dict(result="error", errors=[dict(code=397, message="derivatives terms not accepted")]), 403)
                 fake.orders.append(q)
+                if q["symbol"] in fake.broken:                  # trvale nejednoznačná odpověď bez provedení
+                    return self.reply(dict(result="error", error="Unavailable"), 500)
                 s, status, events, size = q["symbol"], "placed", [], float(q["size"])
                 mark, have, sign, lot = fake.prices[s], fake.units.get(s, 0.0), 1 if q["side"] == "buy" else -1, LISTED[s]["lot"]
                 even = lambda v, k: abs(v / k - round(v / k)) < 1e-6
@@ -86,7 +94,7 @@ class Fake:
                     status = "marketSuspended"
                 elif s in fake.closed:
                     status = "marketIsPostOnly"
-                elif not even(size, lot):
+                elif not even(size, lot) or len(q["size"]) > 14:
                     status = "invalidSize"
                 elif not even(float(q["limitPrice"]), LISTED[s]["tick"]):
                     status = "invalidPrice"
@@ -98,7 +106,7 @@ class Fake:
                     done = round((min(size, abs(have)) if q["reduceOnly"] == "true" else size) * fake.part / lot) * lot
                     fake.units[s] = round(have + sign * done, 9)
                     fake.cash -= sign * done * mark + done * mark * .0005
-                    events = [dict(type="EXECUTION", amount=done, price=mark)] if done else []
+                    events = [dict(type="EXECUTION", amount=done, price=mark)] if done and s not in fake.silent else []
                 fake.ids.add(q["cliOrdId"])
                 if trouble == "odpoved":                        # provedeno, ale odpověď se ztratila
                     return self.connection.close()
@@ -176,9 +184,10 @@ class TraderTest(unittest.TestCase):
                 self.fake.units, self.fake.orders, self.fake.cash = {}, [], 100.0
         self.fake.trouble = ["placed", "placed", "500"]                             # v posledním kole nesmí pozice zůstat cizí
         self.fake.part = .5
-        self.run_day({"PF_ADAUSD": .10}, 1)
+        with self.assertRaisesRegex(o.Refused, "Část pokynů neprošla"):
+            self.run_day({"PF_ADAUSD": .10}, 1)
         self.fake.part = 1.0
-        self.run_day({"PF_ADAUSD": .10}, 1)
+        self.assertEqual(self.run_day(None), {"PF_ADAUSD": 19.0})                   # další průchod téhož dne to dokončí
 
     def test_lost_order_is_sent_again(self):
         self.fake.trouble = ["ztraceno"]
@@ -187,8 +196,11 @@ class TraderTest(unittest.TestCase):
     def test_after_uncertain_order_no_new_risk_in_that_round(self):
         self.fake.trouble = ["odpoved"]
         self.run_day({"PF_ADAUSD": .10, "PF_SOLUSD": .12})
-        self.assertEqual([q["symbol"] for q in self.fake.orders], ["PF_ADAUSD", "PF_SOLUSD"])
-        self.assertIn("-2-SOL", self.fake.orders[1]["cliOrdId"])
+        self.assertEqual(self.held(), {"PF_ADAUSD": 20.0, "PF_SOLUSD": .2})
+        weights = {s: .1 for s in LISTED}
+        self.fake.trouble = ["odpoved"] * 3                                         # po třech nejistých se v tom kole přestane přidávat
+        self.run_day(weights, 1)
+        self.assertEqual({q["cliOrdId"].split("-")[2] for q in self.fake.orders[-1:]}, {str(self.state()["tries"] - 1)})
 
     def test_money_above_cap_is_not_used(self):
         self.fake.cash = 5_000.0
@@ -324,6 +336,104 @@ class TraderTest(unittest.TestCase):
                 for k, v in old.items():
                     setattr(self.fake, k, v)
         self.assertEqual(self.fake.orders, [])
+
+    def test_position_reduced_from_outside_stays_ours(self):
+        self.run_day({"PF_ADAUSD": .15, "PF_SOLUSD": -.15})
+        self.fake.units["PF_ADAUSD"] = 10.0                                         # člověk nebo burza zavřela část za lepší cenu, než je teď
+        self.fake.cash += 20 * .52 * (1 - .0005)
+        self.fake.fills = [dict(symbol="PF_ADAUSD", side="sell", size=20.0, price=.52, fillTime=(datetime.now(timezone.utc) + timedelta(seconds=1)).isoformat())]
+        self.run_day(None)
+        t = self.trader()
+        t.load()
+        v = t.read()
+        self.assertEqual((v.own, v.foreign), ({"PF_ADAUSD": 10.0, "PF_SOLUSD": -.25}, []))
+        self.assertAlmostEqual(v.result, self.fake.worth() - 100, 2)
+        self.fake.prices["PF_SOLUSD"] = 160.0                                       # ztráta 25 USD na skutečně držené části
+        self.assertEqual(self.run_day(None), {})
+
+    def test_opposite_position_from_outside_is_foreign(self):
+        self.run_day(self.TWO)
+        self.fake.units["PF_ADAUSD"] = -10.0
+        self.trader().run(self.now, close=True)
+        self.assertEqual(self.held(), {"PF_ADAUSD": -10.0})
+
+    def test_one_broken_coin_does_not_block_others(self):
+        self.fake.broken = {"PF_ADAUSD"}
+        with self.assertRaisesRegex(o.Refused, "Část pokynů neprošla: nejisté"):
+            self.run_day({s: .1 for s in LISTED})
+        self.assertEqual(set(self.held()), set(LISTED) - {"PF_ADAUSD"})
+        for _ in range(5):
+            self.run_day(None)
+        self.assertLessEqual(sum(q["symbol"] == "PF_ADAUSD" for q in self.fake.orders), o.TRIES)
+
+    def test_evening_computer_does_not_close_every_day(self):
+        self.now = NOW.replace(hour=17)
+        self.run_day(self.TWO)
+        f = self.box / "bot" / "decisions" / f"{self.now:%Y-%m-%d}.json"
+        f.write_text(json.dumps(json.loads(f.read_text()) | dict(time=self.now.timestamp() * 1000)))
+        self.assertEqual(len(self.run_day(None, 1)), 2)
+        self.now += timedelta(hours=13)
+        self.assertEqual(self.run_day(None), {})
+
+    def test_missing_folder_and_future_date_count_as_silence(self):
+        self.run_day(self.TWO)
+        for f in (self.box / "bot" / "decisions").iterdir():
+            f.unlink()
+        (self.box / "bot" / "decisions" / "2031-01-01.json").write_text("{}")
+        self.assertEqual(len(self.run_day(None, 1)), 2)
+        self.assertEqual(self.run_day(None, 2), {})
+
+    def test_paper_bot_resumed_same_day_waits_for_next_decision(self):
+        self.run_day(self.TWO)
+        self.assertEqual(self.run_day(None, halted=True), {})
+        self.assertEqual(self.run_day(None), {})
+        self.assertEqual(len(self.run_day(self.TWO, 1)), 2)
+
+    def test_rebalances_once_a_day_but_guards_always(self):
+        self.run_day(self.TWO)
+        self.fake.prices["PF_ADAUSD"] = .55
+        self.run_day(None)
+        self.assertEqual(len(self.fake.orders), 2)
+        self.crash()
+        self.assertEqual(self.run_day(None), {})
+
+    def test_obstacle_still_allows_reductions(self):
+        self.run_day(self.TWO)
+        self.fake.units["PF_XBTUSD"] = .001
+        with self.assertRaisesRegex(o.Refused, "neotevřel bot"):
+            self.run_day({"PF_ADAUSD": -.10, "PF_SHIBUSD": .05}, 1)
+        self.assertEqual(self.held(), {"PF_XBTUSD": .001})
+
+    def test_hourly_settled_funding_is_counted(self):
+        self.run_day(self.TWO)
+        t = self.trader()
+        for k in range(1, 30):                                                      # každou hodinu se vypořádá půl dolaru a počítá se od nuly
+            self.fake.funding, self.fake.cash = {"PF_ADAUSD": -.5}, self.fake.cash - .5
+            t.load()
+            t.s["hour"] = k
+            t.read()
+        self.assertAlmostEqual(t.s["funding"], -14.5, 6)
+
+    def test_accepted_without_execution_report(self):
+        self.fake.silent = {"PF_ADAUSD"}
+        self.assertEqual(self.run_day({"PF_ADAUSD": .10}), {"PF_ADAUSD": 20.0})
+        self.trader().run(self.now, close=True)
+        self.assertEqual(self.held(), {})
+
+    def test_empty_list_of_positions_is_not_believed(self):
+        self.run_day(self.TWO)
+        self.fake.blank = 1
+        with self.assertRaises(OSError):
+            self.run_day(self.TWO, 1)
+        self.assertEqual(self.run_day(self.TWO), {"PF_ADAUSD": 19.0, "PF_SOLUSD": -.19} if len(self.fake.orders) > 2 else self.held())
+
+    def test_partial_closing_sends_clean_numbers(self):
+        self.run_day({"PF_SOLUSD": .15})
+        self.fake.units["PF_SOLUSD"] += 1.0                                         # vedle vlastní části i ruční pozice
+        self.fake.part = .6
+        with self.assertRaises(o.Refused):
+            self.trader().run(self.now, close=True)
+        self.assertTrue(all(len(q["size"]) < 6 for q in self.fake.orders), [q["size"] for q in self.fake.orders])
 
     def test_all_orders_rejected_is_an_error_with_reason(self):
         self.fake.trouble = ["podminky"] * 9
