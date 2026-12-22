@@ -10,7 +10,8 @@ from hodnoceni94 import account
 
 # Pořadí i barvy jsou pevné, aby účet neměnil barvu podle toho, které další zrovna existují.
 LINES = {"94": ("hlavní verze", "#257de0", "#338ced"), "94x2": ("94 s dvojnásobnými pozicemi", "#f47230", "#e76624"), "93": ("kontrolní, bez zajištění trhu", "#00b894", "#00a888"),
-         "97": ("vyzyvatel, učí se z více dat", "#f2a600", "#d28e05"), "99": ("vyzyvatel, navíc nové kontrakty", "#ee7fac", "#e24d8b")}
+         "97": ("vyzyvatel, učí se z více dat", "#f2a600", "#d28e05"), "99": ("vyzyvatel, navíc nové kontrakty", "#ee7fac", "#e24d8b"),
+         "97EU": ("97 na cenách Krakenu, 1,5násobné pozice", "#008a17", "#0aac23")}
 START = 10_000.0
 
 

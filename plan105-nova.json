@@ -1,0 +1,9 @@
+{
+  "zapsano": "2026-12-22, pred prvnim rozhodnutim uctu",
+  "ucet": "97EU, pozorovaci",
+  "signal": "plan97-nova.json",
+  "vyber": {"burza": "Kraken, seznam pro EHP", "median_obratu_30_dni_usd": 100000, "obchod_predchozi_den": true},
+  "nasobek_pozic": 1.5, "ochrana": 0.20,
+  "poplatek": 0.0005, "skluz_bp": "1.5 * exp(5.592 - 0.3059 * ln(obrat_usd))",
+  "zacatek": "2026-12-23", "posouzeni_nejdriv": "2027-12-23"
+}

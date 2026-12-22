@@ -79,7 +79,7 @@ Souběžná řada studií až po číslo 164 obchoduje odrazy po prudkých propa
 
 ### Co bylo dál
 
-Pokusy 95 až 101 zkusily dalších 92 variant: nové údaje, levnější provedení, jiné učení, jiné portfolio, častější obchodování a devět samostatných zdrojů zisku. Verzi 94 prokazatelně nepřekonala žádná. Vyzyvatelé 97 a 99 mají vlastní virtuální účty. Podrobnosti jsou v [POKUS95.md](POKUS95.md) a [POKUS99.md](POKUS99.md). Přenos na Kraken popisuje [POKUS102.md](POKUS102.md).
+Pokusy 95 až 101 zkusily dalších 92 variant: nové údaje, levnější provedení, jiné učení, jiné portfolio, častější obchodování a devět samostatných zdrojů zisku. Verzi 94 prokazatelně nepřekonala žádná. Vyzyvatelé 97 a 99 mají vlastní virtuální účty. Podrobnosti jsou v [POKUS95.md](POKUS95.md) a [POKUS99.md](POKUS99.md). Cestu ke skutečným penězům v EU popisují [POKUS102.md](POKUS102.md), [POKUS104.md](POKUS104.md) a [PLAN105.md](PLAN105.md).
 
 ### Vyšší výnos za vyšší riziko
 
@@ -109,7 +109,7 @@ Kontrola proběhla dvakrát, nejdřív u verze 93 a potom u verze 94. Recenzenti
 
 ### V cloudu, bez vlastního počítače
 
-`forward94.py` vede podle denního archivu Binance účet verze 94, kontrolní účet verze 93, účty vyzyvatelů 97 a 99 a účet 94x2 s dvojnásobnými pozicemi. Chyba vedlejšího účtu hlavní nezastaví. Má asi den zpoždění, jinak používá stejný kód. Sazby financování běžného měsíce odhaduje, dokud Binance nezveřejní skutečné. Když se archiv opozdí, účet počká a dny doplní. Soubor `.github/workflows/ucet94.yml` ho spouští dvakrát denně v GitHub Actions. Začne fungovat po sloučení do hlavní větve `main`. Výsledky se ukládají do větve `ucet94`. Její úvodní stránka ukazuje tabulku a graf všech účtů (`prehled94.py`). Repozitář je veřejný, výsledky proto uvidí každý. Workflow samo obnovuje plánované spouštění, které GitHub u nečinných veřejných repozitářů po 60 dnech vypíná. Na GitHubu jsme ho zatím nespustili, jednou měsíčně proto zkontrolujte datum posledního stavu.
+`forward94.py` vede podle denního archivu Binance účet verze 94, kontrolní účet verze 93, účty vyzyvatelů 97 a 99, účet 94x2 s dvojnásobnými pozicemi a pozorovací účet 97EU na cenách Krakenu ([pravidla](PLAN105.md)). Chyba vedlejšího účtu hlavní nezastaví. Má asi den zpoždění, jinak používá stejný kód. Sazby financování běžného měsíce odhaduje, dokud Binance nezveřejní skutečné. Když se archiv opozdí, účet počká a dny doplní. Soubor `.github/workflows/ucet94.yml` ho spouští dvakrát denně v GitHub Actions. Začne fungovat po sloučení do hlavní větve `main`. Výsledky se ukládají do větve `ucet94`. Její úvodní stránka ukazuje tabulku a graf všech účtů (`prehled94.py`). Repozitář je veřejný, výsledky proto uvidí každý. Workflow samo obnovuje plánované spouštění, které GitHub u nečinných veřejných repozitářů po 60 dnech vypíná. Na GitHubu jsme ho zatím nespustili, jednou měsíčně proto zkontrolujte datum posledního stavu.
 
 ### Ve Windows na živých cenách
 

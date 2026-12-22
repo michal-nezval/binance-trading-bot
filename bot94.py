@@ -17,12 +17,13 @@ DATA, REPORT, MODELS = ROOT / "data" / "bot94", ROOT / "reports" / "bot94", ROOT
 # Pravidla a modely verzí. Verze 93 používá z modelů 94 jen koš 60 měn, 97 má jeden model pro všechny koše.
 VERSIONS = {"94": ("plan94.json", MODELS), "93": ("plan93.json", MODELS), "97": ("plan97-nova.json", ROOT / "models97"),
             "99": ("plan94.json", MODELS),      # 94 a k ní dvě třetiny složky nově zalistovaných kontraktů (nove99.py)
-            "94x2": ("plan94.json", MODELS)}    # 94 s dvojnásobnými pozicemi, tedy i dvojnásobným rizikem
-SCALE = {"94x2": 2.0}
+            "94x2": ("plan94.json", MODELS),    # 94 s dvojnásobnými pozicemi, tedy i dvojnásobným rizikem
+            "97EU": ("plan97-nova.json", ROOT / "models97")}    # 97 na cenách a výběru Krakenu (eu105.py)
 DAY, HOUR = 86_400_000, 3_600_000
 CAPITAL, FEE = 10_000.0, .0005
 BAND, MINIMUM = .001, 10.0      # změna aspoň 0,1 % účtu a 10 USDT
 STOP = .20                      # propad účtu, při kterém bot vše uzavře a čeká na člověka
+RISK = {"94x2": (2.0, 2 * STOP), "97EU": (1.5, STOP)}           # násobek pozic a propad, při kterém se vše zavře
 CANDIDATES, HISTORY = 260, 200
 SETTLE = 120_000                # první dvě minuty hodiny počkat na zveřejnění sazby financování
 SCALES = ("1000000", "1000", "1M")
@@ -189,7 +190,7 @@ def panel(api, end, contracts, spots, keep=(), births=None):
     return p
 
 
-def targets(p, plan, boosters):
+def targets(p, plan, boosters, allow=None):
     """Cílové váhy posledního dne. Vyhlazení se přepočítá z posledních 90 dní, stav na disku k tomu není potřeba."""
     import cross93 as x
     import model93 as m
@@ -204,6 +205,8 @@ def targets(p, plan, boosters):
         n = lambda a: x.rank(np.where(ok[keep], a, np.nan), ok[keep])
         scores.append(n(n(m.fixed(r)[keep]) + n(np.mean([n(a) for a in raw], 0))))
         oks.append(ok[keep])
+    if allow is not None:                               # pořadí se počítá v celém trhu, obchodovat jde jen část
+        oks = [ok & allow for ok in oks]
     beta = v.betas(p.close, p.universe(60, plan["age"], plan["floor"]))[keep] if plan.get("neutral") else None
     return v.weights(scores, oks, p.sigma()[keep], beta, plan["smooth"])[-1]
 
@@ -235,8 +238,7 @@ class Bot:
         self.file = self.data / "state.json"
         self.s = self.load()
         self.version, (plan, self.models) = version, VERSIONS[version]
-        self.scale = SCALE.get(version, 1.0)
-        self.stop = STOP * self.scale                   # větší pozice kolísají víc, ochrana se posouvá stejně
+        self.scale, self.stop = RISK.get(version, (1.0, STOP))
         self.mark, self.meta, self.boosters = None, None, None
         self.plan = json.loads((ROOT / plan).read_text(encoding="utf-8"))["hlavni"]
 
@@ -356,9 +358,10 @@ class Bot:
             return
         if now // HOUR == s["funded"] // HOUR or now % HOUR < SETTLE:
             return
+        pays = getattr(self.api, "paid", self.api.funding)     # účet na jiné burze platí její sazby
         def ask(a):
             try:
-                return self.api.funding(a, s["funded"] + 1, now)
+                return pays(a, s["funded"] + 1, now)
             except Refused as e:                        # výpadek spojení naopak zruší celý průchod a platby se doplní příště
                 return e
         with ThreadPoolExecutor(6) as ex:
@@ -371,8 +374,8 @@ class Bot:
                         raise r
                     say("zrušený kontrakt nemá historii financování", a)     # vypořádá ho denní obměna
             rows = [[] if isinstance(r, Refused) else r for r in rows]
-        for (a, q), pays in zip(s["units"].items(), rows):
-            for at, rate, mark in pays:
+        for (a, q), row in zip(s["units"].items(), rows):
+            for at, rate, mark in row:
                 x = -q * (mark or s["marks"][a]) * rate
                 s["cash"] += x
                 s["funding"] += x
@@ -382,7 +385,7 @@ class Bot:
     def decide(self, now, day, marks):
         contracts, spots = self.api.contracts(), self.api.spot_bases()
         p = panel(self.api, day, contracts, spots, self.s["units"], self.meta.get("born"))
-        w = targets(p, self.plan, self.boosters)
+        w = targets(p, self.plan, self.boosters, self.api.allow(p.symbols, day) if self.version == "97EU" else None)
         if self.version == "99":
             import nove99
             born = {a: c["onboard"] for a, c in contracts.items()}

@@ -1,4 +1,4 @@
-# Virtuální účty bota 94, kontrolní verze 93 vyzyvatelů 97 a 99 a verze 94x2 s dvojnásobnými pozicemi podle denního archivu Binance. Bez klíčů a bez pokynů na burzu.
+# Virtuální účty bota 94, kontrolní verze 93 vyzyvatelů 97 a 99 verze 94x2 s dvojnásobnými pozicemi a účtu 97EU na cenách Krakenu podle denního archivu Binance. Bez klíčů a bez pokynů na burzu.
 # Plánované spouštění funguje až po sloučení do výchozí větve. Stav účtu se ukládá do větve ucet94.
 name: Virtuální účet 94
 on:
@@ -31,7 +31,10 @@ jobs:
           else
             git worktree add --orphan -b ucet94 ucet94
           fi
-      - run: python -m unittest test_bot94 test_forward94 test_nove99 test_prehled94
+      - run: python -m unittest test_bot94 test_forward94 test_nove99 test_prehled94 test_eu105
+      - name: Spojení s Krakenem
+        continue-on-error: true
+        run: python -c "from kraken102 import API, ask; print(len(ask(API + 'instruments')['instruments']), 'kontraktů')"
       - run: python forward94.py --box ucet94
       - name: Přehled účtů
         continue-on-error: true                             # chyba přehledu nesmí zastavit uložení účtů
