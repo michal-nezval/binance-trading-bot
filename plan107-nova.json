@@ -1,0 +1,7 @@
+{
+  "zmrazeno": "2026-12-22, pred vypoctem let 2025 a 2026",
+  "hlavni": {"mince": ["BTC", "ETH"], "prumery_dni": [20, 50, 100, 200], "kolisani": 0.20, "dni_kolisani": 30, "podil": 0.5, "pasmo": 0.05},
+  "vyvoj_2018_2024": {"rocne": 0.213, "sharpe": 1.376, "sharpe_drzeni": 0.858, "propad": 0.187, "rok_2022": -0.120},
+  "nesplneno": "rok 2022 mel byt nejhur -10 %, vysel -12,0 % (Binance) a -12,9 % (Kraken)",
+  "odchylka_od_planu": "Podle PLAN107.md mel pokus skoncit. Roky 2025 a 2026 se presto jednou spocitaji, jen pro informaci, protoze o proverku pozadal uzivatel. Pravidla se nemeni a kladny vysledek neznamena splneni podminek."
+}
