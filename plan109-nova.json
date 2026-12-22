@@ -1,0 +1,29 @@
+{
+  "zmrazeno": "2026-12-22, pred stazenim dat Coinbase po 31. 12. 2024 a pred vypoctem let 2025 a 2026 se signalem",
+  "signal": {
+    "zdroj": "api.exchange.coinbase.com, denni svicky COIN-USD v UTC vcetne zrusenych paru, obrat = mnozstvi x (nejvyssi + nejnizsi + zaverecna) / 3",
+    "podil": "obrat Coinbase / obrat perpetualu na Binance za tentyz den, den s cenou odlisnou o vic nez 20 % se vynecha",
+    "rust": "log prumeru za 7 dni (aspon 5) minus log prumeru predchozich 56 dni (aspon 28)",
+    "ocisteni": "zbytek denni regrese poradi v kosi 100 na poradi vynosu za 7 a 30 dni a rustu obratu na Binance (7 proti 56 dnum), aspon 15 minci",
+    "bez_udaje": "stred poradi",
+    "vaha": 0.25,
+    "znamenko": "roste podil, cekame vyssi vynos"
+  },
+  "zbytek": "beze zmeny podle verze 94, 97 nebo 97EU",
+  "vyvoj_2021_2024": {
+    "proti_94": {"rozdil": 0.0492, "horsi_naklady": 0.0479, "roky": [0.0526, 0.0529, 0.0540, 0.0373], "nahoda": "pod 0,0001, po 125 variantach nejvys 0,02", "sharpe": 2.68, "sharpe_94": 2.23, "propad": 0.075, "propad_94": 0.089},
+    "proti_97": {"rozdil": 0.0489, "roky": [0.0561, 0.0486, 0.0535, 0.0374]},
+    "kraken_proti_97EU_od_dubna_2022": {"rozdil": 0.0252, "roky": [0.0359, 0.0348, 0.0083], "nahoda": 0.081, "cisty_vynos_let": [0.028, 0.016, 0.249]}
+  },
+  "oponenti": "tri, zadny signal nevyvratil; ocekavani podle nich 2 az 3 % rocne, druha polovina roku 2024 bez prinosu",
+  "otevreni": "2025-01-01 az konec listopadu 2026 (Kraken do 20. 12. 2026), open109.py --open, jednou a vsechna tri srovnani najednou, jedenacty pohled na toto obdobi",
+  "podminky": {
+    "A_binance": "rozdil proti 94 pri stejnem kolisani kladny pri beznych i horsich nakladech a propad nejvys o 2 procentni body horsi",
+    "B_kraken": "rozdil proti 97EU pri stejnem kolisani kladny pri obou skluzech"
+  },
+  "dalsi_postup": {
+    "A_splneno": "nova verze dostane vlastni virtualni ucet v cloudu; nahradit 94 muze nejdriv po roce na novych datech podle stejneho pravidla jako 97 (plan97b.json)",
+    "B_splneno": "nova verze pro Kraken dostane virtualni ucet se 100 USD a nabidne se uzivateli misto 97EU100 do pocitace",
+    "nesplneno": "ucet se nezaklada a signal se dal neladi"
+  }
+}
