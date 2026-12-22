@@ -14,7 +14,7 @@ import lab95 as l
 import trend91 as t
 
 SINCE = pd.Timestamp("2020-06-01")
-LIMITS = {"F": 6, "G": 12, "H": 1, "L": 8}
+LIMITS = {"F": 6, "G": 12, "H": 1, "L": 8, "N": 1}
 
 
 class Grid:

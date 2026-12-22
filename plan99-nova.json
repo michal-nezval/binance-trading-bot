@@ -1,0 +1,8 @@
+{
+  "zmrazeno": "2026-12-22, pred vypoctem novych kontraktu v letech 2025 a 2026",
+  "slozka": {"vstup_po_dnech": 3, "konec_dne": 45, "spotovy_par": true, "obrat_24h": 5000000.0, "na_minci": 0.02, "hruba_expozice": 0.30, "zavreni_pri_nasobku_ceny": 2.0, "skluz_nasobek": 2},
+  "podil_ve_slozeni": 0.6667,
+  "vyvoj_2021_2024": {"slozka_rocne": 0.0812, "slozka_sharpe": 1.14, "slozka_horsi_naklady": 0.0682, "slozeni_sharpe": 2.398, "sharpe_94": 2.230, "rozdil": 0.0182, "roky": [-0.0104, -0.0128, 0.0616, 0.0346]},
+  "podminky": "PLAN99.md, body 1 az 5",
+  "pohled_na_kontrolni_obdobi": 9
+}
