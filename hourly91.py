@@ -265,7 +265,7 @@ def replace_series(pick, r):
 
 
 def frozen(name="hlavni"):
-    x = json.loads((t.ROOT.parents[1] / "plan91.json").read_text(encoding="utf-8"))
+    x = json.loads((t.ROOT.parents[1] / "plan91-trend.json").read_text(encoding="utf-8"))
     x = {**x["hlavni"], **(x[name] if name != "hlavni" else {})}
     rules = t.Rules(**{k: tuple(v) if isinstance(v, list) else v for k, v in x.items() if k in t.Rules.__dataclass_fields__ and k != "band"})
     return Plan(replace(rules, band=x["band"]), phases=tuple(x["phases"]), band=x["band"])

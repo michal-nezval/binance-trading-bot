@@ -67,6 +67,12 @@ Zmrazená verze 93 vznikla dřív, než kdokoli viděl na těchto letech výsled
 
 **Proč nezůstala verze 93.** Nezávislá kontrola zjistila, že asi polovina jejího zisku v letech 2025 a 2026 pochází z pádu trhu a že se 40 měnami by byl rok 2026 ztrátový. Verze 94 obojí omezuje. Citlivost na trh klesla z −0,115 na −0,059, propad z 11,4 na 6,2 %. Cenou je nižší výnos.
 
+### Vztah ke studiím 91 až 164
+
+Pokusy 91 až 94 v této tabulce vznikly odděleně od starších studií se stejnými čísly (například `plan91.json` nebo `book94.py`) a nemají s nimi společný kód ani účet. Plán trendového pokusu 91 je v `plan91-trend.json`.
+
+Souběžná řada studií až po číslo 164 obchoduje odrazy po prudkých propadech na spotu USDC. Její nejlepší pravidlo dosáhlo ve vývoji přibližně 4,2 % ročně a za 993 dní nakoupilo 36krát. Bot 94 obchoduje denně, proto na [návrh dalšího postupu](DALSI_POSTUP.md) nenavazuje. Virtuální účty 105, 139 a 160 běží dál beze změny.
+
 ## Nezávislá kontrola
 
 Kontrola proběhla dvakrát, nejdřív u verze 93 a potom u verze 94. Recenzenti pracovali odděleně a každý nález se další snažil vyvrátit.

@@ -1,12 +1,12 @@
 {
-  "zmrazeno": "2026-12-22, pred otevrenim kontrolniho obdobi",
-  "hlavni": {
-    "lookbacks": [5, 10, 20, 30], "count": 30, "age": 60, "vol_days": 60, "target": 0.6, "cap": 0.15,
-    "gross": 1.0, "gate": "none", "phases": [0, 6, 12, 18], "band": 0.01, "minimum": 10.0
-  },
-  "vedlejsi_obranna": {"gate": "btc"},
-  "usdc": {"min_age_days": 30, "min_median_daily_quote": 200000},
-  "kontrola": {"od": "2025-01-01", "do": "2026-12-21"},
-  "vyvoj": "2019-01-01 az 2024-12-31, asi 40 nastaveni trendu a 43 nastaveni propadu, propady vyrazeny",
-  "podminky": "PLAN91.md, body 1 az 5"
+  "objective": "Separate gross direction from capacity, position magnitude and friction. Predict a one hour spot USDC arithmetic price change, then apply one fixed 125 ticket in an independent historical simulation. No optimization on the results or changes to forward86.",
+  "features": "58471a704f0cc5ddb30a7a69be89c8608fc9be75dcb8fd1a66f053a2696219fd",
+  "clock": "92 UTC quarters 00:00 through 22:45 daily. Signals use closed data from 89. Gross target from minute VWAP t+1 to minute VWAP t+61, with carried close only for reference on empty minutes. Full 60 minutes of exposure. No future volume weighting, stop or budget in the labels. Also report quality on slots with actual prints at both endpoints.",
+  "training": "Expanding quarterly 2025-01 to 2026-11 on data from 2024-04-02, omit preceding day. Fit 80 trees under fixed 89 parameters. Divide gross by prior ATR floored at 30bp. Direct control pools assets. Primary decomposes into equally weighted common market return (basket medians and BTC inputs, scale median ATR) and relative residuals (own inputs and relative return normalized by own ATR). Subtract mean of predicted residuals after restoring scale. Separate basket component alone is a diagnostic.",
+  "extra": "Report Dec 1-19 2026 separately on local verified daily aggregate archives of both quotes using unchanged October models. Supplementary subsequent dates previously seen in other studies. No updates based on these days.",
+  "assessment": "Direction accuracy across all nonflat returns, asset selection vs simultaneous basket, daily 28-day block bounds in development only. Show forecast versus realized at top asset in every slot and at decisions above the exact normal round-trip cost. Do not treat overlapping cases as account returns.",
+  "simulation": "Minute VWAP only. Winner must beat the exact normal roundtrip break-even. Keep forecasts for all three scenarios. Entry in planned minute under plan40 capacity and budget. Sell at t+60 plus scenario latency or first earlier completed minute at least 3 percent below raw entry plus latency. One position. Reset account for supplementary days. Keep 2% halt. Reprice without the top three days, and separately without the 39 old days. Require all plan89 day and profit criteria in development including growth outside the old days, positive normal paired block lower bounds vs zero and direct control, plus a positive December check. No deployment without independent prospective data.",
+  "slots": 92,
+  "hold": 60,
+  "trees": 80
 }

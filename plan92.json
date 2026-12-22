@@ -2,7 +2,7 @@
   "zmrazeno": "2026-12-22, pred otevrenim kontrolniho obdobi pro financovani",
   "financovani": {"days": 7, "enter": 0.15, "leave": 0.05, "slots": 15, "gross": 0.65, "perp_floor": 10000000.0, "spot_floor": 2000000.0, "age": 30},
   "financovani_usdc": {"spot_floor": 200000.0},
-  "trend": "plan91.json hlavni, zrcadlove na perpetualech, beze zmeny parametru",
+  "trend": "plan91-trend.json hlavni, zrcadlove na perpetualech, beze zmeny parametru",
   "vaha_trendu": 0.5,
   "kontrola": {"od": "2025-01-01", "do": "2026-12-01"},
   "ocekavani_pred_otevrenim": "Financovani 2 az 6 % rocne, v medvedim trhu mene. Trend priblizne nula: denni rozbor 91 uz ukazal slaby rok 2025, tato cast neni nezavisly dukaz.",
