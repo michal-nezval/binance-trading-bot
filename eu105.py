@@ -3,6 +3,8 @@
 Signál počítá bot z archivu Binance, tahle třída jen vymění burzu, na které se obchoduje. Jednotky zůstávají v kontraktech Binance.
 """
 import concurrent.futures as cf
+import json
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import bot94 as b
@@ -10,7 +12,14 @@ from kraken102 import API, CHART, RENAMED, ask
 
 HOUR, DAY = b.HOUR, b.DAY
 FLOOR, BASE, SLOPE, CAREFUL = 1e5, 5.5953, -.30586, 1.5     # přímka skluzu z měření 22. 12. 2026
+SOON = 3 * DAY                                              # tolik před ohlášeným koncem kontraktu se pozice zavře a nová neotevře
 SPAN = 122                                                  # dní historie obratu: 90 na vyhlazení a 30 na medián
+
+
+def ends():
+    """Kontrakty, jejichž konec Kraken ohlásil: {kontrakt: čas v ms}. Seznam se doplňuje ručně z jeho stránky."""
+    file = Path(__file__).resolve().parent / "kraken-konce.json"
+    return {k: int(pd.Timestamp(v).timestamp() * 1000) for k, v in json.loads(file.read_text(encoding="utf-8"))["konce"].items()}
 
 
 class Kraken:
@@ -27,6 +36,7 @@ class Kraken:
                 if f"PF_{alias}USD" in listed:
                     jobs[s] = f"PF_{alias}USD", scale(base, plain)
                     break
+        self.ends = ends()
         self.mine, self.jobs = list(jobs), jobs             # {kontrakt Binance: (kontrakt Krakenu, násobek)}
         self.lot = {s: listed[symbol] / factor for s, (symbol, factor) in jobs.items()}     # nejmenší pokyn v jednotkách Binance
         self.at = {s: j for j, s in enumerate(self.mine)}
@@ -95,6 +105,9 @@ class Kraken:
         for j, s in enumerate(symbols):
             if s in self.at:
                 out[:, j] = self.open[d - rows:d, self.at[s]]
+                end = self.ends.get(self.jobs[s][0])
+                if end:                                         # řádek r patří rozhodnutí v čase day - (rows - 1 - r) dní
+                    out[day - np.arange(rows - 1, -1, -1) * DAY >= end - SOON, j] = False
         return out
 
     def marks(self):

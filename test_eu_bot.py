@@ -53,9 +53,10 @@ class LiveTest(unittest.TestCase):
         for reply in (None, dict(result="error"), dict(orderBook={})):
             with mock.patch.object(u.e, "ask", lambda *q, **k: reply), self.assertRaises(OSError):
                 a.book("BTCUSDT")
-        a.quotes = {"PF_XBTUSD": dict(suspended=True)}
-        with mock.patch.object(u.e, "ask", answer(book=dict(bids=[[1, 1]], asks=[[2, 1]]))), self.assertRaises(OSError):
-            a.book("BTCUSDT")
+        for state in ("suspended", "postOnly"):
+            a.quotes = {"PF_XBTUSD": {state: True}}
+            with mock.patch.object(u.e, "ask", answer(book=dict(bids=[[1, 1]], asks=[[2, 1]]))), self.assertRaises(OSError):
+                a.book("BTCUSDT")
 
     def test_funding_from_quotes_and_from_history_after_outage(self):
         a, hour = live(), NOW // HOUR * HOUR

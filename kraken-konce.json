@@ -1,0 +1,13 @@
+{
+  "zdroj": "https://support.kraken.com/articles/7526425887508-derivatives-contracts-trading-suspensions-delistings",
+  "stav": "2026-12-22",
+  "konce": {
+    "PF_RUNEUSD": "2026-12-30T10:00:00Z",
+    "PF_LUNA2USD": "2026-12-30T10:00:00Z",
+    "PF_CTSIUSD": "2026-12-30T10:00:00Z",
+    "PF_CATIUSD": "2026-12-30T10:00:00Z",
+    "PF_GPSUSD": "2026-12-30T10:00:00Z",
+    "PF_YFIUSD": "2026-12-30T10:00:00Z",
+    "PF_MOGUSD": "2026-12-30T10:00:00Z"
+  }
+}

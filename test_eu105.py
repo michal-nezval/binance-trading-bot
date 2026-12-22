@@ -28,6 +28,7 @@ def market(days=40, coins=2):
     k.median = pd.DataFrame(day).rolling(30).median().to_numpy()
     k.open = (np.nan_to_num(k.median) > e.FLOOR) & (day > 0)
     k.clock = 39 * b.DAY + 180_000
+    k.ends, k.jobs = {}, {s: (f"PF_{s[0]}USD", 1) for s in k.mine}
     return k
 
 
@@ -38,6 +39,17 @@ class KrakenTest(unittest.TestCase):
     def test_only_traded_coins_are_allowed(self):
         a = market().allow(["AUSDT", "BUSDT", "CUSDT"], 39 * b.DAY, 5)
         self.assertEqual(a.sum(0).tolist(), [5, 1, 0])          # druhá mince naposledy pátý den od konce, třetí na Krakenu není
+
+    def test_contract_with_announced_end_is_closed_three_days_before(self):
+        k = market()
+        k.ends = {"PF_AUSD": 41 * b.DAY + 10 * H}                                    # konec dopoledne, poslední povolené rozhodnutí tři dny předtím
+        self.assertEqual(k.allow(["AUSDT"], 39 * b.DAY, 3)[:, 0].tolist(), [True, True, False])
+        self.assertEqual(k.allow(["AUSDT"], 38 * b.DAY, 3)[:, 0].tolist(), [True, True, True])
+
+    def test_list_of_announced_ends(self):
+        x = e.ends()
+        self.assertEqual(x["PF_RUNEUSD"], 1_798_624_800_000)
+        self.assertTrue(all(s.startswith("PF_") and s.endswith("USD") for s in x))
 
     def test_book_uses_kraken_price_and_measured_slippage(self):
         k = market()

@@ -31,6 +31,7 @@ Pozastavení a obnovení: stejný příkaz jako instalace, jen s `pause` nebo `r
 - **Když bot přestane běžet,** stránka s portfoliem to po dvaceti minutách sama oznámí červeně.
 
 - **Signál** počítá verze 97 z veřejných dat Binance. Čtvrtinu skóre tvoří podíl Coinbase na obratu mince ([POKUS109.md](POKUS109.md)). **Nabídka mincí, ceny, nejmenší pokyny, skluz a financování** jsou z Krakenu.
+- Kontrakt, jehož konec Kraken ohlásil, bot tři dny předem zavře a znovu neotevře. Seznam je v `kraken-konce.json` a doplňuje se ručně z [jeho stránky](https://support.kraken.com/articles/7526425887508-derivatives-contracts-trading-suspensions-delistings).
 - Denní změna portfolia proběhne po 1:13 našeho času, v létě po 2:13. Když je počítač vypnutý, udělá se po zapnutí.
 - Pozice jsou 1,5násobné. Při propadu 20 % se vše zavře. Pravidla jsou v [PLAN105.md](PLAN105.md).
 - Stejný účet běží i v cloudu podle archivních cen. Rozdíl mezi nimi ukáže, kolik stojí skutečné provedení.

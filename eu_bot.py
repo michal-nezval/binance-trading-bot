@@ -67,7 +67,8 @@ class Live(b.Binance):
             return [(price * .98, 1e18)], [(price * 1.02, 1e18)]
         symbol, f = self.k.jobs[s]
         x = (e.ask(e.API + "orderbook", symbol=symbol) or {}).get("orderBook")
-        if not x or self.quotes.get(symbol, {}).get("suspended"):
+        q = self.quotes.get(symbol, {})
+        if not x or q.get("suspended") or q.get("postOnly"):
             raise OSError("s mincí se teď neobchoduje")         # ostatní se provedou, tahle počká na další průchod
         side = lambda rows, down: sorted(((float(p) * f, float(q) / f) for p, q in rows), reverse=down)
         return side(x["bids"], True), side(x["asks"], False)
