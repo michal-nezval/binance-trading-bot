@@ -1,0 +1,23 @@
+{
+  "zmrazeno": "2026-12-22 v 23:55 UTC, pred vypoctem obdobi od 1. 7. 2026",
+  "varianty": {
+    "J1": "ctvrtina skore 97EU = zaporne poradi souctu sazeb Krakenu za posledni 3 dny",
+    "J2": "cele skore jen z tehoz souctu, stejne portfolio"
+  },
+  "vyvoj": {
+    "obdobi": "21. 12. 2025 az 30. 6. 2026, protoze sazby Krakenu zacinaji az 17. 12. 2025 (plan predpokladal rijen)",
+    "J1_proti_97EU": {"rozdil_rocne": 0.091, "dvojnasobny_skluz": 0.089, "t": 2.65},
+    "J2_samostatne": {"cisty_vynos_rocne": 0.218, "dvojnasobny_skluz": 0.193, "t": 1.97, "korelace_s_97EU": 0.03}
+  },
+  "oponent": [
+    "prepocet souhlasi, jednotky a okamzik sazeb jsou spravne",
+    "stejne dobre funguje i se sazbami z Binance, nejde tedy o zvlastnost Krakenu, ale o obecny vliv financovani",
+    "s Binance sazbami na cenach Krakenu od dubna 2022 do prosince 2025: J1 -2,1 % rocne (t -2,2), J2 +2,9 % rocne (t 0,7)",
+    "kladne znamenko v potvrzeni samo nic neznamena, v historii vychazelo zhruba v polovine stejne dlouhych obdobi"
+  ],
+  "potvrzeni": {
+    "obdobi": "1. 7. 2026 az 30. 11. 2026 (tam konci tabulky 97EU), jednou, obe varianty",
+    "podminka_z_planu": "kladny rozdil (J1), kladny cisty vynos (J2) pri obou skluzech",
+    "jak_se_bude_cist": "podminka staci jen na virtualni ucet. Za dukaz se bude povazovat az t aspon 2 na spojenem obdobi od 1. 7. 2026 vcetne noveho sberu."
+  }
+}
