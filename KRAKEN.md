@@ -56,7 +56,7 @@ Vypíše pokyny, které by dnes odešly. Klíč k tomu není potřeba.
 - Obchoduje se nejvýš se 100 USD, i kdyby na účtu bylo víc. Skutečná hrubá expozice nejvýš 1,55násobek, jeden nový pokyn nejvýš 16 %.
 - Nové obchody odmítne s klíčem, který smí převádět peníze, na účtu s pozicemi, které sám neotevřel, s kryptoměnami jako zajištěním a s výplatou zisku v jiné měně než USD. Cizích pozic se nikdy nedotkne.
 - Když po zavírání něco zůstane otevřené, skončí hlasitou chybou, ne tichem. Další průchod v zavírání pokračuje.
-- **Účetnictví přežije pád programu.** Každý pokyn se zapíše dřív, než odejde. Po pádu nebo ztracené odpovědi se jeho skutečná cena dohledá v historii burzy podle čísla. Stejně se zaúčtuje i pozice, kterou někdo zavře ručně. Financování se bere z účetního deníku burzy, mezi jednotlivými čteními deníku platí odhad.
+- **Účetnictví přežije pád programu.** Každý pokyn se zapíše dřív, než odejde. Po pádu nebo ztracené odpovědi se jeho skutečná cena dohledá v historii burzy podle čísla. Stejně se zaúčtuje i pozice, kterou někdo zavře ručně. Financování se bere z účetního deníku burzy, mezi jednotlivými čteními deníku platí odhad. Když historie burzy zrovna nejde přečíst, platí do příštího průchodu odhad podle současné ceny.
 - Pokyn, který dorazí o víc než pět vteřin později, burza zahodí. Po ztracené odpovědi se nic neopakuje naslepo, nejdřív se přečte skutečný stav.
 - Klíč je jen ve Správci přihlašovacích údajů Windows. Nikdy ho nevkládejte do chatu ani do souborů v repozitáři.
 

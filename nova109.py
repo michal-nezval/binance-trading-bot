@@ -67,11 +67,47 @@ def premium(lab, name):
     return gap.where(gap.abs() < .2).rolling(7, min_periods=5).mean()                    # větší rozdíl je jiná mince nebo jiná jednotka
 
 
+def table(name, kind=None):
+    x = json.loads((BOX / f"{name}.json").read_text())
+    return x[kind] if kind else x
+
+
+def dilution(lab):
+    """Růst množství mincí v oběhu za 90 dní. Množství = odhad tržní hodnoty / cena, vyhlazený týdenním mediánem."""
+    cap = frame(lab, table("zasoba", "CapMrktEstUSD"), lag=2).where(lambda q: q > 0)
+    price = pd.DataFrame(lab.p.close, lab.p.index, lab.p.names).shift(2)
+    amount = np.log(cap / price).rolling(7, min_periods=4).median()
+    return amount.diff(90).clip(-1, 1)
+
+
+def usage(lab):
+    """Průměr pořadí růstu poplatků, obratu a stablecoinů, 14 dní proti předchozím 56. Mince potřebuje aspoň jeden údaj."""
+    lists = table("poplatky")
+    chains = {}
+    for c in lists["chains"]:
+        if c.get("tokenSymbol") and (c.get("tvl") or 0) > 0:
+            chains.setdefault(c["tokenSymbol"].upper(), []).append((c["tvl"], c["name"]))
+    chains = {k: max(v)[1] for k, v in chains.items()} | {"MATIC": "Polygon", "FTM": "Fantom", "LUNC": "Terra Classic"}
+    coins = table("retezce")
+    parts = [table("vyuziti", "fees"), table("vyuziti", "dexs"), {c: coins[k] for c, k in chains.items() if k in coins and c != "LUNA"}]
+    ranks = [surge(frame(lab, x, lag=2).where(lambda q: q > 0), 14, 56).where(lab.ok[100]).rank(axis=1, pct=True) for x in parts]
+    return pd.DataFrame(np.nanmean([r.to_numpy() for r in ranks], 0), lab.p.index, lab.p.names)
+
+
+def attention(lab):
+    views = frame(lab, table("wiki"), lag=2)
+    return np.log((views.rolling(7, min_periods=5).mean() + 1) / (views.shift(7).rolling(56, min_periods=28).median() + 1))
+
+
 SIGNALS = {
     "R": dict(podil=(lambda lab: share(lab, "coinbase"), "podíl Coinbase na obratu, růst 7 proti 56 dnům, znaménko plus"),
-              premie=(lambda lab: premium(lab, "coinbase"), "cena na Coinbase proti Binance, průměr 7 dní, znaménko plus")),
+              premie=(lambda lab: premium(lab, "coinbase"), "cena na Coinbase proti Binance, průměr 7 dní, znaménko plus"),
+              uplne=(lambda lab: share(lab, "cbvse"), "totéž co podil, ale i s mincemi, které Coinbase mezitím zrušila")),
     "K": dict(podil=(lambda lab: -share(lab, "upbit"), "podíl Upbitu na obratu, růst 7 proti 56 dnům, znaménko minus"),
               premie=(lambda lab: -premium(lab, "upbit"), "cena na Upbitu proti Binance, průměr 7 dní, znaménko minus")),
+    "S": dict(ubytek=(lambda lab: -dilution(lab), "růst množství mincí v oběhu za 90 dní, znaménko minus")),
+    "F": dict(vyuziti=(usage, "růst poplatků, obratu a stablecoinů, 14 proti 56 dnům, znaménko plus")),
+    "W": dict(zajem=(attention, "návštěvy Wikipedie za 7 dní proti mediánu 56 dní, znaménko plus")),
 }
 
 

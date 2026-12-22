@@ -553,6 +553,61 @@ class TraderTest(unittest.TestCase):
                     break
         self.assertGreater(points, 40)
 
+    def lose_answer(self, weights, days=0):
+        """Pokyn se provede, ale program spadne dřív, než se dozví výsledek."""
+        class Crash(BaseException):
+            pass
+        send = o.Exchange.send
+        def lost(x, q):
+            send(x, q)
+            raise Crash
+        with mock.patch.object(o.Exchange, "send", lost), self.assertRaises(Crash):
+            self.run_day(weights, days)
+
+    def test_crash_then_manual_close_then_history_outage(self):
+        for size in (.15, -.15):
+            with self.subTest(size):
+                self.fake.__dict__.update(units={}, cash=100.0, funding={}, fills=[], logs=[], orders=[], ids=set(), history=True)
+                for f in (self.box / "data").glob("stav.*"):
+                    f.unlink()
+                self.lose_answer({"PF_ADAUSD": size}, 1)
+                self.fake.trade("PF_ADAUSD", -self.fake.units["PF_ADAUSD"], .52)    # člověk pozici zavře dřív, než bot znovu naběhne
+                self.fake.history = False
+                self.books()
+                self.fake.history = True
+                self.assertAlmostEqual(*self.books(), 9)
+
+    def test_own_position_is_not_disowned_after_history_outage(self):
+        self.run_day({"PF_ADAUSD": -.10})
+        self.fake.history = False
+        self.fake.trade("PF_ADAUSD", 20.0, .5)
+        self.books()
+        self.lose_answer({"PF_ADAUSD": .12}, 1)
+        self.fake.history = True
+        t = self.trader()
+        t.load()
+        v = t.read(True)
+        self.assertEqual((v.own, v.foreign), (self.held(), []))
+        self.assertAlmostEqual(v.result, self.fake.worth() - 100, 9)
+
+    def test_coins_of_the_user_survive_a_crash(self):
+        self.run_day({"PF_ADAUSD": .10})
+        self.fake.trade("PF_ADAUSD", 15.0, .5)                                      # ruční pozice ve stejné minci
+        self.books()
+        self.lose_answer({}, 1)
+        for _ in range(3):
+            self.trader().run(self.now, close=True)
+        self.assertEqual(self.held(), {"PF_ADAUSD": 15.0})
+
+    def test_second_half_of_fill_appears_later(self):
+        self.lose_answer({"PF_ADAUSD": .10})
+        last = self.fake.fills.pop()                                                # historie zatím ukazuje jen polovinu obchodu
+        self.fake.fills.append(last | dict(size=8.0, fill_id="prvni"))
+        self.books()
+        self.fake.fills.append(last | dict(size=12.0, fill_id="druha"))
+        self.assertAlmostEqual(*self.books(), 9)
+        self.assertEqual(self.state()["own"], {"PF_ADAUSD": 20.0})
+
     def test_many_fills_are_paged(self):
         self.run_day({"PF_ADAUSD": .10})
         self.fake.trouble = ["odpoved"]

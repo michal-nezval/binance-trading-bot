@@ -143,9 +143,10 @@ class Exchange:
                 new = {str(f["fill_id"]): dict(uid=str(f["fill_id"]), id=f.get("cliOrdId") or "", symbol=f["symbol"], amount=float(f["size"]) * (1 if f["side"] == "buy" else -1), price=float(f["price"]), at=moment(f["fillTime"]))
                        for f in rows if str(f["fill_id"]) not in out}
                 out |= new
-                if len(rows) < 100 or not new or min(f["at"] for f in new.values()) < since:
+                oldest = min((moment(f["fillTime"]) for f in rows), default=since)
+                if len(rows) < 100 or oldest < since:
                     break
-                before = (min(f["at"] for f in new.values()) + timedelta(milliseconds=1)).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+                before = (oldest + timedelta(milliseconds=1 if new else 0)).isoformat(timespec="milliseconds").replace("+00:00", "Z")
         except (*TROUBLE, Refused):
             return None
         return [f for f in out.values() if f["at"] >= since]
@@ -299,7 +300,7 @@ class Trader:
 
     @staticmethod
     def empty():
-        return dict(mine={}, own={}, cash=0.0, open={}, soft={}, used={}, funding=0.0, log=0, since=None, share={}, accrued={}, guess=0.0, mark=0.0, hour=None, seen=None, last={},
+        return dict(mine={}, own={}, other={}, sure={}, cash=0.0, open={}, soft={}, used={}, funding=0.0, log=0, since=None, share={}, accrued={}, guess=0.0, mark=0.0, hour=None, seen=None, last={},
                     peak=0.0, halted=False, tries=0, pending=[], bad={})
 
     def save(self):
@@ -350,16 +351,26 @@ class Trader:
         times = [q["at"] for q in self.s["open"].values()] + [x[2] for x in self.s["soft"].values()] + [self.s["seen"] or v.at.isoformat()]
         v.since = min(map(moment, times)) - timedelta(seconds=2)
         self.s["used"] = {k: t for k, t in self.s["used"].items() if moment(t) >= v.since}
+        v.start = {}
         if not self.s["open"] or self.history(v) is None:
             return
         for key, q in list(self.s["open"].items()):
+            s, seen = q["symbol"], moment(self.s["seen"] or q["at"])
             found = [f for f in v.fills if f["id"] == key]
             for f in found:
-                self.book(q["symbol"], f["amount"], f["price"])
-            if found or v.at - moment(q["at"]) > LATE:
-                del self.s["open"][key]
-                if found and all(x["symbol"] != q["symbol"] for x in self.s["open"].values()):
-                    self.s["mine"][q["symbol"]] = [self.s["own"][q["symbol"]]] * 2      # přesně víme, kolik je bota
+                if f["uid"] not in self.s["used"]:
+                    self.book(s, f["amount"], f["price"])
+                    self.s["used"][f["uid"]] = f["at"].isoformat()
+            v.start[s] = min(v.start.get(s, q["at"]), q["at"], key=moment)
+        for s in v.start:
+            seen, own = moment(self.s["seen"] or v.start[s]), self.s["own"].get(s, 0.0)
+            manual = sum(f["amount"] for f in v.fills if f["symbol"] == s and not f["id"].startswith(TAG) and f["uid"] not in self.s["used"] and f["at"] >= seen)
+            whole = abs(v.held.get(s, (0.0,))[0] - self.s["other"].get(s, 0.0) - manual - own) <= 1e-9 * max(1.0, abs(own) + abs(manual))
+            if whole:                                                                   # historie vysvětluje celou pozici, přesně víme, kolik je bota
+                self.s["mine"][s] = [own, own]
+            for key, q in list(self.s["open"].items()):
+                if q["symbol"] == s and (v.at - moment(q["at"]) > LATE or whole and any(f["id"] == key for f in v.fills)):
+                    del self.s["open"][key]
 
     def explain(self, v, prices):
         """Zbylý rozdíl proti burze: zásah zvenčí, likvidace nebo zrušený kontrakt. Bez známé ceny se zapíše odhad a příště se upřesní."""
@@ -369,10 +380,15 @@ class Trader:
             if abs(rest) <= 1e-9 * max(1.0, abs(v.own.get(s, 0.0))):
                 continue
             _, price, since, noticed = self.s["soft"].get(s) or (0, self.s["last"].get(s, 0.0), self.s["seen"] or v.at.isoformat(), v.at.isoformat())
+            since = min(since, v.start.get(s, since), key=moment)                       # nezaúčtovaný pokyn mohl dřívější zásah zakrýt
             deals = [f for f in self.history(v) or [] if f["symbol"] == s and not f["id"].startswith(TAG) and f["at"] >= moment(since) - timedelta(seconds=2) and f["uid"] not in self.s["used"]]
             if abs(sum(f["amount"] for f in deals) - rest) > 1e-9 * max(1.0, abs(rest)):
                 deals = [f for f in deals if f["amount"] * rest > 0]                    # část patří ruční pozici, vezme se cena obchodů ve správném směru
-            if deals:
+            total = sum(f["amount"] for f in deals)
+            if deals and abs(total) < abs(rest) * (1 - 1e-9) and v.at - moment(noticed) <= LATE:    # část provedení v historii ještě není
+                price = sum(f["amount"] * f["price"] for f in deals) / total
+                soft[s] = [rest, price, since, noticed]
+            elif deals:
                 self.s["used"] |= {f["uid"]: f["at"].isoformat() for f in deals}
                 total = sum(f["amount"] for f in deals)
                 price = sum(f["amount"] * f["price"] for f in deals) / total
@@ -396,8 +412,9 @@ class Trader:
             return False, {}                                                            # do příště platí průběžný odhad
         worth = {s: abs(size) * self.s["last"].get(s, entry) for s, (size, entry, _) in v.held.items()}
         whose = {"": sum(worth[s] * v.part[s] for s in worth) / (sum(worth.values()) or 1) if worth else 1.0}   # úrok se dělí podle velikosti pozic
-        for r in rows:
-            self.s["funding"] += (r["funding"] - r["fee"]) * self.s["share"].get(r["symbol"], (v.part | whose).get(r["symbol"], 0.0))
+        booked = sum((r["funding"] - r["fee"]) * self.s["share"].get(r["symbol"], (v.part | whose).get(r["symbol"], 0.0)) for r in rows)
+        self.s["funding"] += booked
+        self.s["mark"] += 0.0 if whole else booked                                      # nedočtený deník se nesmí sečíst s odhadem za tutéž dobu
         return whole, {r["symbol"]: r["price"] for r in rows if r["price"] and r["info"] != "funding rate change" and r["info"] != "futures trade"}
 
     def read(self, books=False):
@@ -405,15 +422,20 @@ class Trader:
         v = View()
         v.worth, v.share, v.other, v.margin = self.x.wallet()
         v.at = self.x.now()                                                             # až po první odpovědi, předtím by to byl čas počítače
-        v.held, v.market = self.x.positions(), self.x.market()
+        for _ in range(1 + int(self.patience)):                                         # seznam pozic se může za právě provedeným pokynem opozdit
+            v.held = self.x.positions()
+            if all(abs(v.held.get(s, (0.0,))[0] - q) <= 1e-9 * max(1.0, abs(q)) for s, q in self.s["sure"].items()):
+                break
+            time.sleep(min(1, self.patience))
+        self.s["sure"], v.market = {}, self.x.market()
         if not v.held and self.s["own"] and v.margin > 0:
             raise OSError("Kraken vrátil prázdný seznam pozic, i když drží zajištění")
         hour = int(self.x.now().timestamp() // 3600)
         if hour != self.s["hour"]:                                                      # Kraken financování každou hodinu vypořádá a počítá znovu od nuly
             self.s["guess"] += sum(self.s["accrued"].values())
             self.s["accrued"], self.s["hour"] = {}, hour
-        self.s["last"] |= {s: p for s, (p, _) in v.market.items() if s in v.held or s in self.s["own"]}
         self.settle(v)
+        self.s["last"] |= {s: p for s, (p, _) in v.market.items() if s in v.held or s in self.s["own"]}
         v.own, v.foreign, v.complete = {}, [], False
         for s, (size, entry, _) in v.held.items():
             low, high = self.s["mine"].get(s, (0.0, 0.0))
@@ -433,7 +455,15 @@ class Trader:
         self.s["accrued"] = {s: v.held[s][2] * v.part[s] for s in v.own}
         if whole:
             self.s["mark"] = self.s["guess"]
-        self.s["own"], self.s["mine"], self.s["seen"] = dict(v.own), {s: [q, q] for s, q in v.own.items()}, v.at.isoformat()
+        known = self.s["other"]
+        mine, self.s["other"] = {s: [q, q] for s, q in v.own.items()}, {s: size - v.own.get(s, 0.0) for s, (size, _, _) in v.held.items() if s in v.foreign}
+        for q in self.s["open"].values():                                               # dokud není pokyn zaúčtovaný, meze se nezužují
+            s, x = q["symbol"], v.own.get(q["symbol"], 0.0)
+            if s in known:
+                self.s["other"][s] = known[s]
+            low, high = self.s["mine"].get(s, (x, x))
+            mine[s] = [min(low, x), max(high, x)]
+        self.s["own"], self.s["mine"], self.s["seen"] = dict(v.own), mine, v.at.isoformat()
         v.funding = self.s["funding"] + self.s["guess"] - self.s["mark"] + sum(self.s["accrued"].values())
         v.result = self.s["cash"] + v.funding + sum(q * self.s["last"][s] for s, q in v.own.items())
         v.gross = sum(abs(size) * (v.market.get(s, (0,))[0] or self.s["last"].get(s) or entry) for s, (size, entry, _) in v.held.items())
@@ -491,7 +521,10 @@ class Trader:
                 if done:
                     self.book(s, sign * done, price)
                     del self.s["open"][o["id"]]
+                    self.s["sure"][s] = round(self.s["own"][s] + self.s["other"].get(s, 0.0), 12)
                     filled += 1
+                    if low == high:
+                        self.s["mine"][s] = [self.s["own"][s]] * 2
                     self.save()
                 elif status not in ("placed", "filled", "partiallyFilled"):
                     refused = status
@@ -527,6 +560,8 @@ class Trader:
             self.s["tries"] += 1
             orders = plan(weights, v.base, v.own, v.market, self.listed, f"{TAG}{now:%y%m%d%H%M}-{self.s['tries']}", COLLAR if weights else COLLARS[min(k, len(COLLARS) - 1)])
             orders = [o for o in orders if o["reduce"] or not only and self.s["bad"].get(o["symbol"], 0) < TRIES]
+            unclear = {q["symbol"] for q in self.s["open"].values()} & set(self.s["other"])   # neví se, kolik z pozice je bota
+            orders = [o for o in orders if o["symbol"] not in unclear]
             if not orders:
                 refused, v.complete = None, True
                 break
@@ -560,10 +595,7 @@ class Trader:
                 raise Refused("Obchodník už běží")
             self.load()
             self.log()
-            if self.s["open"]:
-                self.x.wallet()                                                         # srovná hodiny s burzou
-            ages = [(self.x.now() - moment(q["at"])).total_seconds() for q in self.s["open"].values()]
-            if ages and min(ages) < self.patience:                                      # program spadl před chvílí, pokyn může být ještě na cestě
+            if self.s["open"]:                                                          # program spadl, pokyn může být ještě na cestě
                 time.sleep(self.patience)
             v = self.read(True)
             if close:
