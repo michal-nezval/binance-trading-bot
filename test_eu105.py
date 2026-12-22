@@ -60,6 +60,14 @@ class KrakenTest(unittest.TestCase):
         self.assertEqual((c["AUSDT"]["step"], c["AUSDT"]["minimum"], c["AUSDT"]["base"]), (.5, 5.5, "A"))
         self.assertEqual(c["CUSDT"]["minimum"], 5.0)
 
+    def test_coin_removed_from_kraken_does_not_freeze_the_account(self):
+        k = market()
+        k.a.marks = lambda: {"RUNEUSDT": 2.0}
+        self.assertEqual(k.paid("RUNEUSDT", 0, 39 * b.DAY), [])
+        self.assertAlmostEqual(k.book("RUNEUSDT")[0][0][0], 1.96)
+        with self.assertRaises(OSError):
+            k.book("NICUSDT")
+
     def test_funding_every_hour_and_marks(self):
         k = market()
         paid = k.paid("AUSDT", 39 * b.DAY - 3 * H + 1, 39 * b.DAY)

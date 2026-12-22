@@ -20,10 +20,14 @@ Portfolio otevřete v prohlížeči, stránka se obnovuje každou minutu a bot j
 start .\reports\bot97EU100\portfolio.html
 ```
 
-Pozastavení a obnovení: stejný příkaz jako instalace, jen s `pause` nebo `resume`. První průchod trvá asi minutu, protože stahuje čtyři měsíce cen.
+Pozastavení a obnovení: stejný příkaz jako instalace, jen s `pause` nebo `resume`. První průchod trvá asi minutu, protože stahuje čtyři měsíce cen. V prvních třinácti minutách každé hodiny `--once` čeká a napíše to.
+
+- **Po zapnutí počítače** se může jednou objevit chyba 429. Oba boti se sešli u limitu požadavků Binance, za pět minut se to samo spraví.
+- **Když bota zastaví ochrana účtu:** `pause`, potom `.\.venv94\Scripts\python.exe eu_bot.py --resume`, potom `resume`.
+- **Když bot přestane běžet,** stránka s portfoliem to po dvaceti minutách sama oznámí červeně.
 
 - **Signál** počítá verze 97 z veřejných dat Binance. **Nabídka mincí, ceny, nejmenší pokyny, skluz a financování** jsou z Krakenu.
-- Denní změna portfolia proběhne po 1:10 našeho času, v létě po 2:10. Když je počítač vypnutý, udělá se po zapnutí.
+- Denní změna portfolia proběhne po 1:13 našeho času, v létě po 2:13. Když je počítač vypnutý, udělá se po zapnutí.
 - Pozice jsou 1,5násobné. Při propadu 20 % se vše zavře. Pravidla jsou v [PLAN105.md](PLAN105.md).
 - Stejný účet běží i v cloudu podle archivních cen. Rozdíl mezi nimi ukáže, kolik stojí skutečné provedení.
 
@@ -47,9 +51,11 @@ Vypíše pokyny, které by dnes odešly. Klíč k tomu není potřeba.
 ### Pojistky
 
 - Na skutečnou burzu pokyn odejít nemůže, zámek je v jediné funkci, která pokyny posílá.
-- Obchoduje se nejvýš se 100 USD, i kdyby na účtu bylo víc. Hrubá expozice nejvýš 1,55násobek, jeden pokyn nejvýš 16 %.
-- Při ztrátě 20 % z obchodované částky se vše zavře a bot čeká na člověka.
-- Odmítne klíč, který smí převádět peníze, účet s pozicemi, které sám neotevřel, a účet, kde jsou jako zajištění kryptoměny.
+- **Ochrana před ztrátou běží vždy první.** Při ztrátě 20 % z obchodované částky se vše zavře a bot čeká na člověka. Funguje i bez dnešního rozhodnutí, s cizí pozicí na účtu nebo se špatným klíčem. Vklady, výběry ani kurz eura ji nespustí, bot si vede vlastní účetnictví.
+- Zavře i tehdy, když ochrana zastaví virtuálního bota nebo když bot 36 hodin nerozhodne.
+- Obchoduje se nejvýš se 100 USD, i kdyby na účtu bylo víc. Skutečná hrubá expozice nejvýš 1,55násobek, jeden nový pokyn nejvýš 16 %.
+- Nové obchody odmítne s klíčem, který smí převádět peníze, na účtu s pozicemi, které sám neotevřel, a s kryptoměnami jako zajištěním. Cizích pozic se nikdy nedotkne.
+- Když po zavírání něco zůstane otevřené, skončí hlasitou chybou, ne tichem.
 - Pokyn, který dorazí o víc než pět vteřin později, burza zahodí. Po ztracené odpovědi se nic neopakuje naslepo, nejdřív se přečte skutečný stav.
 - Klíč je jen ve Správci přihlašovacích údajů Windows. Nikdy ho nevkládejte do chatu ani do souborů v repozitáři.
 

@@ -540,8 +540,8 @@ def lock(path):
         yield True
 
 
-def main(make=Binance, version="94", kind=None):
-    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def main(make=Binance, version="94", kind=None, about=__doc__):
+    a = argparse.ArgumentParser(description=about, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = a.add_mutually_exclusive_group(required=True)
     for k in ("once", "watch", "status", "resume"):
         g.add_argument("--" + k, action="store_true")
@@ -571,7 +571,9 @@ def main(make=Binance, version="94", kind=None):
         while True:
             try:
                 bot = bot or (kind or Bot)(api, DATA, REPORT, version)
-                while a.once and api.now() % HOUR < SETTLE:     # začátek hodiny patří platbám financování, obchoduje se až po nich
+                if a.once and api.now() % HOUR < SETTLE:        # začátek hodiny patří platbám financování, obchoduje se až po nich
+                    print(f"Čekám na {SETTLE // 60_000}. minutu této hodiny.", flush=True)
+                while a.once and api.now() % HOUR < SETTLE:
                     time.sleep(5)
                 s = bot.step()
                 say(stamp(s["seen"]), "účet", round(s["equity"], 2), "pozic", len(s["units"]), "obchodů", s["trades"])

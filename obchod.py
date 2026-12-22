@@ -6,23 +6,27 @@
 
 Klíč stačí jen pro čtení. Do souborů, výpisů ani chyb se nikdy nezapisuje.
 """
-import argparse, base64, csv, hashlib, hmac, json, time
+import argparse, base64, csv, hashlib, hmac, json, os, re, time
 from datetime import datetime, timedelta, timezone
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode
 import requests
 
 ROOT = Path(__file__).resolve().parent
 BOT, DATA = ROOT / "data" / "bot97EU100", ROOT / "data" / "obchod97EU100"
 REAL = "https://futures.kraken.com"
-UNLOCKED = ("127.0.0.1",)       # kam se smí posílat pokyny: jen napodobenina burzy v testech
+UNLOCKED = re.compile(r"http://127\.0\.0\.1:\d+")    # kam se smí posílat pokyny: jen napodobenina burzy v testech
 CAP = 100.0                     # nejvýš s kolika USD se obchoduje, i kdyby na účtu bylo víc
-GROSS, SINGLE = 1.55, .16       # nejvyšší hrubá expozice a nejvyšší jednotlivý pokyn jako násobek obchodované částky
+GROSS, SINGLE = 1.55, .16       # nejvyšší expozice a nejvyšší jednotlivý nový pokyn jako násobek obchodované částky
 STOP = .20                      # ztráta z obchodované částky, při které se vše zavře
-BAND, COLLAR = .001, .01        # nejmenší změna a nejhorší přijatelná cena proti referenční ceně burzy
+SILENCE = timedelta(hours=36)   # když bot tak dlouho nerozhodne, pozice se zavřou
+BAND, FEE = .001, .0005
+COLLAR, COLLARS = .01, (.01, .02, .05)   # nejhorší přijatelná cena proti referenční, při zavírání se postupně uvolňuje
 MONEY = {"USD", "EUR", "GBP", "CHF", "USDC", "EURC", "USDG"}
 SERVICE = "binance-trading-bot kraken futures"
+# Chyby, po kterých pokyn určitě neproběhl. Po každé jiné se čeká a rozhodne až nový stav burzy.
+CERTAIN = {"authenticationError", "apiLimitExceeded", "insufficientAvailableFunds", "requiredArgumentMissing", "nonceBelowThreshold", "nonceDuplicate", "marketUnavailable", "accountInactive", "contractAccessForbidden"}
 
 
 class Locked(RuntimeError):
@@ -65,10 +69,13 @@ class Exchange:
             self.last = max(self.last + 1, int(time.time() * 1000))
             digest = hashlib.sha256((data + str(self.last) + path.removeprefix("/derivatives")).encode()).digest()
             headers |= {"APIKey": self.key, "Nonce": str(self.last), "Authent": base64.b64encode(hmac.new(base64.b64decode(self.secret), digest, hashlib.sha512).digest()).decode()}
+        # Přesměrování by podepsaný požadavek i s klíčem poslalo jinam.
         if method == "GET":
-            r = self.http.get(self.base + path + ("?" + data if data else ""), headers=headers, timeout=15)
+            r = self.http.get(self.base + path + ("?" + data if data else ""), headers=headers, timeout=15, allow_redirects=False)
         else:
-            r = self.http.request(method, self.base + path, data=data, headers=headers | {"Content-Type": "application/x-www-form-urlencoded"}, timeout=15)
+            r = self.http.request(method, self.base + path, data=data, headers=headers | {"Content-Type": "application/x-www-form-urlencoded"}, timeout=15, allow_redirects=False)
+        if r.is_redirect:
+            raise OSError(f"Kraken přesměroval {path}")
         try:
             x = r.json()
         except ValueError:
@@ -76,7 +83,12 @@ class Exchange:
         if x.get("serverTime"):
             self.shift = datetime.fromisoformat(x["serverTime"].replace("Z", "+00:00")) - datetime.now(timezone.utc)
         if r.status_code >= 400 or x.get("result") == "error":
-            raise Refused(f"Kraken odmítl {path}: {x.get('error') or x.get('message') or r.status_code}")
+            error, more = str(x.get("error") or ""), "; ".join(f"{e.get('code')} {e.get('message')}" if isinstance(e, dict) else str(e) for e in x.get("errors") or [])
+            what = f"{path}: {error or x.get('message') or r.status_code}" + (f" ({more})" if more else "")
+            sure = error in CERTAIN or error.startswith("invalid") or r.status_code in (400, 401, 403, 404, 429)
+            if r.status_code >= 500 or method != "GET" and not sure:
+                raise OSError("Kraken neodpověděl jednoznačně " + what)
+            raise Refused("Kraken odmítl " + what)
         return x
 
     def get(self, name, private=False, **query):
@@ -85,10 +97,11 @@ class Exchange:
     # Čtení ---------------------------------------------------------------------------------------------------------
     def instruments(self):
         return {i["symbol"]: dict(lot=10.0 ** -i["contractValueTradePrecision"], tick=float(i["tickSize"])) for i in self.get("instruments")["instruments"]
-                if i.get("tradeable") and i["symbol"].startswith("PF_")}
+                if i["symbol"].startswith("PF_")}
 
-    def marks(self):
-        return {i["symbol"]: float(i["markPrice"]) for i in self.get("tickers")["tickers"] if i.get("markPrice") and not i.get("suspended")}
+    def market(self):
+        """{kontrakt: (referenční cena, dá se teď obchodovat tržně)}"""
+        return {i["symbol"]: (float(i["markPrice"]), not (i.get("suspended") or i.get("postOnly"))) for i in self.get("tickers")["tickers"] if i.get("markPrice")}
 
     def permissions(self):
         return self.call("GET", "/api/auth/v1/api-keys/v3/check", True)["permissions"]
@@ -100,61 +113,37 @@ class Exchange:
         return float(x["portfolioValue"]), sum(other.values()) / max(float(x["balanceValue"]), 1e-9), sorted(other)
 
     def positions(self):
-        """{kontrakt: počet mincí, short záporně}"""
-        return {p["symbol"]: float(p["size"]) * (1 if p["side"] == "long" else -1) for p in self.get("openpositions", True)["openPositions"] if float(p["size"])}
+        """{kontrakt: (počet mincí, short záporně; vstupní cena; nevypořádané financování v USD)}"""
+        return {p["symbol"]: (float(p["size"]) * (1 if p["side"] == "long" else -1), float(p.get("price") or 0), float(p.get("unrealizedFunding") or 0))
+                for p in self.get("openpositions", True)["openPositions"] if float(p["size"])}
 
     # Zápis ---------------------------------------------------------------------------------------------------------
     def send(self, order):
         """Jediné místo, odkud může odejít pokyn. Vrací (stav, provedené množství, průměrná cena)."""
-        if urlsplit(self.base).hostname not in UNLOCKED:
+        if not UNLOCKED.fullmatch(self.base):
             raise Locked("Skutečné obchodování není povolené, pokyn se neodeslal")
         limit = datetime.now(timezone.utc) + self.shift + timedelta(seconds=5)          # opožděný pokyn burza zahodí
         x = self.call("POST", "/derivatives/api/v3/sendorder", True, orderType="ioc", symbol=order["symbol"], side=order["side"], size=order["size"], limitPrice=order["limit"],
-                      cliOrdId=order["id"], reduceOnly="true" if order["reduce"] else "false", processBefore=limit.isoformat(timespec="milliseconds").replace("+00:00", "Z"))["sendStatus"]
-        fills = [(float(i["amount"]), float(i["price"])) for i in x.get("orderEvents") or [] if i.get("type") == "EXECUTION"]
-        done = sum(a for a, _ in fills)
-        return x["status"], done, sum(a * p for a, p in fills) / done if done else 0.0
+                      cliOrdId=order["id"], reduceOnly="true" if order["reduce"] else "false", processBefore=limit.isoformat(timespec="milliseconds").replace("+00:00", "Z"))
+        try:
+            fills = [(float(i["amount"]), float(i["price"])) for i in x["sendStatus"].get("orderEvents") or [] if i.get("type") == "EXECUTION"]
+            done = sum(a for a, _ in fills)
+            return x["sendStatus"]["status"], done, sum(a * p for a, p in fills) / done if done else 0.0
+        except (KeyError, TypeError, ValueError, AttributeError):
+            raise OSError("Nečekaná odpověď na pokyn") from None                         # mohl se provést, rozhodne nový stav burzy
 
 
-# Rozhodnutí a plán ---------------------------------------------------------------------------------------------------
-def decision(folder, now):
-    """Dnešní váhy bota. Starší rozhodnutí se nepoužije."""
-    day = f"{now:%Y-%m-%d}"
-    file = Path(folder) / "decisions" / f"{day}.json"
-    if not file.exists():
-        raise Refused(f"Bot pro {day} ještě nerozhodl")
-    x = json.loads(file.read_text(encoding="utf-8"))
-    if x["day"][:10] != day:
-        raise Refused("Datum rozhodnutí nesouhlasí")
-    return x["weights"]
-
-
-def translate(weights, listed, aliases, spots):
-    """Názvy kontraktů Binance na kontrakty Krakenu. Váha je podíl účtu, násobek mincí v kontraktu tedy nevadí."""
-    from bot94 import spot_base
-    out, left = {}, []
-    for s, w in weights.items():
-        plain = spot_base(s[:-4], spots) or s[:-4]
-        symbol = next((f"PF_{a}USD" for a in aliases.get(plain, (plain,)) if f"PF_{a}USD" in listed), None)
-        if symbol is None:
-            left.append(s)
-        elif symbol in out:
-            raise Refused(f"Dva kontrakty míří na {symbol}")
-        else:
-            out[symbol] = float(w)
-    return out, left
-
-
-def plan(weights, base, held, marks, listed, tag):
+# Plán ---------------------------------------------------------------------------------------------------------------
+def plan(weights, base, held, market, listed, tag, collar=COLLAR):
     """Pokyny, které převedou držené pozice na cílové váhy. Nejdřív zmenšení pozic, potom zvětšení."""
     gross = sum(map(abs, weights.values()))
     if gross > GROSS:
         raise Refused(f"Cílová expozice {gross:.2f} je nad povolenou mezí {GROSS}")
     orders = []
     for s in sorted(set(weights) | set(held)):
-        have, price = held.get(s, 0.0), marks.get(s)
-        if s not in listed or not price:
-            continue                                                                    # zrušený nebo pozastavený kontrakt vypořádá burza
+        have, (price, active) = held.get(s, 0.0), market.get(s, (0.0, False))
+        if s not in listed or not active or price <= 0:
+            continue                                                                    # pozastavený kontrakt počká, zrušený vypořádá burza
         lot, tick = listed[s]["lot"], listed[s]["tick"]
         want = weights.get(s, 0.0) * base / price
         change = want - have
@@ -162,119 +151,303 @@ def plan(weights, base, held, marks, listed, tag):
         size = number(abs(have)) if closing else number(abs(change), lot)
         if size <= 0 or not closing and float(size) * price < BAND * base:
             continue
-        side, buy = ("buy", True) if change > 0 else ("sell", False)
-        part = [(size, abs(have) > 0 and have * change < 0 and float(size) <= abs(have) + 1e-12)]
-        if have * change < 0 and float(size) > abs(have) + 1e-12:                       # obrat pozice: nejdřív zavřít, potom otevřít
-            part = [(number(abs(have)), True), (number(float(size) - abs(have), lot), False)]
+        side, buy, all_ = ("buy", True, number(abs(have))) if change > 0 else ("sell", False, number(abs(have)))
+        part = [(size, have * change < 0)]
+        if have * change < 0 and size > all_:                                           # obrat pozice: nejdřív zavřít, potom otevřít
+            part = [(all_, True), (number(size - all_, lot), False)]
         for i, (q, reduce) in enumerate(part):
+            value = float(q) * price
             if q <= 0:
                 continue
-            if not reduce and float(q) * price > SINGLE * base:
-                raise Refused(f"Pokyn {s} za {float(q) * price:.2f} USD je nad mezí jednoho pokynu")
-            limit = number(price * (1 + COLLAR if buy else 1 - COLLAR), tick, up=not buy)
-            orders.append(dict(id=f"{tag}-{s[3:-3]}-{i}", symbol=s, side=side, size=text(q), limit=text(limit), reduce=reduce, value=round(float(q) * price, 4)))
+            if not reduce and value > SINGLE * base:                                    # zavírání nesmí omezit nic
+                raise Refused(f"Pokyn {s} za {value:.2f} USD je nad mezí jednoho pokynu")
+            limit = number(price * (1 + collar if buy else 1 - collar), tick, up=not buy)
+            orders.append(dict(id=f"{tag}-{s[3:-3]}-{i}", symbol=s, side=side, size=text(q), limit=text(limit), reduce=reduce, value=round(value, 4)))
     return sorted(orders, key=lambda o: (not o["reduce"], o["symbol"]))
 
 
+def translate(weights, names):
+    """Váhy z názvů kontraktů Binance na kontrakty Krakenu. Váha je podíl účtu, násobek mincí v kontraktu tedy nevadí."""
+    out = {}
+    for s, w in weights.items():
+        if s not in names:
+            raise Refused(f"Chybí převod názvu {s}")
+        if names[s] in out:
+            raise Refused(f"Dva kontrakty míří na {names[s]}")
+        out[names[s]] = float(w)
+    return out
+
+
+def wanted(folder, now):
+    """Co chce virtuální bot: váhy, {} = zavřít vše, None = zatím držet. K tomu důvod."""
+    folder = Path(folder)
+    read = lambda f: json.loads(f.read_text(encoding="utf-8"))
+    try:
+        if read(folder / "state.json").get("halted"):
+            return {}, "virtuální bot je zastavený ochranou účtu"
+    except (OSError, ValueError):
+        pass                                                                            # rozhodne stáří posledního rozhodnutí
+    days = sorted(f.stem for f in (folder / "decisions").glob("????-??-??.json"))
+    if not days:
+        return None, "bot ještě nerozhodl"
+    last = datetime.fromisoformat(days[-1]).replace(tzinfo=timezone.utc)
+    if f"{now:%Y-%m-%d}" == days[-1]:
+        x = read(folder / "decisions" / f"{days[-1]}.json")
+        if x["day"][:10] != days[-1]:
+            raise Refused("Datum rozhodnutí nesouhlasí")
+        return translate(x["weights"], read(folder / "kontrakty.json")), "denní rozhodnutí"
+    if now - last > SILENCE:
+        return {}, f"bot se od {days[-1]} neozval"
+    return None, "dnešní rozhodnutí zatím není"
+
+
+class View:
+    """Stav burzy v jednom okamžiku. own jsou pozice, které otevřel bot, foreign všechno ostatní."""
+
+
 class Trader:
-    """Jeden průchod: kontroly, plán, odeslání a porovnání se skutečným stavem burzy."""
+    """Jeden průchod: ochrana před ztrátou, kontroly, plán, pokyny a porovnání se skutečným stavem burzy."""
 
     def __init__(self, exchange, data=DATA, bot=BOT, cap=CAP, pause=.25, patience=7.0):
         self.x, self.data, self.bot, self.cap, self.pause, self.patience = exchange, Path(data), Path(bot), cap, pause, patience
         self.data.mkdir(parents=True, exist_ok=True)
-        f = self.data / "stav.json"
-        self.s = json.loads(f.read_text(encoding="utf-8")) if f.exists() else dict(mine=[], peak=None, halted=False, day=None, tries=0)
+        self.file, self.s, self.listed = self.data / "stav.json", None, None
+
+    # Stav na disku -------------------------------------------------------------------------------------------------
+    def load(self):
+        """mine: meze, ve kterých může být pozice bota. own, cash, funding: vlastní účetnictví nezávislé na vkladech, výběrech a kurzu eura."""
+        for f in (self.file, self.file.with_suffix(".bak")):
+            if f.exists():
+                try:
+                    self.s = json.loads(f.read_text(encoding="utf-8"))
+                    return
+                except ValueError:
+                    continue
+        if self.file.exists():
+            raise Refused("Stav obchodníka nejde přečíst ani ze zálohy")
+        self.s = dict(mine={}, own={}, cash=0.0, funding=0.0, accrued={}, last={}, peak=0.0, halted=False, tries=0, pending=[])
 
     def save(self):
-        tmp = self.data / "stav.tmp"
-        tmp.write_text(json.dumps(self.s, indent=1), encoding="utf-8")
-        tmp.replace(self.data / "stav.json")
+        tmp = self.file.with_suffix(".tmp")
+        with tmp.open("w", encoding="utf-8") as h:
+            h.write(json.dumps(self.s, indent=1))
+            h.flush()
+            os.fsync(h.fileno())
+        if self.file.exists():
+            os.replace(self.file, self.file.with_suffix(".bak"))
+        os.replace(tmp, self.file)
 
-    def log(self, row):
+    def log(self, row=None):
+        """Zápis do tabulky. Zamčený soubor (třeba otevřený v Excelu) nesmí zastavit pokyny, řádky počkají ve stavu."""
+        self.s["pending"] += [row] if row else []
+        if not self.s["pending"]:
+            return
         f = self.data / "pokyny.csv"
-        new = not f.exists()
-        with f.open("a", newline="", encoding="utf-8") as h:
-            w = csv.DictWriter(h, list(row))
-            if new:
-                w.writeheader()
-            w.writerow(row)
+        try:
+            new = not f.exists()
+            with f.open("a", newline="", encoding="utf-8") as h:
+                w = csv.DictWriter(h, list(self.s["pending"][0]))
+                if new:
+                    w.writeheader()
+                w.writerows(self.s["pending"])
+            self.s["pending"] = []
+        except OSError:
+            pass
 
-    def check(self):
-        """Podmínky, bez kterých se neobchoduje. Vrací (částka k obchodování, držené pozice, hodnota účtu)."""
-        p = self.x.permissions()
-        if p.get("transfer") != "NO_ACCESS":
-            raise Refused("Klíč smí převádět peníze. Vytvořte nový, který to nemá povolené")
-        worth, share, other = self.x.wallet()
-        if share > .02:
-            raise Refused("Na účtu futures jsou kryptoměny jako zajištění (" + ", ".join(other) + "). Jejich kurz by rušil ochranu účtu")
-        held = self.x.positions()
-        foreign = sorted(set(held) - set(self.s["mine"]))
-        if foreign:
-            raise Refused("Na účtu jsou pozice, které neotevřel bot: " + ", ".join(foreign))
-        return min(worth, self.cap), held, worth
+    # Účetnictví ----------------------------------------------------------------------------------------------------
+    def book(self, s, amount, price):
+        """Změna vlastní pozice o `amount` mincí za `price`."""
+        self.s["cash"] -= amount * price + abs(amount) * price * FEE
+        self.s["own"][s] = self.s["own"].get(s, 0.0) + amount
+        self.s["accrued"][s] = 0.0                                                      # financování se při změně pozice vypořádá
 
-    def limit_loss(self, worth):
-        """Ztráta se měří proti nejvyšší hodnotě účtu, ale v poměru k obchodované částce."""
-        self.s["peak"] = max(self.s["peak"] or worth, worth)
-        if worth < self.s["peak"] - STOP * min(self.s["peak"], self.cap):
+    def read(self):
+        """Načte burzu a srovná s ní účetnictví. Nic neodmítá, aby ochrana fungovala i při potížích."""
+        v = View()
+        v.worth, v.share, v.other = self.x.wallet()
+        v.held, v.market = self.x.positions(), self.x.market()
+        self.s["last"] |= {s: p for s, (p, _) in v.market.items() if s in v.held or s in self.s["own"]}
+        v.own, v.foreign = {}, []
+        for s, (size, entry, funding) in v.held.items():
+            low, high = self.s["mine"].get(s, (0.0, 0.0))
+            mine = min(max(size, low), high)
+            if abs(size - mine) > 1e-9 * max(1.0, abs(size)):
+                v.foreign.append(s)
+            else:
+                mine = size                                                             # přesné číslo z burzy bez zbytků po sčítání
+            if mine:
+                v.own[s] = mine
+                self.s["last"].setdefault(s, entry)
+        for s in set(self.s["own"]) | set(v.own):
+            rest = v.own.get(s, 0.0) - self.s["own"].get(s, 0.0)
+            if abs(rest) > 1e-12:                                                       # pokyn bez odpovědi nebo vypořádání burzou
+                self.book(s, rest, self.s["last"].get(s, 0.0))
+            if s in v.own:
+                now = v.held[s][2]
+                self.s["funding"] += now - self.s["accrued"].get(s, 0.0)
+                self.s["accrued"][s] = now
+        self.s["own"], self.s["mine"] = dict(v.own), {s: [q, q] for s, q in v.own.items()}
+        self.s["accrued"] = {s: self.s["accrued"].get(s, 0.0) for s in v.own}
+        v.result = self.s["cash"] + self.s["funding"] + sum(q * self.s["last"][s] for s, q in v.own.items())
+        v.gross = sum(abs(size) * (v.market.get(s, (0,))[0] or self.s["last"].get(s) or entry) for s, (size, entry, _) in v.held.items())
+        v.base = min(v.worth, self.cap)
+        self.save()
+        return v
+
+    def guard(self, v):
+        """Ochrana před ztrátou z vlastního výsledku bota. Vklady, výběry ani kurz eura ji nespustí."""
+        self.s["peak"] = max(self.s["peak"], v.result)
+        reference = max(min(self.cap, v.worth - v.result + self.s["peak"]), 0.0)        # obchodovaná částka v době nejlepšího výsledku
+        if v.result < self.s["peak"] - STOP * reference:
             self.s["halted"] = True
         self.save()
         return self.s["halted"]
 
+    def permit(self, v):
+        """Podmínky pro nové obchody. Na zavírání vlastních pozic se nevztahují."""
+        p = self.x.permissions()
+        if p.get("transfer") != "NO_ACCESS":
+            raise Refused("Klíč smí převádět peníze. Vytvořte nový, který to nemá povolené")
+        if p.get("general") != "FULL_ACCESS":
+            raise Refused("Klíč nesmí obchodovat")
+        self.clean(v)
+
+    def clean(self, v):
+        if v.share > .02:
+            raise Refused("Na účtu futures jsou kryptoměny jako zajištění (" + ", ".join(v.other) + ")")
+        if v.foreign:
+            raise Refused("Na účtu jsou pozice, které neotevřel bot: " + ", ".join(sorted(v.foreign)))
+        if v.base < 5:
+            raise Refused(f"Na účtu je jen {v.worth:.2f} USD")
+
+    # Pokyny --------------------------------------------------------------------------------------------------------
     def execute(self, orders):
-        """Pošle pokyny po jednom. Nejistý výsledek se nikdy neopakuje naslepo, rozhodne až nový stav burzy."""
-        unsure = False
+        """Pošle pokyny po jednom. Nejistý výsledek se nikdy neopakuje naslepo. Vrací (nejistota, poslední odmítnutí, provedeno)."""
+        unsure, refused, filled = False, None, 0
         for o in orders:
-            if not o["reduce"] and unsure:
+            if unsure and not o["reduce"]:
                 break
-            self.s["mine"] = sorted(set(self.s["mine"]) | {o["symbol"]})                # zapsat dřív, než pokyn odejde
+            s, sign = o["symbol"], 1 if o["side"] == "buy" else -1
+            have = self.s["own"].get(s, 0.0)
+            after = have + sign * float(o["size"])
+            low, high = self.s["mine"].get(s, (have, have))
+            self.s["mine"][s] = [min(low, have, after), max(high, have, after)]         # zapsat dřív, než pokyn odejde
             self.save()
+            sure = True
             try:
                 status, done, price = self.x.send(o)
+                if done:
+                    self.book(s, sign * done, price)
+                    filled += 1
+                elif status not in ("placed", "filled", "partiallyFilled"):
+                    refused = status
             except (OSError, requests.RequestException) as e:
-                status, done, price, unsure = "nejisté: " + type(e).__name__, 0.0, 0.0, True
+                status, done, price, unsure, sure = f"nejisté: {type(e).__name__}", 0.0, 0.0, True, False
             except Refused as e:
-                status, done, price = str(e)[:120], 0.0, 0.0
+                status, done, price = str(e)[:160], 0.0, 0.0
+                refused = status
+                if "apiLimitExceeded" in status:
+                    time.sleep(self.patience)
+            if sure and low == high:                                                    # jasný výsledek: meze se zúží na skutečně provedené množství
+                self.s["mine"][s] = [self.s["own"].get(s, 0.0)] * 2
             self.log(dict(time=f"{datetime.now(timezone.utc):%Y-%m-%d %H:%M:%S}", **{k: o[k] for k in ("id", "symbol", "side", "size", "limit", "reduce", "value")}, status=status, filled=done, price=price))
             time.sleep(self.pause)
         if unsure:
             time.sleep(self.patience)                                                   # déle, než platí processBefore
-        return unsure
+        self.save()
+        return unsure, refused, filled
 
-    def step(self, weights, listed, marks, now, rounds=3):
-        """Dovede účet k cílovým vahám. Každé kolo vychází ze skutečných pozic na burze."""
-        base, held, worth = self.check()
-        if self.limit_loss(worth):
-            weights = {}
-        day = f"{now:%Y%m%d}"
-        if self.s["day"] != day:
-            self.s["day"], self.s["tries"] = day, 0
-        for _ in range(rounds):
+    def reach(self, weights, now, v):
+        """Dovede účet k cílovým vahám. Každé kolo vychází z čerstvých cen a skutečných pozic."""
+        self.listed = self.listed or self.x.instruments()
+        refused, filled, sent = None, 0, 0
+        for k in range(len(COLLARS)):
             self.s["tries"] += 1
-            self.save()
-            orders = plan(weights, base, held, marks, listed, f"b97-{day}-{self.s['tries']}")
+            orders = plan(weights, v.base, v.own, v.market, self.listed, f"b97-{now:%y%m%d%H%M}-{self.s['tries']}", COLLAR if weights else COLLARS[k])
             if not orders:
                 break
-            self.execute(orders)
-            held = self.x.positions()
-            self.s["mine"] = sorted(set(held))
+            unsure = False
+            for smaller in (True, False):                                               # nejdřív uvolnit expozici, potom přidávat
+                part = [o for o in orders if o["reduce"] is smaller]
+                if not smaller:
+                    room, part, more = GROSS * v.base - v.gross, [], part
+                    for o in more:
+                        if o["value"] <= room and o["symbol"] not in v.foreign:
+                            room -= o["value"]
+                            part.append(o)
+                if part and not unsure:
+                    unsure, why, count = self.execute(part)
+                    refused, filled, sent = why or refused, filled + count, sent + len(part)
+                    v = self.read()
+        if not weights and v.own:
+            raise Refused("Zůstaly otevřené pozice bota: " + ", ".join(sorted(v.own)) + (f". Poslední odmítnutí: {refused}" if refused else ""))
+        if sent and not filled and refused:
+            raise Refused(f"Neprošel žádný pokyn: {refused}")
+        return v
+
+    def run(self, now=None, close=False):
+        """Celý průchod. Ochrana běží vždy první, i když chybí rozhodnutí nebo na účtu něco nesouhlasí."""
+        from bot94 import lock
+        now = now or datetime.now(timezone.utc)
+        with lock(self.data / "lock") as free:
+            if not free:
+                raise Refused("Obchodník už běží")
+            self.load()
+            self.log()
+            v = self.read()
+            if close:
+                self.s["halted"] = True
+                self.save()
+            if self.guard(v):
+                weights = {}
+            else:
+                weights, _ = wanted(self.bot, now)
+            if weights is None:
+                return v
+            if weights:
+                self.permit(v)
+            return self.reach(weights, now, v)
+
+    def resume(self):
+        """Obnoví obchodování po ochraně. Ztráta se začne počítat od současného výsledku."""
+        from bot94 import lock
+        with lock(self.data / "lock") as free:
+            if not free:
+                raise Refused("Obchodník už běží")
+            self.load()
+            v = self.read()
+            self.s["halted"], self.s["peak"] = False, v.result
             self.save()
-        return held
-
-    def close_all(self, listed, marks, now):
-        """Zavře všechny pozice bota a zastaví ho."""
-        self.s["halted"] = True
-        self.save()
-        return self.step({}, listed, marks, now)
 
 
-# Příkazy --------------------------------------------------------------------------------------------------------------
+# Příkazy ------------------------------------------------------------------------------------------------------------
 def stored():
     try:
         import keyring
     except ImportError:
         return None, None
     return keyring.get_password(SERVICE, "key"), keyring.get_password(SERVICE, "secret")
+
+
+def dry(trader, now):
+    """Co by průchod poslal. Nic neposílá a stav obchodníka nemění."""
+    x, notes = trader.x, []
+    trader.load()
+    trader.save = lambda: None
+    if x.key:
+        v = trader.read()
+        halted = trader.guard(v)
+        try:
+            trader.clean(v)
+        except Refused as e:
+            notes.append(f"Nové obchody by se odmítly: {e}.")
+    else:
+        v, halted = View(), False
+        v.worth, v.base, v.own, v.market = trader.cap, trader.cap, {}, x.market()
+    weights, why = ({}, "ochrana před ztrátou") if halted else wanted(trader.bot, now)
+    if weights is None:
+        return v, [], notes + [f"Nic by se neposlalo: {why}."]
+    return v, plan(weights, v.base, v.own, v.market, x.instruments(), f"b97-{now:%y%m%d%H%M}-0"), notes + ([] if weights else [f"Vše by se zavřelo: {why}."])
 
 
 def main():
@@ -286,32 +459,27 @@ def main():
     if a.klic:
         import getpass, keyring
         key, secret = getpass.getpass("Veřejná část klíče (nevypisuje se): ").strip(), getpass.getpass("Soukromá část klíče (nevypisuje se): ").strip()
-        base64.b64decode(secret, validate=True)
+        try:
+            base64.b64decode(secret, validate=True)
+        except ValueError:
+            raise SystemExit("Soukromá část klíče není celá, nic se neuložilo.") from None
         p = Exchange(key, secret).permissions()
         if p.get("transfer") != "NO_ACCESS":
             raise SystemExit("Klíč smí převádět peníze, proto se neuložil. Vytvořte jiný, který to nemá povolené.")
         keyring.set_password(SERVICE, "key", key)
         keyring.set_password(SERVICE, "secret", secret)
-        print("Klíč je uložený v úložišti systému. Oprávnění k obchodování:", p.get("general"))
+        print("Klíč je uložený v úložišti systému. Obecný přístup:", p.get("general"))
         return
-    x = Exchange(*stored())
-    trader = Trader(x)
+    trader, now = Trader(Exchange(*stored())), datetime.now(timezone.utc)
     if a.kontrola:
-        base, held, worth = trader.check()
-        print(f"Účet {worth:.2f} USD, obchodovalo by se s {base:.2f} USD, pozic {len(held)}. Nic se neposlalo.")
+        print("Přístup klíče:", trader.x.permissions())
+    v, orders, notes = dry(trader, now)
+    print(f"Účet {v.worth:.2f} USD, obchodovaná částka {v.base:.2f} USD, vlastních pozic {len(v.own)}. Nic se neposílá.", *notes, sep="\n")
+    if a.kontrola:
         return
-    from bot94 import Binance
-    from kraken102 import RENAMED
-    now = datetime.now(timezone.utc)
-    listed, marks = x.instruments(), x.marks()
-    weights, left = translate(decision(BOT, now), listed, RENAMED, Binance().spot_bases())
-    base, held, worth = trader.check() if x.key else (CAP, {}, CAP)
-    orders = plan(weights, base, held, marks, listed, f"b97-{now:%Y%m%d}-0")
-    print(f"NANEČISTO, nic se neposílá. Účet {worth:.2f} USD, obchodovaná částka {base:.2f} USD, pokynů {len(orders)} za {sum(o['value'] for o in orders):.2f} USD.")
+    print(f"Pokynů {len(orders)} za {sum(o['value'] for o in orders):.2f} USD:")
     for o in orders:
         print(f"{'nákup ' if o['side'] == 'buy' else 'prodej'} {o['symbol'][3:-3]:10s} {o['size']:>12s} nejhůř za {o['limit']:>12s}  {o['value']:8.2f} USD{'  zmenšuje pozici' if o['reduce'] else ''}")
-    if left:
-        print("Kraken nenabízí:", ", ".join(left))
 
 
 if __name__ == "__main__":

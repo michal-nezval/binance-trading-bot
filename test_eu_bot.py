@@ -1,4 +1,4 @@
-import tempfile, unittest
+import json, tempfile, unittest
 from importlib.util import find_spec
 from pathlib import Path
 from types import SimpleNamespace
@@ -47,6 +47,15 @@ class LiveTest(unittest.TestCase):
         with mock.patch.object(b.Binance, "marks", lambda s: {"RUNEUSDT": 2.0}):
             self.assertAlmostEqual(live().book("RUNEUSDT")[0][0][0], 1.96)
 
+    def test_missing_or_suspended_book_waits(self):
+        a = live()
+        for reply in (None, dict(result="error"), dict(orderBook={})):
+            with mock.patch.object(u.e, "ask", lambda *q, **k: reply), self.assertRaises(OSError):
+                a.book("BTCUSDT")
+        a.quotes = {"PF_XBTUSD": dict(suspended=True)}
+        with mock.patch.object(u.e, "ask", answer(book=dict(bids=[[1, 1]], asks=[[2, 1]]))), self.assertRaises(OSError):
+            a.book("BTCUSDT")
+
     def test_funding_from_quotes_and_from_history_after_outage(self):
         a, hour = live(), NOW // HOUR * HOUR
         old = [dict(timestamp=pd.Timestamp(hour - k * HOUR, unit="ms", tz="UTC").isoformat(), relativeFundingRate=k * 1e-4) for k in (3, 2, 1)]
@@ -83,11 +92,21 @@ class PageTest(unittest.TestCase):
     def test_bot_writes_page(self):
         with tempfile.TemporaryDirectory() as box:
             bot = u.Bot.__new__(u.Bot)
-            bot.data, bot.report, bot.s, bot.stop = Path(box), Path(box), self.state(), .2
-            pd.DataFrame(dict(time=[NOW], equity=[103.0])).to_csv(Path(box) / "equity.csv", index=False)
+            bot.data, bot.report, bot.s, bot.stop, bot.meta, bot.api = Path(box), Path(box), self.state(), .2, dict(quarter="2022-01-01"), live()
+            (Path(box) / "equity.csv").write_text(f"time,equity\n{NOW - 600_000},101.0\n{NOW - 300_000}\n{NOW},103.0\n")
+            (Path(box) / "trades.csv").write_text(f"time,side,symbol,value\n{NOW},nák\n")
             with mock.patch.object(b.Bot, "write"):
                 bot.write()
-            self.assertIn("103,00 USD", (Path(box) / "portfolio.html").read_text(encoding="utf-8"))
+            text = (Path(box) / "portfolio.html").read_text(encoding="utf-8")
+            self.assertEqual(json.loads((Path(box) / "kontrakty.json").read_text())["1000PEPEUSDT"], "PF_PEPEUSD")
+        self.assertIn("103,00 USD", text)
+        self.assertIn("Model je starší než čtvrtletí", text)
+        self.assertNotRegex(text, r"\bnan\b")
+
+    def test_day_follows_czech_time(self):
+        at = [int(pd.Timestamp(t, tz="Europe/Prague").timestamp() * 1000) for t in ("2026-12-23 23:50", "2026-12-24 00:10", "2026-12-24 00:30")]
+        text = u.page(self.state(), pd.DataFrame(dict(time=at, equity=[100.0, 102.0, 103.0])), pd.DataFrame(columns=["time", "side", "symbol", "value"]), .2)
+        self.assertIn('Dnes <b class="u">+3,00</b>', text)
 
 
 if __name__ == "__main__":

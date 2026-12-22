@@ -21,8 +21,14 @@ def ask(url, **query):
     if not hasattr(LOCAL, "s"):
         LOCAL.s = requests.Session()
     for k in range(6):
-        with GATE:
-            r = LOCAL.s.get(url, params=query, timeout=30)
+        try:
+            with GATE:
+                r = LOCAL.s.get(url, params=query, timeout=30)
+        except requests.RequestException:
+            if k == 5:
+                raise
+            time.sleep(2 ** k)
+            continue
         if r.status_code in (400, 404):
             return None
         if r.ok:

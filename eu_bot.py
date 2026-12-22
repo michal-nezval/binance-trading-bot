@@ -3,9 +3,11 @@
     python eu_bot.py --once      jeden průchod
     python eu_bot.py --watch     trvalý provoz
     python eu_bot.py --status    portfolio a výsledky
+    python eu_bot.py --resume    obnovení po zastavení ochranou účtu
 
 Portfolio pro prohlížeč je v reports/bot97EU100/portfolio.html, samo se obnovuje.
 """
+import json
 from html import escape
 from types import SimpleNamespace
 import pandas as pd
@@ -26,7 +28,7 @@ class Live(b.Binance):
         """Jednou denně: co se dá na Krakenu obchodovat podle posledních 122 dní."""
         day = now // e.DAY * e.DAY
         if self.day != day:
-            names = list(super().contracts())
+            names = sorted(set(super().contracts()) | set(self.k.jobs if self.k else ()))     # minci zrušenou jen na Binance dál oceňuje Kraken
             self.k = e.Kraken(SimpleNamespace(first=pd.Timestamp(day, unit="ms"), end=pd.Timestamp(day, unit="ms"), spot=self.spot_bases(), rates=names, clock=day))
             self.day = day
 
@@ -64,7 +66,9 @@ class Live(b.Binance):
             price = super().marks()[s]
             return [(price * .98, 1e18)], [(price * 1.02, 1e18)]
         symbol, f = self.k.jobs[s]
-        x = e.ask(e.API + "orderbook", symbol=symbol)["orderBook"]
+        x = (e.ask(e.API + "orderbook", symbol=symbol) or {}).get("orderBook")
+        if not x or self.quotes.get(symbol, {}).get("suspended"):
+            raise OSError("s mincí se teď neobchoduje")         # ostatní se provedou, tahle počká na další průchod
         side = lambda rows, down: sorted(((float(p) * f, float(q) / f) for p, q in rows), reverse=down)
         return side(x["bids"], True), side(x["asks"], False)
 
@@ -116,10 +120,11 @@ def curve(at, value, start, width=900, height=220):
     return (f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="Vývoj hodnoty účtu"><line x1="8" x2="{width - 8}" y1="{line:.1f}" y2="{line:.1f}"/><path d="M' + "L".join(f"{a:.1f},{b:.1f}" for a, b in zip(x, y)) + f'"/></svg><div class="m r"><span>{clock(at[0])}</span><span>čára = začátek {num(start, 0)} USD</span><span>{clock(at[-1])}</span></div>')
 
 
-def page(s, equity, trades, stop):
-    """Portfolio jako stránka do prohlížeče."""
+def page(s, equity, trades, stop, note=""):
+    """Portfolio jako stránka do prohlížeče. Den se počítá podle českého času."""
     now, start = s["equity"], s["capital"]
-    today = equity[equity.time // e.DAY == equity.time.iloc[-1] // e.DAY]
+    date = pd.to_datetime(equity.time, unit="ms", utc=True).dt.tz_convert("Europe/Prague").dt.date
+    today = equity[date == date.iloc[-1]]
     before = equity[equity.time < today.time.iloc[0]].equity
     day = now - (before.iloc[-1] if len(before) else start)
     rows = sorted(((a.removesuffix("USDT"), q * s["marks"][a], (s["marks"][a] - s["entry"][a]) * q) for a, q in s["units"].items()), key=lambda r: -abs(r[1]))
@@ -128,6 +133,9 @@ def page(s, equity, trades, stop):
     last = "".join(f"<tr><td>{clock(t.time)}<td>{escape(t.side)}<td>{escape(t.symbol.removesuffix('USDT'))}<td>{num(t.value)}</tr>" for t in trades.iloc[::-1].head(40).itertuples())
     fall = 1 - now / s["peak"]
     halted = "<p class=d><b>Bot je zastavený ochranou účtu.</b></p>" if s["halted"] else ""
+    halted += f"<p class=d>{escape(note)}</p>" if note else ""
+    # Stránka sama pozná, že ji bot přestal přepisovat.
+    halted += f"<p class=d id=old hidden><b>Pozor, bot se od posledního stavu neozval.</b> Podrobnosti jsou v souboru chyba.txt.</p><script>if(Date.now()-{int(s['seen'])}>1200000)document.getElementById('old').hidden=false</script>"
     return (f'<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="refresh" content="60"><title>{num(now)} USD · bot {VERSION}</title><style>{STYLE}</style>'
             f'<h1>Virtuální bot {VERSION}</h1><div class="m">Stav {clock(s["seen"])}. Obchody nanečisto na skutečných cenách Krakenu.</div>{halted}<div class="v">{num(now)} USD</div>'
             f'<div>Dnes <b class="{color(day)}">{num(day, sign=True)}</b> · od začátku <b class="{color(now - start)}">{num(now - start, sign=True)} USD ({num((now / start - 1) * 100, sign=True)} %)</b> · pokles z maxima {num(fall * 100)} % (při {stop * 100:.0f} % vše zavře)</div>'
@@ -140,14 +148,18 @@ def page(s, equity, trades, stop):
 class Bot(b.Bot):
     def write(self):
         super().write()
-        read = lambda name: pd.read_csv(self.data / name, on_bad_lines="skip")
+        read = lambda name: pd.read_csv(self.data / name, on_bad_lines="skip").dropna()      # nedopsaný řádek po výpadku proudu
         trades = read("trades.csv") if (self.data / "trades.csv").exists() else pd.DataFrame(columns=["time", "side", "symbol", "value"])
+        old = pd.Timestamp(self.s["seen"], unit="ms") >= pd.Timestamp(self.meta["quarter"]) + pd.DateOffset(months=3)
         tmp = self.report / "portfolio.tmp"
-        tmp.write_text(page(self.s, read("equity.csv"), trades, self.stop), encoding="utf-8")
+        tmp.write_text(page(self.s, read("equity.csv"), trades, self.stop, "Model je starší než čtvrtletí, stáhněte nový příkazem git pull origin main." if old else ""), encoding="utf-8")
         tmp.replace(self.report / "portfolio.html")
+        names = self.data / "kontrakty.tmp"             # převod názvů pro obchod.py
+        names.write_text(json.dumps({s: k for s, (k, _) in self.api.k.jobs.items()}), encoding="utf-8")
+        names.replace(self.data / "kontrakty.json")
 
 
 if __name__ == "__main__":
     b.DATA, b.REPORT = b.ROOT / "data" / f"bot{VERSION}", b.ROOT / "reports" / f"bot{VERSION}"
-    b.SETTLE = 600_000                                  # deset minut po celé, aby se s botem 94 nepřetahoval o limit požadavků Binance
-    b.main(Live, VERSION, Bot)
+    b.SETTLE = 780_000                                  # třináct minut po celé, aby se s botem 94 nepřetahoval o limit požadavků Binance
+    b.main(Live, VERSION, Bot, __doc__)

@@ -107,6 +107,8 @@ class Kraken:
         return out
 
     def paid(self, s, start, end):
+        if s not in self.at:                                    # minci, kterou Kraken zrušil, vypořádá nejbližší obměna
+            return []
         j, out = self.at[s], []
         for i in range(max(self.i(start), 1), self.i(end) + 1):
             if i < len(self.rate) and np.isfinite(self.rate[i, j]) and start <= self.t0 + i * HOUR <= end:
@@ -119,7 +121,10 @@ class Kraken:
 
     def book(self, s):
         if s not in self.at:
-            raise OSError("mince není na Krakenu")
+            price = self.a.marks().get(s)
+            if not price:
+                raise OSError("mince není na Krakenu ani na Binance")
+            return [(price * .98, 1e18)], [(price * 1.02, 1e18)]
         i, j = self.i(), self.at[s]
         price, slip = self.bars[i, j, 0], self.slip(j)
         if not price > 0:
