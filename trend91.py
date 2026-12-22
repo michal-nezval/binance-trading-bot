@@ -299,4 +299,4 @@ def stats(r):
 def yearly(r):
     eq = pd.Series(r.equity, r.index)
     ends = eq.groupby(eq.index.year).last()
-    return (ends / ends.shift(fill_value=eq.iloc[0]) - 1).round(3).to_dict()
+    return (ends / ends.shift(fill_value=eq.iloc[0]) - 1).round(3).rename(index=str).to_dict()
