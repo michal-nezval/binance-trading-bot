@@ -38,7 +38,7 @@ Bod je setina procenta. Portfolio bota by na Krakenu stálo průměrně 4,8 bodu
 
 ## Než na Kraken pošlete peníze
 
-1. Projděte ověřením a dotazníkem a zkontrolujte, že se s českou adresou otevřou Futures. Smlouva má být s Payward Europe Digital Solutions (CY) Limited, licence CySEC 342/17.
+1. Dostupnost futures z Česka je ověřená přímo v účtu (22. prosince 2026). Zkontrolujte ještě, že smlouva je s Payward Europe Digital Solutions (CY) Limited, licence CySEC 342/17.
 2. Vytvořte klíč pro rozhraní futures s povoleným obchodováním a **zakázaným výběrem**. Klíč nikomu neposílejte ani nevkládejte do chatu.
 3. Používejte Kraken Pro, ne jednoduchou aplikaci. V té stojí obchod 0,25 % na každé straně.
 4. Nechte vypnutou sjednocenou peněženku, aby ztráta z futures nemohla sáhnout na ostatní peníze.
