@@ -108,14 +108,16 @@ py -3.13 -m venv .venv94
 První průchod hned otevře portfolio. Stálý provoz zařídí Plánovač Windows.
 
 ```powershell
-.\bot94_task.ps1 install
+powershell -ExecutionPolicy Bypass -File .\bot94_task.ps1 install
 ```
+
+Windows ve výchozím nastavení spouštění skriptů blokuje. Část `-ExecutionPolicy Bypass` to povolí jen pro tento jeden příkaz. Stejně se spouštějí i příkazy v tabulce.
 
 | Příkaz | Účinek |
 |---|---|
-| `.\bot94_task.ps1 status` | Stav úlohy |
-| `.\bot94_task.ps1 pause` | Zastaví bota po aktuálním cyklu |
-| `.\bot94_task.ps1 resume` | Znovu ho spustí |
+| `powershell -ExecutionPolicy Bypass -File .\bot94_task.ps1 status` | Stav úlohy |
+| `powershell -ExecutionPolicy Bypass -File .\bot94_task.ps1 pause` | Zastaví bota po aktuálním cyklu |
+| `powershell -ExecutionPolicy Bypass -File .\bot94_task.ps1 resume` | Znovu ho spustí |
 | `.\.venv94\Scripts\python.exe bot94.py --status` | Hodnota účtu, pozice, poslední dny a případná chyba |
 | `.\.venv94\Scripts\python.exe bot94.py --resume` | Obnoví bota zastaveného ochranou účtu. Nejdřív použijte `pause`, potom `resume`. |
 
