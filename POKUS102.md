@@ -37,6 +37,19 @@ Zkusili jsme dvě předem zapsané úpravy ([plán](PLAN103.md)), výběr jen na
 
 **Neprošla žádná**, roky 2025 a 2026 se proto neotevřely. Společné učení pomohlo i tady, rok 2023 ale zůstal ve ztrátě. Hlavní hypotéza, že pomůže řadit mince jen uvnitř dostupného výběru, se nepotvrdila. Porovnání s celým trhem je naopak užitečné. Úzký výběr tedy nespraví drobná úprava bota, chtělo by to jiný zdroj zisku. Výpočet je v `uzky103.py`.
 
+## Pomohly by jiné burzy?
+
+Kolik z portfolia verze 94 (100 mincí k 21. prosinci 2026) nabízejí burzy dostupné v EU, podle veřejných seznamů z 22. prosince 2026:
+
+| Burza | Kryptoměnových kontraktů | Mincí z portfolia 94 | Podíl expozice |
+|---|---:|---:|---:|
+| Kraken | asi 150 | 72 | 87 % |
+| OKX, X-Perp | 171 | 74 | 87 % |
+| Coinbase | 24 | 23 | 36 % |
+| Všechny tři dohromady | | 78 | 90 % |
+
+Spojení burz tedy přidá jen šest mincí. OKX má navíc málo obchodů: denní obrat nad 100 000 USD mělo 56 kontraktů ze 171, nad milion 21. X-Perpy běží teprve od dubna 2026, takže je na historii nejde ověřit. U Coinbase jde o veřejný seznam její regulované burzy, nabídka pro EU se může lišit. Binance podle [přehledů z druhé ruky](https://www.zyphe.com/resources/news/binance-mica-licence-eu-lockout-july-2026) od 1. července 2026 v EU nové obchody nepřijímá.
+
 ## Podmínky pro obyvatele EU
 
 Kraken nabízí deriváty klientům v EHP přes společnost Payward Europe Digital Solutions (CY) Limited s licencí CySEC 342/17. Vyžaduje ověření účtu a dotazník vhodnosti ([stránka Krakenu, 11. prosince 2026](https://support.kraken.com/gb/articles/derivatives-offerings-for-eea-clients)). Evropský regulátor ESMA v únoru 2026 uvedl, že perpetualy pravděpodobně spadají pod pravidla pro CFD, tedy s omezenou pákou pro drobné klienty ([shrnutí CMS](https://cms.law/en/int/regulatory-news/esma-statement-on-identifying-derivatives-within-the-scope-of-the-national-product-intervention-measures-on-cfds)). Dostupnost přímo v Česku jsme neověřili. OKX má v EHP podobný produkt X-Perps, jeho nabídku mincí jsme nezkoumali.
