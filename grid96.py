@@ -62,12 +62,9 @@ class Grid:
         """Čistý výnos po krocích. Řádek NaN znamená, že se v tom kroku neobchoduje a drží se jednotky. `heavy` označí obchody s dvojnásobným skluzem."""
         h = np.arange(len(w)) * step + market.delay
         h = h[h + step < self.hours]
-        price = self.fill[h]
-        ret = np.zeros_like(price)
-        ret[:-1] = price[1:] / price[:-1] - 1
+        ret = self.fill[h + step] / self.fill[h] - 1
         ret = np.where(np.isfinite(ret), ret, 0)
-        pay = np.zeros_like(price)
-        pay[:-1] = self.paid[h[1:] + 1] - self.paid[h[:-1] + 1]  # platby po hodině plnění až do hodiny dalšího plnění včetně
+        pay = self.paid[h + step + 1] - self.paid[h + 1]        # platby po hodině plnění až do hodiny dalšího plnění včetně
         n = len(h)
         gross, fund, cost, turn = (np.zeros(n) for _ in range(4))
         held = np.zeros(w.shape[1])
@@ -79,7 +76,9 @@ class Grid:
             held = goal * (1 + ret[k]) / (1 + gross[k])
         e = pd.DataFrame(dict(gross=gross, fund=fund, cost=cost, turnover=turn), self.at(step)[:n])
         e["net"] = e["gross"] + e.fund - e.cost
-        return e.groupby(e.index.floor("D")).sum()[first:].iloc[:-2]
+        day = e.index.floor("D")
+        whole = day.value_counts().reindex(day.unique()) == 24 // step      # neúplný poslední den se nepočítá
+        return e.groupby(day).sum()[whole.to_numpy()][first:]
 
     def measure(self, w, step=6, first="2021-01-02", markets=x.MARKETS, heavy=None):
         rows, base = [], self.spread(self.lab.base, step)
