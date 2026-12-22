@@ -373,6 +373,19 @@ class BotTest(unittest.TestCase):
         self.assertEqual(b.sweep([(10., 1.), (11., 1.)], 1.5), (1.5, (10 + 5.5) / 1.5))
         self.assertEqual(b.sweep([(10., 1.)], 5.)[0], 1.)
 
+    def test_double_positions(self):
+        one = self.bot.step()
+        api = Fake()
+        two = b.Bot(api, Path(self.box.name) / "data2", Path(self.box.name) / "report2", "94x2")
+        s = two.step()
+        gross = lambda q: sum(abs(u) * q["marks"][a] for a, u in q["units"].items()) / q["equity"]
+        self.assertAlmostEqual(gross(s) / gross(one), 2, 1)
+        self.assertAlmostEqual(two.stop, 2 * b.STOP)
+        s["cash"] -= 2500                                   # propad 25 % ještě ochranu nespustí
+        two.save()
+        api.clock += b.HOUR
+        self.assertFalse(two.step()["halted"])
+
     def test_model_hash_guards(self):
         file = b.newest(self.bot.models, START)
         meta, m = b.models(file, [40, 60, 80, 100])

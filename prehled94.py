@@ -1,0 +1,112 @@
+"""Přehled všech virtuálních účtů pro úvodní stránku větve ucet94: tabulka a graf.
+
+    python prehled94.py ucet94
+"""
+import json, sys
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from hodnoceni94 import account
+
+# Pořadí i barvy jsou pevné, aby účet neměnil barvu podle toho, které další zrovna existují.
+LINES = {"94": ("hlavní verze", "#257de0", "#338ced"), "94x2": ("94 s dvojnásobnými pozicemi", "#f47230", "#e76624"), "93": ("kontrolní, bez zajištění trhu", "#00b894", "#00a888"),
+         "97": ("vyzyvatel, učí se z více dat", "#f2a600", "#d28e05"), "99": ("vyzyvatel, navíc nové kontrakty", "#ee7fac", "#e24d8b")}
+START = 10_000.0
+
+
+def number(v, digits=2):
+    return f"{v:,.{digits}f}".replace(",", "\u00a0").replace(".", ",").replace("-", "−")
+
+
+def date(d):
+    return f"{d.day}. {d.month}. {d.year}"
+
+
+def percent(v):
+    return ("+" if v > 0 else "") + number(v * 100) + "\u00a0%"
+
+
+def load(box):
+    """{verze: (denní hodnota, všechna ocenění, počet obchodů, otevřené pozice)}"""
+    out = {}
+    for name in LINES:
+        folder = Path(box) / name
+        if (folder / "state.json").exists() and (folder / "equity.csv").exists():
+            state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
+            daily, _, raw = account(folder)
+            out[name] = daily, raw, state["trades"], len(state["units"])
+    return out
+
+
+def ticks(low, high, count=4):
+    step = 10 ** np.floor(np.log10((high - low) / count))
+    step = next(step * k for k in (1, 2, 2.5, 5, 10) if (high - low) / (step * k) <= count)
+    return np.arange(np.floor(low / step), np.ceil(high / step) + 1) * step
+
+
+def chart(data, width=720, height=360):
+    """Změna hodnoty od začátku v procentech. Barvy se řídí světlým nebo tmavým režimem zařízení."""
+    first = min(d[0].index[0] for d in data.values()) - pd.Timedelta(days=1)
+    curves = {k: pd.concat([pd.Series([0.0], [first]), (d[0] / START - 1) * 100]) for k, d in data.items()}
+    marks = ticks(min(c.min() for c in curves.values()), max(max(c.max() for c in curves.values()), .1))
+    left, right, top, bottom = 58, width - 16, 62, height - 34
+    last = max(c.index[-1] for c in curves.values())
+    x = lambda d: left + (d - first) / (last - first) * (right - left)
+    y = lambda v: bottom - (v - marks[0]) / (marks[-1] - marks[0]) * (bottom - top)
+    css = "".join(f".s{i}{{stroke:{a[1]}}}" for i, a in enumerate(LINES.values()))
+    dark = "".join(f".s{i}{{stroke:{a[2]}}}" for i, a in enumerate(LINES.values()))
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-label="Vývoj virtuálních účtů v procentech od začátku">',
+           f"<style>text{{font:15px system-ui,sans-serif;fill:#666}}.b{{fill:#fff}}.g{{stroke:#e7e7e7}}.z{{stroke:#c2c2c2}}path,.k{{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}}.main{{stroke-width:3.5}}{css}"
+           f"@media(prefers-color-scheme:dark){{text{{fill:#9c9c9c}}.b{{fill:#191919}}.g{{stroke:#303030}}.z{{stroke:#474747}}{dark}}}</style>", f'<rect class="b" width="{width}" height="{height}" rx="8"/>']
+    spot = 16
+    for i, name in enumerate(LINES):                        # legenda
+        if name in curves:
+            out.append(f'<line class="k s{i}{" main" if name == "94" else ""}" x1="{spot}" x2="{spot + 22}" y1="26" y2="26"/><text x="{spot + 29}" y="31">{name}</text>')
+            spot += 48 + 9 * len(name) + 12
+    for v in marks:
+        out.append(f'<line class="{"z" if abs(v) < 1e-9 else "g"}" x1="{left}" x2="{right}" y1="{y(v):.1f}" y2="{y(v):.1f}"/><text x="{left - 8}" y="{y(v) + 5:.1f}" text-anchor="end">{number(v, 0 if marks[1] - marks[0] >= 1 else 1)} %</text>')
+    out.append(f'<text x="{left}" y="{height - 10}">{date(first + pd.Timedelta(days=1))}</text><text x="{right}" y="{height - 10}" text-anchor="end">{date(last)}</text>')
+    for i, name in reversed(list(enumerate(LINES))):        # hlavní verze nahoře
+        if name in curves:
+            out.append(f'<path class="s{i}{" main" if name == "94" else ""}" d="M' + "L".join(f"{x(d):.1f},{y(v):.1f}" for d, v in curves[name].items()) + '"/>')
+    return "\n".join(out + ["</svg>"]) + "\n"
+
+
+def page(data):
+    main = data["94"]
+    day, days = main[0].index[-1], len(main[0])
+    out = ["# Virtuální účty bota", "", f"Stav na konci dne {date(day)}, {days}. den zkoušky. Každý účet začal s 10 000 USDT. Žádné skutečné obchody.", ""]
+    if days > 1:
+        out += ["![Vývoj účtů](vyvoj.svg)", ""]
+    out += ["| Účet | Hodnota | Výsledek | Největší propad | Obchodů |", "|---|---:|---:|---:|---:|"]
+    for name, (daily, raw, trades, _) in data.items():
+        path = np.concatenate([[START], raw.equity.to_numpy()])
+        fall = (1 - path / np.maximum.accumulate(path)).max()
+        label = f"**[{name}]({name}/stav.md)**" if name == "94" else f"[{name}]({name}/stav.md)"
+        out.append(f"| {label}, {LINES[name][0]} | {number(daily.iloc[-1])} | {percent(daily.iloc[-1] / START - 1)} | {number(fall * 100)} % | {number(trades, 0)} |")
+    btc = main[1].btc
+    out += [f"| Držení BTC pro srovnání | {number(START * btc.iloc[-1] / btc.iloc[0])} | {percent(btc.iloc[-1] / btc.iloc[0] - 1)} | | |", ""]
+    late = [k for k, d in data.items() if d[0].index[-1] < day]
+    if late:
+        out += ["**Pozor:** účet " + ", ".join(late) + " má zpoždění proti hlavní verzi.", ""]
+    same = [k for k, d in data.items() if k != "94" and len(d[0]) == days and np.allclose(d[0], main[0])]
+    if same:
+        out += ["Účet " + ", ".join(same) + " je zatím shodný s 94, jeho čára se v grafu kryje s hlavní verzí.", ""]
+    out += ["První měsíce ukazují hlavně náhodu. Hodnotí se 23. června a 23. prosince 2027 podle předem zapsaných podmínek.", ""]
+    return "\n".join(out)
+
+
+def main():
+    box = Path(sys.argv[1])
+    data = load(box)
+    if "94" not in data:
+        print("Účet ještě nemá první den.")
+        return
+    if len(data["94"][0]) > 1:
+        (box / "vyvoj.svg").write_text(chart(data), encoding="utf-8")
+    (box / "README.md").write_text(page(data), encoding="utf-8")
+    print("přehled", ", ".join(data))
+
+
+if __name__ == "__main__":
+    main()

@@ -81,6 +81,19 @@ Souběžná řada studií až po číslo 164 obchoduje odrazy po prudkých propa
 
 Pokusy 95 až 101 zkusily dalších 92 variant: nové údaje, levnější provedení, jiné učení, jiné portfolio, častější obchodování a devět samostatných zdrojů zisku. Verzi 94 prokazatelně nepřekonala žádná. Vyzyvatelé 97 a 99 mají vlastní virtuální účty. Podrobnosti jsou v [POKUS95.md](POKUS95.md) a [POKUS99.md](POKUS99.md).
 
+### Vyšší výnos za vyšší riziko
+
+Větší pozice bota nezlepší, jen zesílí zisky i ztráty. Přehrání po hodinách, skluz 0,05 %, v závorce skluz 0,15 %:
+
+| Násobek pozic | 2025 a 2026 ročně | Propad 2025 a 2026 | Propad 2021 až 2024 | Nejhorší měsíc od roku 2021 |
+|---|---:|---:|---:|---:|
+| 1× (verze 94) | 16,0 % (11,9 %) | 6,2 % (8,2 %) | 9,6 % (10,7 %) | −5,6 % |
+| 1,5× | 24,5 % (17,7 %) | 9,4 % (12,4 %) | 14,1 % (15,8 %) | −8,1 % |
+| 2× (účet 94x2) | 33,1 % (23,4 %) | 12,6 % (16,8 %) | 18,1 % (20,4 %) | −10,7 % |
+| 3× | 52,0 % (35,1 %) | 17,8 % (24,3 %) | 26,3 % (29,9 %) | −15,9 % |
+
+Ochrana účtu se u dvojnásobných pozic posouvá z 20 na 40 %, jinak by ji spustil i výkyv, který se v minulosti stal. Přehrání nezná likvidaci ani nucené snižování pozic burzou. Pravidla účtu 94x2 jsou v [plan94x2.json](plan94x2.json), tabulku počítá `riziko94.py`.
+
 ## Nezávislá kontrola
 
 Kontrola proběhla dvakrát, nejdřív u verze 93 a potom u verze 94. Recenzenti pracovali odděleně a každý nález se další snažil vyvrátit.
@@ -96,7 +109,7 @@ Kontrola proběhla dvakrát, nejdřív u verze 93 a potom u verze 94. Recenzenti
 
 ### V cloudu, bez vlastního počítače
 
-`forward94.py` vede podle denního archivu Binance účet verze 94, kontrolní účet verze 93 a účty vyzyvatelů 97 a 99. Chyba vedlejšího účtu hlavní nezastaví. Má asi den zpoždění, jinak používá stejný kód. Sazby financování běžného měsíce odhaduje, dokud Binance nezveřejní skutečné. Když se archiv opozdí, účet počká a dny doplní. Soubor `.github/workflows/ucet94.yml` ho spouští dvakrát denně v GitHub Actions. Začne fungovat po sloučení do hlavní větve `main`. Výsledky se ukládají do větve `ucet94`, jejíž úvodní stránka ukazuje stav účtu. Repozitář je veřejný, výsledky proto uvidí každý. Workflow samo obnovuje plánované spouštění, které GitHub u nečinných veřejných repozitářů po 60 dnech vypíná. Na GitHubu jsme ho zatím nespustili, jednou měsíčně proto zkontrolujte datum posledního stavu.
+`forward94.py` vede podle denního archivu Binance účet verze 94, kontrolní účet verze 93, účty vyzyvatelů 97 a 99 a účet 94x2 s dvojnásobnými pozicemi. Chyba vedlejšího účtu hlavní nezastaví. Má asi den zpoždění, jinak používá stejný kód. Sazby financování běžného měsíce odhaduje, dokud Binance nezveřejní skutečné. Když se archiv opozdí, účet počká a dny doplní. Soubor `.github/workflows/ucet94.yml` ho spouští dvakrát denně v GitHub Actions. Začne fungovat po sloučení do hlavní větve `main`. Výsledky se ukládají do větve `ucet94`. Její úvodní stránka ukazuje tabulku a graf všech účtů (`prehled94.py`). Repozitář je veřejný, výsledky proto uvidí každý. Workflow samo obnovuje plánované spouštění, které GitHub u nečinných veřejných repozitářů po 60 dnech vypíná. Na GitHubu jsme ho zatím nespustili, jednou měsíčně proto zkontrolujte datum posledního stavu.
 
 ### Ve Windows na živých cenách
 

@@ -1,0 +1,8 @@
+{
+  "zapsano": "2026-12-22, pred prvnim rozhodnutim uctu",
+  "verze": "94x2 = verze 94 s vahami vynasobenymi dvema, hruba expozice nejvyse 2, limit na menu 10 %",
+  "ochrana": "zavreni vseho pri propadu 40 % misto 20 %",
+  "ucel": "ukazat vyssi riziko, ne lepsi signal; verzi 94 nenahrazuje podle vynosu",
+  "prehrani_po_hodinach": {"2021_2024": {"rocne": 0.582, "propad": 0.181}, "2025_2026": {"rocne": 0.331, "propad": 0.126}, "2025_2026_skluz_0_15": {"rocne": 0.234, "propad": 0.168}},
+  "nezname": "prehrani nezna likvidaci ani nucene snizovani pozic burzou; pri expozici do 2 je likvidace daleko, ale ne nemozna"
+}

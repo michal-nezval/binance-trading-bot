@@ -16,7 +16,9 @@ ROOT = Path(__file__).resolve().parent
 DATA, REPORT, MODELS = ROOT / "data" / "bot94", ROOT / "reports" / "bot94", ROOT / "models94"
 # Pravidla a modely verzí. Verze 93 používá z modelů 94 jen koš 60 měn, 97 má jeden model pro všechny koše.
 VERSIONS = {"94": ("plan94.json", MODELS), "93": ("plan93.json", MODELS), "97": ("plan97-nova.json", ROOT / "models97"),
-            "99": ("plan94.json", MODELS)}      # 94 a k ní dvě třetiny složky nově zalistovaných kontraktů (nove99.py)
+            "99": ("plan94.json", MODELS),      # 94 a k ní dvě třetiny složky nově zalistovaných kontraktů (nove99.py)
+            "94x2": ("plan94.json", MODELS)}    # 94 s dvojnásobnými pozicemi, tedy i dvojnásobným rizikem
+SCALE = {"94x2": 2.0}
 DAY, HOUR = 86_400_000, 3_600_000
 CAPITAL, FEE = 10_000.0, .0005
 BAND, MINIMUM = .001, 10.0      # změna aspoň 0,1 % účtu a 10 USDT
@@ -233,6 +235,8 @@ class Bot:
         self.file = self.data / "state.json"
         self.s = self.load()
         self.version, (plan, self.models) = version, VERSIONS[version]
+        self.scale = SCALE.get(version, 1.0)
+        self.stop = STOP * self.scale                   # větší pozice kolísají víc, ochrana se posouvá stejně
         self.mark, self.meta, self.boosters = None, None, None
         self.plan = json.loads((ROOT / plan).read_text(encoding="utf-8"))["hlavni"]
 
@@ -318,7 +322,7 @@ class Bot:
         s["peak"] = max(s["peak"], s["equity"])
         day = now // DAY * DAY
         ready = now % HOUR >= SETTLE                    # nejdřív financování za držené pozice, teprve potom obchody
-        if ready and (s["halted"] or s["equity"] < s["peak"] * (1 - STOP)):
+        if ready and (s["halted"] or s["equity"] < s["peak"] * (1 - self.stop)):
             if not s["halted"]:
                 s["halted"], s["retry"] = True, {}
                 self.save()                             # zastavení platí, i kdyby zavírání selhalo
@@ -384,6 +388,7 @@ class Bot:
             born = {a: c["onboard"] for a, c in contracts.items()}
             new = nove99.young(p, day, born, self.api.turnover(), marks, self.s.setdefault("mladi", {}))
             w = nove99.together(w[None], dict(w=new[None]))[0]
+        w = w * self.scale
         goal = {a: float(v) for a, v in zip(p.symbols, w) if abs(v) > 1e-9}
         # Záznam rozhodnutí vzniká před plněním, aby se nedal zpětně upravit podle výsledku.
         text = json.dumps(dict(time=now, day=stamp(day), model=self.meta["quarter"], delay_minutes=round((now - day) / 60000, 1),
@@ -483,7 +488,7 @@ class Bot:
                f"| Obchodů | {s['trades']} |", f"| Poplatky | {num(-s['fees'])} USDT |", f"| Skluz proti středu knihy | {num(-s['slippage'])} USDT, průměr {num(slip)} bp |",
                f"| Financování | {num(s['funding'])} USDT |", f"| Model | čtvrtletí od {self.meta['quarter']} |", ""]
         if s["halted"]:
-            out += ["**Bot je zastavený ochranou účtu (propad 20 %).** Obnoví ho jen člověk.", ""]
+            out += [f"**Bot je zastavený ochranou účtu (propad {self.stop:.0%}).** Obnoví ho jen člověk.", ""]
         if pd.Timestamp(stamp(s["seen"])) >= pd.Timestamp(self.meta["quarter"]) + pd.DateOffset(months=3):
             out += ["**Model je starší než čtvrtletí.** Spusťte doučení podle BOT94.md.", ""]
         out += ["Test na nových datech začal spuštěním. Do nasbírání několika měsíců výsledků jde o pozorování, nikoli o důkaz výnosnosti.", "",
