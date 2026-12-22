@@ -240,6 +240,8 @@ class Bot:
         elif s["last_day"] != day and now - day >= SETTLE:
             self.decide(now, day, marks)
         s["equity"] = self.value()
+        if not np.isfinite(s["equity"]) or s["equity"] <= 0:
+            raise ValueError("Neplatné ocenění účtu, průchod se nezapíše")
         s["seen"] = now
         self.append("equity.csv", dict(time=now, utc=stamp(now), equity=round(s["equity"], 4), btc=marks["BTCUSDT"],
                                        gross=round(sum(abs(q) * s["marks"][a] for a, q in s["units"].items()) / s["equity"], 4),

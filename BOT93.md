@@ -48,6 +48,17 @@ Binance v roce 2026 přidala perpetualy na akcie, indexy a komodity (GOOGL, SPY,
 
 Živý kód jsme spustili den po dni nad archivem za 42 dní od 10. října 2026. Skončil na 10 146,70 USDT, výzkumný výpočet na 10 134,56. Váhy portfolia měly korelaci 0,996.
 
+### První data, která nikdo neviděl
+
+Prosinec 2026 nepoužil výzkum ani oprava koše. Zmrazeného bota jsme na něj pustili až po uložení pravidel do Gitu, od 1. do 20. prosince.
+
+| Účet 10 000 USDT | Výsledek | Propad | Bez tří nejlepších dní | Obchody | BTC |
+|---|---:|---:|---:|---:|---:|
+| Skluz 0,05 % | +2,6 % | 1,8 % | +0,1 % | 860 za 20 dní | −22,1 % |
+| Skluz 0,15 % | +2,3 % | 2,0 % | −0,1 % | 863 za 20 dní | −22,1 % |
+
+Dvacet dní je málo. V letech 2025 a 2026 skončilo v zisku 66 % podobně dlouhých období a trh navíc klesal, což botovi vyhovuje. Sazby financování za prosinec ještě nejsou v archivu, `december93.py` je počítá z prémiového indexu. Na listopadu měl tento odhad se skutečností korelaci 0,89. První běh skončil neplatnou hodnotou, protože v archivu za 21. prosince chybělo 11 kontraktů. Období jsme proto zkrátili o tento den, pravidla zůstala.
+
 ## Co nevyšlo
 
 | Pokus | Myšlenka | Vývoj | Kontrola 2025 a 2026 |
@@ -121,3 +132,4 @@ Jeden dobrý ani špatný měsíc nic nedokazuje. Historicky skončil ztrátou z
 | `crypto93.py`, `robust93.py` | Verze po opravě koše a zkoušky odolnosti |
 | `replay93.py --crypto` | Přehrání účtu po hodinách |
 | `verify93.py` | Živý kód nad archivem proti výzkumu |
+| `december93.py` | Zmrazený bot na prosinci 2026 |

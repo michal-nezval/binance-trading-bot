@@ -153,6 +153,17 @@ class BotTest(unittest.TestCase):
         s = self.bot.step()
         self.assertLess(sum(abs(q) * s["marks"][a] for a, q in s["units"].items()), .1 * b.CAPITAL)
 
+    def test_invalid_price_never_reaches_saved_state(self):
+        self.bot.step()
+        before = (Path(self.box.name) / "data" / "state.json").read_text()
+        a = next(iter(self.bot.s["units"]))
+        real = self.api.marks
+        self.api.marks = lambda: real() | {a: float("nan")}
+        self.api.clock += b.HOUR
+        with self.assertRaises(ValueError):
+            self.bot.step()
+        self.assertEqual((Path(self.box.name) / "data" / "state.json").read_text(), before)
+
     def test_blocked_location_is_reported_without_retries(self):
         calls = []
         api = b.Binance()

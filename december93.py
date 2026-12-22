@@ -2,7 +2,7 @@
 
     python december93.py --download   denní archivy cen a prémiového indexu
     python december93.py --check      přesnost odhadu financování na listopadu (skutečné sazby jsou známé)
-    python december93.py --open       běh bota od 1. do 21. prosince
+    python december93.py --open       běh bota od 1. do 20. prosince
 
 Měsíční archiv sazeb za prosinec ještě nevyšel. Sazby se proto počítají podle vzorce Binance z minutového prémiového indexu:
 F = [P + clamp(I - P, -0,05 %, 0,05 %)] / (8 / N), P je průměr vážený časem, I = 0,01 %, N je počet hodin mezi platbami.
@@ -20,7 +20,8 @@ from panel92 import spot_name
 import hashlib
 
 BOX = t.ROOT / "december"
-FIRST, LAST = pd.Timestamp("2026-12-01"), pd.Timestamp("2026-12-22")
+# Archiv za 21. prosince byl při otevření neúplný (11 kontraktů bez souboru), proto končíme posledním úplným dnem.
+FIRST, LAST = pd.Timestamp("2026-12-01"), pd.Timestamp("2026-12-21")
 HOUR = b.HOUR
 ms = lambda d: int(pd.Timestamp(d).tz_localize("UTC").timestamp() * 1000)
 
