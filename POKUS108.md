@@ -26,4 +26,10 @@ Přesnost je pořadová korelace předpovědi s výnosem následujícího dne v 
 
 ## Jak se to dělalo
 
-Pět modelů připravilo pět výzkumníků, kteří výsledek účtu neviděli. Nastavení volili jen na datech do konce roku 2020. Každý model se učil dopředu každého půl roku a u každého prošla zkouška, že budoucí data nemění dřívější předpovědi. Způsob složení byl uložený dřív než první výsledek. Zařadily se všechny modely bez ohledu na úspěch.
+Pět modelů připravilo pět výzkumníků, kteří výsledek účtu neviděli. Nastavení volili jen na datech do konce roku 2020. Každý model se učil dopředu každého půl roku a u každého prošla zkouška, že budoucí data nemění dřívější předpovědi. Zkoušelo se vždy jedno z osmi přeučení. Způsob složení byl uložený dřív než první výsledek. Zařadily se všechny modely bez ohledu na úspěch.
+
+## Meze
+
+- Rok 2020 je na volbu nastavení krátký a neklidný. Rozdíly mezi zkoušenými variantami sítí byly většinou v mezích náhody, lepší nastavení tedy může existovat.
+- Nové modely se přeučovaly každého půl roku, stromy každé čtvrtletí. Část jejich zaostávání může být z toho.
+- Síť s pamětí ve čtyřech posledních přeučeních narazila na předem daný strop délky učení. „Paměť“ je v ní čtení posledních 60 dní konvolucí, která na roce 2020 vyšla lépe než rekurentní síť.
