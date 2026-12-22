@@ -18,12 +18,14 @@ DATA, REPORT, MODELS = ROOT / "data" / "bot94", ROOT / "reports" / "bot94", ROOT
 VERSIONS = {"94": ("plan94.json", MODELS), "93": ("plan93.json", MODELS), "97": ("plan97-nova.json", ROOT / "models97"),
             "99": ("plan94.json", MODELS),      # 94 a k ní dvě třetiny složky nově zalistovaných kontraktů (nove99.py)
             "94x2": ("plan94.json", MODELS),    # 94 s dvojnásobnými pozicemi, tedy i dvojnásobným rizikem
-            "97EU": ("plan97-nova.json", ROOT / "models97")}    # 97 na cenách a výběru Krakenu (eu105.py)
+            "97EU": ("plan97-nova.json", ROOT / "models97"),    # 97 na cenách a výběru Krakenu (eu105.py)
+            "97EU100": ("plan97-nova.json", ROOT / "models97")} # totéž se 100 USD
 DAY, HOUR = 86_400_000, 3_600_000
 CAPITAL, FEE = 10_000.0, .0005
 BAND, MINIMUM = .001, 10.0      # změna aspoň 0,1 % účtu a 10 USDT
 STOP = .20                      # propad účtu, při kterém bot vše uzavře a čeká na člověka
-RISK = {"94x2": (2.0, 2 * STOP), "97EU": (1.5, STOP)}           # násobek pozic a propad, při kterém se vše zavře
+RISK = {"94x2": (2.0, 2 * STOP), "97EU": (1.5, STOP), "97EU100": (1.5, STOP)}      # násobek pozic a propad, při kterém se vše zavře
+SMALL = {"97EU100": 100.0}      # počáteční kapitál, pokud není CAPITAL
 CANDIDATES, HISTORY = 260, 200
 SETTLE = 120_000                # první dvě minuty hodiny počkat na zveřejnění sazby financování
 SCALES = ("1000000", "1000", "1M")
@@ -225,8 +227,8 @@ def sweep(levels, qty):
     return done, value / done if done > 0 else 0.0
 
 
-def fresh(now):
-    return dict(version=1, start=now, cash=CAPITAL, units={}, peak=CAPITAL, equity=CAPITAL, last_day=None, funded=now, halted=False,
+def fresh(now, capital=CAPITAL):
+    return dict(version=1, start=now, capital=capital, cash=capital, units={}, peak=capital, equity=capital, last_day=None, funded=now, halted=False,
                 fees=0.0, funding=0.0, slippage=0.0, trades=0, btc=None, marks={}, entry={})
 
 
@@ -313,7 +315,7 @@ class Bot:
         now = self.api.now()
         self.refresh(now)
         if self.s is None:
-            self.s = fresh(now)
+            self.s = fresh(now, SMALL.get(self.version, CAPITAL))
         s = self.s
         marks = {a: v for a, v in self.api.marks().items() if v > 0}
         s["marks"] = {a: marks.get(a) or s["marks"][a] for a in s["units"]}
@@ -385,7 +387,7 @@ class Bot:
     def decide(self, now, day, marks):
         contracts, spots = self.api.contracts(), self.api.spot_bases()
         p = panel(self.api, day, contracts, spots, self.s["units"], self.meta.get("born"))
-        w = targets(p, self.plan, self.boosters, self.api.allow(p.symbols, day) if self.version == "97EU" else None)
+        w = targets(p, self.plan, self.boosters, self.api.allow(p.symbols, day) if self.version.startswith("97EU") else None)
         if self.version == "99":
             import nove99
             born = {a: c["onboard"] for a, c in contracts.items()}
@@ -429,7 +431,7 @@ class Bot:
             want = goal.get(a, 0.0) * value / mark
             step = contracts[a]["step"]
             change = want - held
-            limit = max(BAND * value, MINIMUM, contracts[a]["minimum"])
+            limit = max(BAND * value, MINIMUM * s.get("capital", CAPITAL) / CAPITAL, contracts[a]["minimum"])
             closing = want == 0
             if not closing and abs(change) * mark < limit:
                 continue
@@ -478,15 +480,16 @@ class Bot:
     def write(self):
         """Přehled pro člověka."""
         s = self.s
+        capital = s.get("capital", CAPITAL)
         e = pd.read_csv(self.data / "equity.csv", on_bad_lines="skip")
         daily = e.assign(day=e.utc.str[:10]).groupby("day").equity.last()
-        down = 1 - e.equity / e.equity.cummax().clip(lower=CAPITAL)
+        down = 1 - e.equity / e.equity.cummax().clip(lower=capital)
         t = pd.read_csv(self.data / "trades.csv", on_bad_lines="skip") if (self.data / "trades.csv").exists() else pd.DataFrame(columns=["value", "slip_bp", "utc"])
         slip = (t.slip_bp * t.value).sum() / t.value.sum() if len(t) else 0
         rows = sorted(((a, q * s["marks"][a], (s["marks"][a] - s["entry"][a]) * q) for a, q in s["units"].items()), key=lambda v: -v[1])
         num = lambda v, k=2: f"{v:,.{k}f}".replace(",", " ").replace(".", ",")
         out = [f"# Virtuální bot {self.version}", "", f"Stav k {stamp(s['seen'])} UTC. Běží od {stamp(s['start'])} UTC. Žádné skutečné pokyny ani klíče.", "",
-               "| | |", "|---|---:|", f"| Hodnota účtu | {num(s['equity'])} USDT |", f"| Výsledek od začátku | {num((s['equity'] / CAPITAL - 1) * 100)} % |",
+               "| | |", "|---|---:|", f"| Hodnota účtu | {num(s['equity'])} USDT |", f"| Výsledek od začátku | {num((s['equity'] / capital - 1) * 100)} % |",
                f"| Největší propad | {num(down.max() * 100)} % |", f"| Držení BTC za stejnou dobu | {num((e.btc.iloc[-1] / s['btc'] - 1) * 100)} % |",
                f"| Obchodů | {s['trades']} |", f"| Poplatky | {num(-s['fees'])} USDT |", f"| Skluz proti středu knihy | {num(-s['slippage'])} USDT, průměr {num(slip)} bp |",
                f"| Financování | {num(s['funding'])} USDT |", f"| Model | čtvrtletí od {self.meta['quarter']} |", ""]
@@ -496,7 +499,7 @@ class Bot:
             out += ["**Model je starší než čtvrtletí.** Spusťte doučení podle BOT94.md.", ""]
         out += ["Test na nových datech začal spuštěním. Do nasbírání několika měsíců výsledků jde o pozorování, nikoli o důkaz výnosnosti.", "",
                 "## Poslední dny", "", "| Den | Hodnota | Změna |", "|---|---:|---:|"]
-        change = daily.pct_change().fillna(daily.iloc[0] / CAPITAL - 1)
+        change = daily.pct_change().fillna(daily.iloc[0] / capital - 1)
         out += [f"| {d} | {num(v)} | {num(change[d] * 100)} % |" for d, v in daily.tail(14).items()]
         out += ["", "## Pozice", "", "| Kontrakt | Hodnota USDT | Otevřený výsledek |", "|---|---:|---:|"] + [f"| {a} | {num(v)} | {num(g)} |" for a, v, g in rows]
         (self.report / "stav.md").write_text("\n".join(out) + "\n", encoding="utf-8")

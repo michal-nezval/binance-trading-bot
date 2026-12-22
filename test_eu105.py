@@ -52,6 +52,14 @@ class KrakenTest(unittest.TestCase):
             k.book("AUSDT")
         self.assertAlmostEqual(k.book("BUSDT")[0][0][0], 21.0 * .98)
 
+    def test_smallest_order_comes_from_kraken(self):
+        k = market()
+        k.lot = {"AUSDT": .5}
+        k.a.contracts = lambda: {"AUSDT": dict(base="A", onboard=0, step=1e-9, minimum=5.0), "CUSDT": dict(base="C", onboard=0, step=1e-9, minimum=5.0)}
+        c = k.contracts()
+        self.assertEqual((c["AUSDT"]["step"], c["AUSDT"]["minimum"], c["AUSDT"]["base"]), (.5, 5.5, "A"))
+        self.assertEqual(c["CUSDT"]["minimum"], 5.0)
+
     def test_funding_every_hour_and_marks(self):
         k = market()
         paid = k.paid("AUSDT", 39 * b.DAY - 3 * H + 1, 39 * b.DAY)

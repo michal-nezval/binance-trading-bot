@@ -11,8 +11,9 @@ from hodnoceni94 import account
 # Pořadí i barvy jsou pevné, aby účet neměnil barvu podle toho, které další zrovna existují.
 LINES = {"94": ("hlavní verze", "#257de0", "#338ced"), "94x2": ("94 s dvojnásobnými pozicemi", "#f47230", "#e76624"), "93": ("kontrolní, bez zajištění trhu", "#00b894", "#00a888"),
          "97": ("vyzyvatel, učí se z více dat", "#f2a600", "#d28e05"), "99": ("vyzyvatel, navíc nové kontrakty", "#ee7fac", "#e24d8b"),
-         "97EU": ("97 na cenách Krakenu, 1,5násobné pozice", "#008a17", "#0aac23")}
-START = 10_000.0
+         "97EU": ("97 na cenách Krakenu, 1,5násobné pozice", "#008a17", "#0aac23"),
+         "97EU100": ("totéž se 100 USD", "#6a4ce2", "#9887ef")}
+WATCHED = "97EU100"                                         # účet, jehož portfolio je vidět rovnou na úvodní stránce
 
 
 def number(v, digits=2):
@@ -28,14 +29,14 @@ def percent(v):
 
 
 def load(box):
-    """{verze: (denní hodnota, všechna ocenění, počet obchodů, otevřené pozice)}"""
+    """{verze: (denní hodnota, všechna ocenění, počet obchodů, počáteční kapitál)}"""
     out = {}
     for name in LINES:
         folder = Path(box) / name
         if (folder / "state.json").exists() and (folder / "equity.csv").exists():
             state = json.loads((folder / "state.json").read_text(encoding="utf-8"))
             daily, _, raw = account(folder)
-            out[name] = daily, raw, state["trades"], len(state["units"])
+            out[name] = daily, raw, state["trades"], state.get("capital", 10_000.0)
     return out
 
 
@@ -48,7 +49,7 @@ def ticks(low, high, count=4):
 def chart(data, width=720, height=360):
     """Změna hodnoty od začátku v procentech. Barvy se řídí světlým nebo tmavým režimem zařízení."""
     first = min(d[0].index[0] for d in data.values()) - pd.Timedelta(days=1)
-    curves = {k: pd.concat([pd.Series([0.0], [first]), (d[0] / START - 1) * 100]) for k, d in data.items()}
+    curves = {k: pd.concat([pd.Series([0.0], [first]), (d[0] / d[3] - 1) * 100]) for k, d in data.items()}
     marks = ticks(min(c.min() for c in curves.values()), max(max(c.max() for c in curves.values()), .1))
     left, right, top, bottom = 58, width - 16, 62, height - 34
     last = max(c.index[-1] for c in curves.values())
@@ -76,17 +77,17 @@ def chart(data, width=720, height=360):
 def page(data):
     main = data["94"]
     day, days = main[0].index[-1], len(main[0])
-    out = ["# Virtuální účty bota", "", f"Stav na konci dne {date(day)}, {days}. den zkoušky. Každý účet začal s 10 000 USDT. Žádné skutečné obchody.", ""]
+    out = ["# Virtuální účty bota", "", f"Stav na konci dne {date(day)}, {days}. den zkoušky. Účty začaly s 10 000 USDT, účet 97EU100 se 100 USD. Žádné skutečné obchody.", ""]
     if days > 1:
         out += ["![Vývoj účtů](vyvoj.svg)", ""]
     out += ["| Účet | Hodnota | Výsledek | Největší propad | Obchodů |", "|---|---:|---:|---:|---:|"]
-    for name, (daily, raw, trades, _) in data.items():
-        path = np.concatenate([[START], raw.equity.to_numpy()])
+    for name, (daily, raw, trades, start) in data.items():
+        path = np.concatenate([[start], raw.equity.to_numpy()])
         fall = (1 - path / np.maximum.accumulate(path)).max()
         label = f"**[{name}]({name}/stav.md)**" if name == "94" else f"[{name}]({name}/stav.md)"
-        out.append(f"| {label}, {LINES[name][0]} | {number(daily.iloc[-1])} | {percent(daily.iloc[-1] / START - 1)} | {number(fall * 100)} % | {number(trades, 0)} |")
+        out.append(f"| {label}, {LINES[name][0]} | {number(daily.iloc[-1])} | {percent(daily.iloc[-1] / start - 1)} | {number(fall * 100)} % | {number(trades, 0)} |")
     btc = main[1].btc
-    out += [f"| Držení BTC pro srovnání | {number(START * btc.iloc[-1] / btc.iloc[0])} | {percent(btc.iloc[-1] / btc.iloc[0] - 1)} | | |", ""]
+    out += [f"| Držení BTC pro srovnání | {number(1e4 * btc.iloc[-1] / btc.iloc[0])} | {percent(btc.iloc[-1] / btc.iloc[0] - 1)} | | |", ""]
     late = [k for k, d in data.items() if d[0].index[-1] < day]
     if late:
         out += ["**Pozor:** účet " + ", ".join(late) + " má zpoždění proti hlavní verzi.", ""]
@@ -94,6 +95,25 @@ def page(data):
     if same:
         out += ["Účet " + ", ".join(same) + " je zatím shodný s 94, jeho čára se v grafu kryje s hlavní verzí.", ""]
     out += ["První měsíce ukazují hlavně náhodu. Hodnotí se 23. června a 23. prosince 2027 podle předem zapsaných podmínek.", ""]
+    return "\n".join(out)
+
+
+def portfolio(folder, show=5):
+    """Co účet právě drží a co naposledy obchodoval."""
+    folder = Path(folder)
+    s, trades = json.loads((folder / "state.json").read_text(encoding="utf-8")), pd.read_csv(folder / "trades.csv")
+    name = lambda a: a.removesuffix("USDT")
+    held = pd.Series({name(a): q * s["marks"][a] for a, q in s["units"].items()}, dtype=float).sort_values(ascending=False)
+    gain = pd.Series({name(a): (s["marks"][a] - s["entry"][a]) * q for a, q in s["units"].items()}, dtype=float)
+    long, short = held[held > 0], held[held < 0]
+    out = [f"## Portfolio účtu {folder.name}", "", f"Drží {len(long)} mincí koupených za {number(long.sum())} USD a {len(short)} prodaných nakrátko za {number(-short.sum())} USD. Otevřené pozice jsou teď {'v zisku' if gain.sum() >= 0 else 've ztrátě'} {number(abs(gain.sum()))} USD.", "",
+           "| Největší nákupy | USD | Zisk | Největší prodeje nakrátko | USD | Zisk |", "|---|---:|---:|---|---:|---:|"]
+    cell = lambda x, k: f"{x.index[k]} | {number(abs(x.iloc[k]))} | {number(gain[x.index[k]])}" if k < len(x) else "| |"
+    out += [f"| {cell(long, k)} | {cell(short[::-1], k)} |" for k in range(min(show, max(len(long), len(short))))]
+    day = trades.utc.str[:10].max()
+    last = trades[trades.utc.str[:10] == day].sort_values("value", ascending=False)
+    out += ["", f"Poslední obchody {date(pd.Timestamp(day))}: {len(last)}, dohromady za {number(last.value.sum())} USD. Největší: " + ", ".join(f"{t.side} {name(t.symbol)} za {number(t.value)}" for t in last.head(show).itertuples()) + ".", "",
+            f"[Všechny pozice a poslední dny]({folder.name}/stav.md) · [všechny obchody]({folder.name}/trades.csv)", ""]
     return "\n".join(out)
 
 
@@ -105,7 +125,10 @@ def main():
         return
     if len(data["94"][0]) > 1:
         (box / "vyvoj.svg").write_text(chart(data), encoding="utf-8")
-    (box / "README.md").write_text(page(data), encoding="utf-8")
+    text = page(data)
+    if WATCHED in data:
+        text += "\n" + portfolio(box / WATCHED)
+    (box / "README.md").write_text(text, encoding="utf-8")
     print("přehled", ", ".join(data))
 
 

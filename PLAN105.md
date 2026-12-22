@@ -15,6 +15,14 @@ Zapsáno 22. prosince 2026. Zadání: jednou skutečné peníze v EU, propad do 
 - Plnění střední cenou hodiny po rozhodnutí na Krakenu, poplatek 0,05 %, skluz podle obratu mince naměřený 22. prosince 2026 a zvětšený o polovinu. Financování skutečnou sazbou Krakenu po hodinách.
 - Začátek 23. prosince 2026, kapitál 10 000 USD, žádné klíče ani pokyny na burzu.
 
+## Účet 97EU100
+
+Doplněno 22. prosince 2026 večer, před prvním rozhodnutím obou účtů. Uživatel chce začít nejvýš se 100 USD, bota s denními obchody a portfolio, které jde sledovat. Účet 97EU100 má proto stejná pravidla jako 97EU, jen začíná se 100 USD.
+
+- Oba účty dodržují nejmenší pokyn Krakenu pro každou minci. U poloviny mincí je asi 7 centů, nejvíc u ZEC a HYPE kolem 6 USD. Množství se zaokrouhluje dolů a mince, která se nevejde, se vynechá.
+- Na letech 2022 až 2024 by se malý účet od velkého odchyloval asi o 4,5 % ročně na obě strany. Soustavná ztráta kvůli zaokrouhlování se neukázala.
+- Účet 97EU s 10 000 USD zůstává hlavním měřítkem, protože ho zaokrouhlování neruší.
+
 ## Kdy uvažovat o skutečných penězích
 
-Nejdřív po 12 měsících a jen tehdy, když platí všechno: účet je po nákladech v zisku, propad nepřekročil 15 %, zisk zůstává i po odečtení pohybu trhu a skutečný skluz změřený na živých knihách Krakenu není horší než předpoklad. I potom začít nejvýš s částkou, jejíž celou ztrátu jde unést. Do té doby hledám pro EU další zdroje zisku.
+Větší částku nejdřív po 12 měsících a jen tehdy, když platí všechno: účet je po nákladech v zisku, propad nepřekročil 15 %, zisk zůstává i po odečtení pohybu trhu a skutečný skluz změřený na živých knihách Krakenu není horší než předpoklad. I potom začít nejvýš s částkou, jejíž celou ztrátu jde unést. Zkušebních 100 USD na ověření techniky je samostatné rozhodnutí uživatele a výsledek bota nedokazuje.

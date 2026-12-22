@@ -1,4 +1,4 @@
-"""Ceny, sazby a dostupnost Krakenu pro účet 97EU. Pravidla v PLAN105.md. Jen veřejná data bez klíče.
+"""Ceny, sazby, dostupnost a nejmenší pokyny Krakenu pro účty 97EU a 97EU100. Pravidla v PLAN105.md. Jen veřejná data bez klíče.
 
 Signál počítá bot z archivu Binance, tahle třída jen vymění burzu, na které se obchoduje. Jednotky zůstávají v kontraktech Binance.
 """
@@ -16,7 +16,7 @@ SPAN = 122                                                  # dní historie obra
 class Kraken:
     def __init__(self, archive):
         self.a = archive
-        listed = {i["symbol"] for i in ask(API + "instruments")["instruments"] if i["tradeable"]}
+        listed = {i["symbol"]: 10.0 ** -i["contractValueTradePrecision"] for i in ask(API + "instruments")["instruments"] if i["tradeable"]}
         spots = set(archive.spot)
         self.t0, self.until = b_ms(archive.first) - SPAN * DAY, b_ms(archive.end)
         n, jobs = (self.until - self.t0) // HOUR, {}
@@ -28,6 +28,7 @@ class Kraken:
                     jobs[s] = f"PF_{alias}USD", scale(base, plain)
                     break
         self.mine = list(jobs)
+        self.lot = {s: listed[symbol] / factor for s, (symbol, factor) in jobs.items()}     # nejmenší pokyn v jednotkách Binance
         self.at = {s: j for j, s in enumerate(self.mine)}
         self.bars, self.rate = np.full((n, len(jobs), 4), np.nan), np.full((n, len(jobs)), np.nan)    # střed, close, obrat USD, —
         with cf.ThreadPoolExecutor(6) as ex:
@@ -78,6 +79,14 @@ class Kraken:
 
     def i(self, at=None):
         return ((self.clock if at is None else at) - self.t0) // HOUR
+
+    def contracts(self):
+        """Seznam z Binance, nejmenší pokyn a jeho krok z Krakenu."""
+        out = dict(self.a.contracts())
+        for s in out.keys() & self.lot.keys():
+            price = np.nan_to_num(self.last[self.i() - 1, self.at[s]])
+            out[s] = dict(out[s], step=self.lot[s], minimum=self.lot[s] * price)
+        return out
 
     def allow(self, symbols, day, rows=90):
         """Co šlo na Krakenu obchodovat na konci každého z posledních `rows` dní."""

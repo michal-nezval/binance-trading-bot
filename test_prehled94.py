@@ -38,6 +38,18 @@ class OverviewTest(unittest.TestCase):
         root = ElementTree.fromstring(p.chart(data))
         self.assertEqual(len([e for e in root if e.tag.endswith("path")]), 3)
 
+    def test_watched_portfolio(self):
+        self.account("94", [10_000.0, 10_100.0])
+        folder = self.box / "97EU100"
+        self.account("97EU100", [101.0, 99.0])
+        (folder / "state.json").write_text(json.dumps(dict(trades=3, capital=100.0, units=dict(AUSDT=2.0, BUSDT=-1.0), marks=dict(AUSDT=5.0, BUSDT=4.0), entry=dict(AUSDT=4.0, BUSDT=3.0))))
+        pd.DataFrame(dict(time=[1, 2, 3], utc=["2026-12-23 00:03", "2026-12-24 00:03", "2026-12-24 00:03"], symbol=["AUSDT", "AUSDT", "BUSDT"], side=["nákup", "nákup", "prodej"], value=[1.0, 2.0, 4.0], slip_bp=[1.0] * 3)).to_csv(folder / "trades.csv", index=False)
+        data = p.load(self.box)
+        self.assertIn("| 99,00 | −1,00 % |", p.page(data).replace("\u00a0", " "))
+        text = p.portfolio(folder)
+        self.assertIn("| A | 10,00 | 2,00 | B | 4,00 | −1,00 |", text)
+        self.assertIn("Poslední obchody 24. 12. 2026: 2, dohromady za 6,00 USD. Největší: prodej B za 4,00, nákup A za 2,00.", text)
+
     def test_first_day_and_flat_account(self):
         self.account("94", [10_000.0])
         self.assertNotIn("vyvoj.svg", p.page(p.load(self.box)))

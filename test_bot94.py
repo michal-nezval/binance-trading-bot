@@ -386,6 +386,21 @@ class BotTest(unittest.TestCase):
         api.clock += b.HOUR
         self.assertFalse(two.step()["halted"])
 
+    def test_small_account(self):
+        with mock.patch.dict(b.VERSIONS, {"97EU100": b.VERSIONS["94"]}), mock.patch.dict(b.RISK, {"97EU100": (1.0, b.STOP)}):
+            api = Fake()
+            api.allow = lambda symbols, day: True
+            real = api.contracts
+            api.contracts = lambda: {a: dict(c, step=.01, minimum=0.0) for a, c in real().items()}
+            bot = b.Bot(api, Path(self.box.name) / "small", Path(self.box.name) / "small-report", "97EU100")
+            s = bot.step()
+        gross = sum(abs(q) * s["marks"][a] for a, q in s["units"].items())
+        self.assertEqual(s["capital"], 100.0)
+        self.assertTrue(20 < gross <= 101, gross)           # velikost pozic podle malého kapitálu
+        trades = b.pd.read_csv(Path(self.box.name) / "small" / "trades.csv")
+        self.assertGreaterEqual(trades.value.min(), .099)   # hranice 0,1 % účtu, ne 10 USDT
+        self.assertIn("Výsledek od začátku | -0,", (Path(self.box.name) / "small-report" / "stav.md").read_text(encoding="utf-8"))
+
     def test_model_hash_guards(self):
         file = b.newest(self.bot.models, START)
         meta, m = b.models(file, [40, 60, 80, 100])

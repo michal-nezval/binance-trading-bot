@@ -49,6 +49,11 @@ def market(first, last, store):
     return pd.Series(out)
 
 
+def capital(folder):
+    """Počáteční kapitál účtu, starší stav ho nezapisoval."""
+    return json.loads((Path(folder) / "state.json").read_text(encoding="utf-8")).get("capital", b.CAPITAL)
+
+
 def judge(equity, trades, basket=None, raw=None, capital=b.CAPITAL):
     """Podmínky z plan94b.json. Vrací tabulku (podmínka, hodnota, splněno). Propad se počítá ze všech ocenění `raw`, ne jen z konců dne."""
     r = pd.concat([pd.Series([capital], [equity.index[0] - pd.Timedelta(days=1)]), equity]).pct_change().iloc[1:]
@@ -83,14 +88,14 @@ def main():
     a = a.parse_args()
     equity, trades, raw = account(a.box, a.start, a.end)
     basket = None if a.quick else market(equity.index[0], equity.index[-1], a.zip)
-    y, r = judge(equity, trades, basket, raw)
+    y, r = judge(equity, trades, basket, raw, capital(a.box))
     print(f"Účet {a.box}, {len(equity)} dní do {equity.index[-1]:%Y-%m-%d}, {len(trades)} obchodů")
     for k in y.itertuples():
         print(f"{k.podminka:34s} {k.hodnota:10.4f}  {'' if k.splneno is None else 'ANO' if k.splneno else 'NE'}")
     if len(equity) < 180:
         print("Méně než půl roku dat. Výsledek je jen průběžný, rozhoduje se 23. června a 23. prosince 2027.")
     if a.against:
-        other = judge(*account(a.against, a.start, a.end)[:2])[1]
+        other = judge(*account(a.against, a.start, a.end)[:2], capital=capital(a.against))[1]
         q = pd.concat([r, other], axis=1).dropna()
         d = q.iloc[:, 0] - q.iloc[:, 1]
         print(f"Proti {a.against}: společných dní {len(d)}, rozdíl {d.sum():+.4f}, korelace {q.corr().iloc[0, 1]:.3f}, rozptyl rozdílu ročně {d.std() * 365 ** .5:.4f}")
