@@ -312,7 +312,8 @@ class BotTest(unittest.TestCase):
         self.assertTrue((box / "web-report" / "stav.md").exists())
         old = b.Web(self.api, box / "web", box / "web-report")
         old.s.pop("capital", None)                                                  # účet založený starší verzí programu
-        old.write()
+        old.step()
+        self.assertIn("od začátku", (box / "web-report" / "portfolio.html").read_text(encoding="utf-8"))
         b.Bot(self.api, box / "cloud", box / "cloud").step()
         self.assertFalse((box / "cloud" / "portfolio.html").exists())               # v cloudu stránka nevzniká
 
