@@ -66,3 +66,9 @@ Ke každé události se najde dvacet jiných okamžiků ze stejného měsíce a 
 4. V roce 2026 kladný po běžných nákladech.
 
 Potom by následovalo měření, s jakým zpožděním příspěvky zdarma opravdu uvidíme. Bez něj se účet nezakládá.
+
+## Upřesnění před prvním výpočtem
+
+- Od 12. listopadu 2024 je „DOGE“ hlavně název vládního úřadu. Od toho dne se počítá jen zmínka o minci (dogecoin, shiba, doge coin).
+- Od příspěvku do vstupu vždy uplyne celé zpoždění a vstupuje se až na otevření následující minuty.
+- Srovnávací okamžiky nesmí ležet do dvou hodin od žádného příspěvku, který by některé z pravidel mohlo vybrat.
