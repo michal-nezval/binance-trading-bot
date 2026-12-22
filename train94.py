@@ -9,6 +9,7 @@ import pandas as pd
 import cross93 as x
 import model93 as m
 import spolecne97
+from bot94 import models
 
 ROOT = Path(__file__).resolve().parent
 
@@ -18,6 +19,13 @@ def births(p, start):
     i = int(np.flatnonzero(p.index <= start)[-1])
     end = int(p.index[i].tz_localize("UTC").timestamp() * 1000)
     return {a: end - int(n) * 86_400_000 for a, n in zip(p.names, p.age[i]) if n > 0}
+
+
+def similar(old, new, z, ok):
+    """Pořadová shoda předpovědí předchozího a nového modelu na posledních 90 dnech. Nízká shoda znamená chybu v datech, ne nový poznatek."""
+    q, use = z[-90:], ok[-90:]
+    a, b = (x.rank(np.where(use, k.predict(q.reshape(-1, q.shape[-1])).reshape(use.shape), np.nan), use)[use] for k in (old, new))
+    return float(np.corrcoef(a, b)[0, 1])
 
 
 def main():
@@ -36,11 +44,18 @@ def main():
     f, plan, out = x.features(p), json.loads((ROOT / "plan94.json").read_text(encoding="utf-8"))["hlavni"], ROOT / "models94"
     out.mkdir(exist_ok=True)
     meta = dict(quarter=a.quarter, features=list(f), context=6, files={}, born=births(p, start))
+    past = sorted(f for f in out.glob("????-??-??.json") if f.stem < a.quarter)
     for count in plan["counts"]:                    # koš 60 měn používá i kontrolní verze 93
         ok = p.universe(count, plan["age"], plan["floor"])
         r, extra = m.ranks(p, f, ok), m.state(p, ok)
         for hold in plan["holds"]:
-            raw, name = m.fit(p, r, ok, "lgb", start, hold, extra).booster_.model_to_string().encode(), f"{a.quarter}-{count}-{hold}.txt"
+            tree, name = m.fit(p, r, ok, "lgb", start, hold, extra).booster_, f"{a.quarter}-{count}-{hold}.txt"
+            if past:
+                same = similar(models(past[-1], [count])[1][count][plan["holds"].index(hold)], tree, m.table(r, ok, extra), ok)
+                print("shoda s modelem", past[-1].stem, count, hold, round(same, 3), flush=True)
+                if same < .8:                      # sousední čtvrtletí se běžně shodují z 95 %
+                    raise SystemExit("Nový model se příliš liší od předchozího, nejdřív zkontrolovat data.")
+            raw = tree.model_to_string().encode()
             (out / name).write_bytes(raw)
             meta["files"][f"{count}-{hold}"] = dict(name=name, sha256=hashlib.sha256(raw).hexdigest())
     # Popis vzniká až po modelech, běžící bot tak nikdy nenajde neúplnou sadu.

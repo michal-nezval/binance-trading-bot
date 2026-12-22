@@ -10,6 +10,7 @@ HOUR = 3_600_000
 T0 = int(pd.Timestamp("2017-08-17", tz="UTC").timestamp() * 1000)
 HOLDOUT = int(pd.Timestamp("2025-01-01", tz="UTC").timestamp() * 1000)
 END = int(pd.Timestamp(os.environ.get("ARCHIVE_END", "2026-12-21"), tz="UTC").timestamp() * 1000)
+LABELS = ("full",) if os.environ.get("ONLY_FULL") else ("dev", "full")      # k učení stačí celé období, šetří disk
 STABLE = set("""USDC BUSD TUSD USDP PAX DAI FDUSD UST USTC SUSD USDS USDSB AEUR EURI EUR GBP AUD BIDR BKRW IDRT NGN RUB TRY UAH ZAR BRL
 VAI BVND GYEN XUSD USD1 USDE BFUSD RLUSD USDD FRAX LUSD PAXG XAUT WBTC WBETH BETH BNSOL STETH USDT PYUSD MXN ARS COP CZK JPY PLN RON KGST U""".split())
 FIELDS = ("open", "high", "low", "close", "base", "quote")
@@ -72,7 +73,8 @@ def main():
         cube = np.stack(cube, 1)
         cut = (HOLDOUT - T0) // HOUR
         for label, part in (("dev", cube[:cut]), ("full", cube)):
-            np.save(ROOT / f"{quote}-{label}.npy", part)
+            if label in LABELS:
+                np.save(ROOT / f"{quote}-{label}.npy", part)
         (ROOT / f"{quote}-names.json").write_text(json.dumps(names))
         print(quote, len(names), cube.shape, flush=True)
 

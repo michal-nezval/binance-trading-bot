@@ -4,7 +4,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from panel91 import END, HOLDOUT, HOUR, ROOT, T0, forget, one, tradable
+from panel91 import END, HOLDOUT, HOUR, LABELS, ROOT, T0, forget, one, tradable
 
 # Kontrakty na tisíc nebo milion mincí a jejich spotové názvy
 SCALE = ("1000000", "1000", "1M")
@@ -68,8 +68,10 @@ def main():
     month = max(Path(k).stem[-7:] for k in keys if "/fundingRate/BTCUSDT/" in k)
     last = (int((pd.Timestamp(month + "-01", tz="UTC") + pd.DateOffset(months=1)).timestamp() * 1000) - T0) // HOUR
     cube, rates = cube[:last], rates[:last]
-    np.save(ROOT / "PERP-dev.npy", cube[:cut]); np.save(ROOT / "PERP-full.npy", cube)
-    np.save(ROOT / "RATE-dev.npy", rates[:cut]); np.save(ROOT / "RATE-full.npy", rates)
+    for label, end in (("dev", cut), ("full", None)):
+        if label in LABELS:
+            np.save(ROOT / f"PERP-{label}.npy", cube[:end])
+            np.save(ROOT / f"RATE-{label}.npy", rates[:end])
     (ROOT / "PERP-names.json").write_text(json.dumps(names))
     print(len(names), cube.shape, "sazby", int(np.isfinite(rates).sum()), "násobky", sum(s != 1 for s in scale))
 

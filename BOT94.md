@@ -144,13 +144,21 @@ Přehled je v `reports/bot94/stav.md`, obchody, financování a denní rozhodnut
 
 ## Čtvrtletní doučení
 
-Model platí pro čtvrtletí od 1. října 2026. Další je potřeba k 1. lednu 2027. Binance zveřejňuje měsíční archivy až několik dní po konci měsíce, proto příkaz spusťte zhruba 5. ledna. Do té doby bot pokračuje se starým modelem, podle zkoušek na tom záleží málo.
+Model platí pro čtvrtletí od 1. října 2026. Další modely vznikají samy: workflow `.github/workflows/uceni94.yml` se spouští 5. ledna, dubna, července a října, kdy už Binance zveřejnila celý předchozí měsíc. Stáhne archiv, naučí modely verzí 94 a 97, spustí testy a uloží je do hlavní větve. Do té doby bot pokračuje se starým modelem, podle zkoušek na tom záleží málo.
+
+- **Pojistka:** nový model se musí s předchozím shodnout v pořadí měn aspoň z 80 %, běžně je to kolem 95 %. Jinak se učení zastaví. Už existující modely se nikdy nepřepíšou.
+- **Účty v cloudu** si nové modely načtou při dalším spuštění.
+- **Bot ve Windows** je dostane příkazem `git pull origin main`, restart nepotřebuje.
+
+Celý postup jsme 22. prosince 2026 vyzkoušeli na čistém klonu mimo GitHub: 17,5 minuty, 5,6 GB paměti a 6 GB na disku. Modely se od používaných lišily jen zaokrouhlením, pořadí měn měly shodné z 99,5 %. Na GitHubu poběží poprvé 5. ledna 2027.
+
+Ručně jde učení spustit na GitHubu v záložce Actions, nebo doma:
 
 ```powershell
 .\.venv94\Scripts\python.exe train94.py --quarter 2027-01-01 --update
 ```
 
-Poprvé stáhne přibližně 2 GB veřejných archivů do `data/trend91`. S tabulkami počítejte asi s 10 GB na disku a 16 GB operační paměti. Běžící bot si nový model načte sám. Pro účet v cloudu je potřeba nové soubory z `models94` a `models97` uložit do Gitu.
+Bez proměnné `ONLY_FULL=1` vzniknou i tabulky pro výzkum, počítejte pak asi s 10 GB na disku a 16 GB operační paměti.
 
 ## Kdy výsledku věřit
 
