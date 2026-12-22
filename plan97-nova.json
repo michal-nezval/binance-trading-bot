@@ -1,0 +1,9 @@
+{
+  "zmrazeno": "2026-12-22, pred vypoctem let 2025 a 2026 pro spolecne uceni",
+  "hlavni": {"counts": [40, 60, 80, 100], "age": 30, "floor": 5000000.0, "smooth": 0.2, "gross": 1.0, "cap": 0.05, "holds": [1, 3, 7], "context": true, "months": 3, "neutral": true, "pooled": true, "phases": [0, 6, 12, 18], "times": 12},
+  "zmena_proti_94": "jeden model pro vyhled z radku ctyr kosu a ctyr fazi dne, nejmensi list 6000 a L2 120, vse ostatni beze zmeny",
+  "vyvoj_2021_2024": {"rozdil_rocne_pri_stejnem_kolisani": 0.0267, "horsi_naklady": 0.0273, "o_dve_hodiny_pozdeji": 0.0276, "roky": [0.0359, 0.0463, 0.0179, 0.0065], "nahoda": 0.0053, "sharpe": 2.476, "sharpe_94": 2.230, "propad": 0.076, "propad_94": 0.089},
+  "zkouska_pricinnosti": "sum po 10. 8. 2022, skore do rezu beze zmeny",
+  "pohled_na_kontrolni_obdobi": 8,
+  "dalsi_postup": "PLAN97.md bod 3"
+}
