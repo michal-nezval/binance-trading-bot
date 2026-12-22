@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: ucet94
 jobs:
@@ -42,3 +43,10 @@ jobs:
           git add -A
           git diff --cached --quiet || git commit -m "Účet 94: $(tail -n 1 94/equity.csv | cut -d, -f2)"
           git push origin ucet94
+      # Veřejnému repozitáři bez aktivity GitHub po 60 dnech plánované spouštění vypíná.
+      - name: Udržet plánované spouštění
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/ucet94.yml/enable"

@@ -3,6 +3,7 @@
     python bot94.py --once      jeden průchod (ocenění, financování, případná denní obměna)
     python bot94.py --watch     trvalý provoz
     python bot94.py --status    výpis stavu
+    python bot94.py --resume    obnovení po zastavení ochranou účtu (propad se počítá znovu od současné hodnoty)
 """
 import argparse, csv, hashlib, io, json, os, time
 from concurrent.futures import ThreadPoolExecutor
@@ -22,6 +23,10 @@ SETTLE = 120_000                # první dvě minuty hodiny počkat na zveřejn�
 SCALES = ("1000000", "1000", "1M")
 
 
+class Refused(OSError):
+    """Burza dotaz odmítla (4xx). Opakování nepomůže, na rozdíl od výpadku spojení."""
+
+
 class Binance:
     """Veřejné koncové body bez klíče."""
     FUT, SPOT = "https://fapi.binance.com", "https://data-api.binance.vision"
@@ -36,19 +41,21 @@ class Binance:
         for k in range(4):
             if time.monotonic() < self.quiet:
                 raise RuntimeError("Čekání po překročení limitu požadavků Binance")
-            final = k == 3
             try:
                 r = self.http.get(base + path, params=query, timeout=20)
-                final |= 400 <= r.status_code < 500     # chybný dotaz se opakováním nespraví
                 if r.status_code == 451:
                     raise RuntimeError(f"Binance z tohoto místa data neposkytuje (451): {base}")
                 if r.status_code in (418, 429):
                     self.quiet = time.monotonic() + max(60, int(r.headers.get("Retry-After") or 0))
                     raise RuntimeError(f"Limit požadavků Binance ({r.status_code})")
+                if 400 <= r.status_code < 500:
+                    raise Refused(f"{r.status_code} {path} {query.get('symbol', '')}")
                 r.raise_for_status()
                 return r.json()
+            except Refused:
+                raise
             except (OSError, ValueError):
-                if final:
+                if k == 3:
                     raise
                 time.sleep(2 ** k)
 
@@ -230,14 +237,17 @@ class Bot:
 
     def load(self):
         """Poslední úplný stav. Poškozený soubor nahradí záloha z předchozího zápisu."""
+        found = False
         for f in (self.file, self.file.with_suffix(".bak")):
             if f.exists():
+                found = True
                 try:
                     return json.loads(f.read_text(encoding="utf-8"))
                 except ValueError:
                     say("poškozený soubor", f.name)
-        if self.file.exists():
-            raise ValueError("Stav účtu nejde přečíst ani ze zálohy")
+                    os.replace(f, f.with_name(f.stem + "-poskozeny" + f.suffix))     # další zápis by jím přepsal dobrou zálohu
+        if found or list(self.data.glob(self.file.stem + "-poskozeny*")):
+            raise ValueError("Stav účtu nejde přečíst ani ze zálohy, nový účet se tiše nezakládá")
         return None
 
     def save(self):
@@ -273,6 +283,8 @@ class Bot:
                     if old and not old.endswith(b"\n"):    # nedopsaný řádek po výpadku proudu
                         h.write(b"\n")
                     h.write("".join(k + "\n" for k in lines).encode())
+                    h.flush()
+                    os.fsync(h.fileno())
             except OSError as e:
                 say("tabulka čeká na zápis", name, type(e).__name__)
                 left += [[name, r] for r in rows]
@@ -298,11 +310,15 @@ class Bot:
         day = now // DAY * DAY
         ready = now % HOUR >= SETTLE                    # nejdřív financování za držené pozice, teprve potom obchody
         if ready and (s["halted"] or s["equity"] < s["peak"] * (1 - STOP)):
-            s["halted"] = True
-            if s["units"]:                              # zbytek po tenké knize se zavírá i v dalších průchodech
+            if not s["halted"]:
+                s["halted"], s["retry"] = True, {}
+                self.save()                             # zastavení platí, i kdyby zavírání selhalo
+            if s["units"]:                              # zbytek po tenké knize nebo výpadku se zavírá i v dalších průchodech
                 self.rebalance(now, {}, "ochrana účtu")
         elif ready and s["last_day"] != day:
             self.decide(now, day, marks)
+        elif ready and s.get("retry"):                  # kontrakty, na které při denní obměně neodpověděla kniha
+            self.rebalance(now, s["retry"], "denní obměna", only=set(s["retry"]))
         s["equity"] = self.value()
         if not np.isfinite(s["equity"]) or s["equity"] <= 0:
             raise ValueError("Neplatné ocenění účtu, průchod se nezapíše")
@@ -330,18 +346,18 @@ class Bot:
         def ask(a):
             try:
                 return self.api.funding(a, s["funded"] + 1, now)
-            except OSError as e:
+            except Refused as e:                        # výpadek spojení naopak zruší celý průchod a platby se doplní příště
                 return e
         with ThreadPoolExecutor(6) as ex:
             rows = list(ex.map(ask, s["units"]))
-        if any(isinstance(r, OSError) for r in rows):
+        if any(isinstance(r, Refused) for r in rows):
             live = self.api.contracts()
             for a, r in zip(s["units"], rows):
-                if isinstance(r, OSError):
+                if isinstance(r, Refused):
                     if a in live:
                         raise r
                     say("zrušený kontrakt nemá historii financování", a)     # vypořádá ho denní obměna
-            rows = [[] if isinstance(r, OSError) else r for r in rows]
+            rows = [[] if isinstance(r, Refused) else r for r in rows]
         for (a, q), pays in zip(s["units"].items(), rows):
             for at, rate, mark in pays:
                 x = -q * (mark or s["marks"][a]) * rate
@@ -364,7 +380,7 @@ class Bot:
         self.rebalance(now, goal, "denní obměna", contracts, marks)
         self.s["last_day"] = day
 
-    def rebalance(self, now, goal, why, contracts=None, marks=None):
+    def rebalance(self, now, goal, why, contracts=None, marks=None, only=None):
         s = self.s
         contracts = contracts or self.api.contracts()
         marks = marks or {a: v for a, v in self.api.marks().items() if v > 0}
@@ -373,7 +389,10 @@ class Bot:
             if a in contracts or a not in s["units"]:
                 del absent[a]
         value = s["equity"]
+        retry = {}
         for a in sorted(set(goal) | set(s["units"])):
+            if only is not None and a not in only:
+                continue
             held = s["units"].get(a, 0.0)
             if a not in contracts:
                 if now - absent.setdefault(a, now) < DAY // 2:
@@ -395,11 +414,17 @@ class Bot:
             qty = abs(held) if closing else round(np.floor(abs(change) / step + 1e-9) * step, 12)
             if qty <= 0:
                 continue
-            bids, asks = self.api.book(a)
+            try:
+                bids, asks = self.api.book(a)
+            except OSError as e:                        # jeden kontrakt nesmí zablokovat ostatní
+                say("kniha neodpověděla", a, type(e).__name__)
+                retry[a] = goal.get(a, 0.0)
+                continue
             done, price = sweep(asks if change > 0 else bids, qty)
             if done > 0 and bids and asks:
                 self.fill(now, a, done if change > 0 else -done, price, (bids[0][0] + asks[0][0]) / 2, why)
         s["marks"] = {a: s["marks"][a] for a in s["units"]}
+        s["retry"] = retry
 
     def fill(self, now, a, qty, price, mid, why):
         s = self.s
@@ -493,7 +518,7 @@ def lock(path):
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = a.add_mutually_exclusive_group(required=True)
-    for k in ("once", "watch", "status"):
+    for k in ("once", "watch", "status", "resume"):
         g.add_argument("--" + k, action="store_true")
     a.add_argument("--every", type=int, default=300, help="sekundy mezi kontrolami")
     a = a.parse_args()
@@ -508,12 +533,21 @@ def main():
         if not mine:
             print("Bot už běží.")
             return
-        bot = None
-        if a.once:                                      # začátek hodiny patří platbám financování, obchoduje se až po nich
-            time.sleep(max(0, SETTLE - time.time() * 1000 % HOUR) / 1000)
+        api, bot = Binance(), None                      # jedno spojení, aby po chybě nezmizela pauza po překročení limitu
+        if a.resume:
+            bot = Bot(api)
+            if not bot.s or not bot.s["halted"]:
+                print("Bot není zastavený ochranou účtu.")
+                return
+            bot.s["halted"], bot.s["peak"] = False, bot.s["equity"]
+            bot.save()
+            print("Obnoveno, propad se počítá od", round(bot.s["equity"], 2), "USDT.")
+            return
         while True:
             try:
-                bot = bot or Bot(Binance())
+                bot = bot or Bot(api)
+                while a.once and api.now() % HOUR < SETTLE:     # začátek hodiny patří platbám financování, obchoduje se až po nich
+                    time.sleep(5)
                 s = bot.step()
                 say(stamp(s["seen"]), "účet", round(s["equity"], 2), "pozic", len(s["units"]), "obchodů", s["trades"])
                 (REPORT / "chyba.txt").unlink(missing_ok=True)

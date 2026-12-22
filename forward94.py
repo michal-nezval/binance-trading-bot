@@ -6,7 +6,7 @@
 Hodí se tam, kde živé futures API není dostupné. Kód bota je stejný jako naživo, jen ceny přicházejí z archivu.
 Plnění: průměrná cena hodiny po rozhodnutí a skluz 0,05 %. Stav účtu zůstává ve složce --box, další spuštění pokračuje.
 Sazby financování: měsíční archiv, a dokud nevyjde, výpočet z prémiového indexu podle vzorce Binance.
-Místní tabulky výzkumu nepotřebuje. Na čistém stroji stáhne asi 150 MB.
+Místní tabulky výzkumu nepotřebuje. Na čistém stroji stáhne asi 260 MB, ke konci měsíce víc.
 """
 import argparse, concurrent.futures as cf, hashlib, io, json, re, zipfile
 from pathlib import Path
@@ -65,15 +65,25 @@ def cover(monthly, daily, start, end):
     return out + sorted(k for k in daily if first <= date(k) <= last and date(k)[:7] not in months)
 
 
-def complete(present, day, before):
-    """Den je úplný, když mají soubor všechny kontrakty z předchozího dne, nebo když už skoro všechny mají i den další."""
-    key = lambda d: f"{d:%Y-%m-%d}"
-    prev, now, after = before, present.get(key(day), set()), present.get(key(day + pd.Timedelta(days=1)), set())
-    return bool(now) and (not prev - now or len(after) >= .9 * len(prev))
+def complete(present, day, before, needed=True):
+    """Den je úplný, když mají soubor všechny kontrakty z předchozího dne.
+
+    Zrušený kontrakt soubor už nedostane. Stačí proto, když má skoro celý výběr i den další, nejpozději se čeká týden.
+    Bez cen perpetualů (`needed`) se pokračovat nedá nikdy."""
+    has = lambda k: present.get(f"{day + pd.Timedelta(days=k):%Y-%m-%d}", set())
+    if needed and not has(0):
+        return False
+    return not before - has(0) or len(has(1)) >= .95 * len(before) or bool(has(7))
 
 
-def funding(rows, every, start, end):
-    """Sazby z minutového prémiového indexu: F = [P + clamp(I - P, ±0,05 %)] / (8 / N)."""
+def basic(real, every):
+    """Základní sazba za 8 hodin. Většina kontraktů má 0,01 %, BNB nulu. Pozná se podle toho, která hodnota v platbách převažuje."""
+    last = np.array([r for _, r in real[-60:]])
+    return 0.0 if (np.abs(last) < 1e-9).sum() > (np.abs(last - .0001 * every / 8) < 1e-9).sum() else .0001
+
+
+def funding(rows, every, start, end, usual=.0001, last=None):
+    """Sazby z minutového prémiového indexu: F = [P + clamp(I - P, ±0,05 %)] / (8 / N). Chybějící index nahradí poslední známá sazba."""
     v = pd.Series((rows[:, 1] + rows[:, 2]) / 2, rows[:, 0].astype("i8"))
     v = v[~v.index.duplicated()].sort_index()
     out = []
@@ -83,7 +93,9 @@ def funding(rows, every, start, end):
         w = v.loc[at - every * HOUR:at - 1]
         if len(w) >= every * 50:
             p = np.average(w, weights=(w.index - (at - every * HOUR)) / 60_000 + 1)
-            out.append((at, float((p + np.clip(.0001 - p, -.0005, .0005)) * every / 8)))
+            last = float((p + np.clip(usual - p, -.0005, .0005)) * every / 8)
+        if last is not None:
+            out.append((at, last))
     return out
 
 
@@ -109,9 +121,26 @@ class Archive:
         for p, v in daily.items():
             for k in v:
                 present.setdefault(date(k), set()).add(p)
-        end, prev = first, present.get(f"{first - pd.Timedelta(days=1):%Y-%m-%d}", set())
-        while complete(present, end, prev):
-            prev = present[f"{end:%Y-%m-%d}"]
+        # Minutové prémie a spotové páry vycházejí zvlášť. Bez nich by chyběly platby, nebo by se zdálo, že žádná mince nemá spot.
+        def spread(files):
+            out = {}
+            for p, v in files.items():
+                for k in v:
+                    out.setdefault(date(k), set()).add(p)
+            return out
+        alive = [p for p in use if daily[p]]
+        exist = dict(zip(alive, look([ask("premiumIndexKlines", "daily", p, f"{p}-1m-2") for p in alive])))
+        exist = {p: [k for k in v if date(k) >= since] for p, v in exist.items()}
+        base = {}
+        for p in spot:
+            base.setdefault(p[:-4], []).append(p)
+        pairs = [p for a in sorted({b.spot_base(p[:-4], spots) for p in alive}) for p in base[a]]
+        traded = dict(zip(pairs, look([f"data/spot/daily/klines/{p}/1h/{p}-1h-2" for p in pairs])))
+        groups = [(present, True), (spread(exist), False), (spread(traded), False)]
+        eve = f"{first - pd.Timedelta(days=1):%Y-%m-%d}"
+        end, prev = first, [g.get(eve, set()) for g, _ in groups]
+        while all(complete(g, end, q, needed) for (g, needed), q in zip(groups, prev)):
+            prev = [g.get(f"{end:%Y-%m-%d}") or q for (g, _), q in zip(groups, prev)]
             end += pd.Timedelta(days=1)
         self.first, self.end = first, end           # poslední úplný den končí v `end`
         if end == first:
@@ -141,8 +170,7 @@ class Archive:
         gap = {p: max([pd.Timestamp(date(k) + "-01") + pd.DateOffset(months=1) for k in known[p]], default=back) for p in busy}
         want = [(p, d) for p in busy for d in pd.date_range(gap[p] - pd.Timedelta(days=1), end - pd.Timedelta(days=1)) if d >= first - pd.Timedelta(days=32)]
         prem = {p: [] for p in busy}
-        exist = dict(zip(busy, look([ask("premiumIndexKlines", "daily", p, f"{p}-1m-2") for p in busy])))
-        exist = {p: {date(k): k for k in v} for p, v in exist.items()}
+        exist = {p: {date(k): k for k in exist.get(p, [])} for p in busy}
         for p, d in want:
             k = exist[p].get(f"{d:%Y-%m-%d}")
             if k:
@@ -153,15 +181,13 @@ class Archive:
             real = [((int(a) + HOUR // 2) // HOUR * HOUR, float(r)) for a, r in x]
             tail = np.diff([a for a, _ in real[-60:] if a >= real[-1][0] - 7 * DAY]) // HOUR if real else []
             every = int(np.median(tail)) if len(tail) else 4
-            self.rates[p] = sorted(real + funding(store.table(prem[p], [0, 1, 4]), every, ms(gap[p]), ms(end)))
-        base = {}
-        for p in spot:
-            base.setdefault(p[:-4], []).append(p)
-        need = {b.spot_base(p[:-4], spots) for p in busy}
-        ask_spot = [p for a in need for p in base[a]]
-        self.spot = {}
-        for p, v in zip(ask_spot, look([f"data/spot/daily/klines/{p}/1h/{p}-1h-2" for p in ask_spot])):
-            self.spot.setdefault(p[:-4], set()).update(map(date, v))
+            guess = funding(store.table(prem[p], [0, 1, 4]), every, ms(gap[p]), ms(end), basic(real, every), real[-1][1] if real else None)
+            price = self.cube[:, use.index(p), 3]
+            self.rates[p] = sorted(real + [(at, r) for at, r in guess if at <= self.base or not np.isnan(price[self.h(at) - 1])])
+        self.spot = {}                              # první a poslední den páru, jednotlivý chybějící soubor mezi nimi nevadí
+        for p, v in traded.items():
+            if v:
+                self.spot.setdefault(p[:-4], []).append((min(map(date, v)), max(map(date, v))))
         pool.shutdown()
 
     def h(self, at=None):
@@ -176,7 +202,7 @@ class Archive:
 
     def spot_bases(self):
         day = f"{pd.Timestamp(self.clock, unit='ms') - pd.Timedelta(days=1):%Y-%m-%d}"
-        return {a for a, v in self.spot.items() if day in v}
+        return {a for a, v in self.spot.items() if any(x <= day <= y for x, y in v)}
 
     def turnover(self):
         return dict(zip(self.names, np.nansum(self.cube[self.h() - 24:self.h(), :, 5], 0)))
@@ -216,10 +242,11 @@ def main():
     for version, box in boxes.items():
         bot = b.Bot(api, box, box, version)
         for day in pd.date_range(begin(box), api.end - pd.Timedelta(days=1)):
-            for hour in range(24):
+            btc = api.cube[api.h(ms(day)):api.h(ms(day)) + 24, api.names.index("BTCUSDT"), 3]
+            for hour in range(int(np.isnan(btc).argmin()), 24):     # bez půlnoční svíčky se rozhoduje v první hodině, která v archivu je
                 at = ms(day) + hour * HOUR
                 if bot.s is None or at + 180_000 > bot.s["seen"]:
-                    if hour == 0 or bot.s is None or any(t == at for p in bot.s["units"] for t, _ in api.rates[p][-3000:]):
+                    if hour == np.isnan(btc).argmin() or bot.s is None or any(t == at for p in bot.s["units"] for t, _ in api.rates[p][-3000:]):
                         api.clock = at + 180_000
                         bot.step()
         api.clock = ms(api.end) + 60_000            # ocenění na konci posledního úplného dne, bez další obměny

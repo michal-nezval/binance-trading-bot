@@ -19,7 +19,7 @@ Bot neumí odeslat pokyn na burzu a nezná žádný klíč.
 
 ## Výsledky verze 94
 
-Přehrání účtu po hodinách se zrušenými kontrakty, nejmenším pokynem 10 USDT, poplatkem 0,05 % a skutečným financováním. Pravidla verze 94 se vybrala jen podle let 2021 až 2024. Stromy i tam předpovídaly pouze data, která při učení neviděly.
+Přehrání účtu po hodinách se zrušenými kontrakty, nejmenším pokynem 10 USDT, poplatkem 0,05 % a skutečným financováním. Nápad na obě změny verze 94 vzešel z nálezů na letech 2025 a 2026, o jejím přijetí rozhodly jen roky 2021 až 2024. Stromy ve všech letech předpovídaly pouze data, která při učení neviděly.
 
 | Skluz na každé straně | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 do 30. 11. |
 |---|---:|---:|---:|---:|---:|---:|
@@ -33,18 +33,21 @@ Z 71 měsíců skončilo 20 ztrátou, nejhorší −4,4 %. Nejdelší čekání 
 
 | Zkouška na letech 2025 a 2026, denní výpočet | Ročně | 2025 | 2026 |
 |---|---:|---:|---:|
-| Základ | +15,7 % | +23,3 % | +5,4 % |
-| Bez nejvýnosnější mince (WLFI) | +12,9 % | +22,9 % | +1,0 % |
-| Bez deseti nejvýnosnějších mincí | +5,1 % | +11,5 % | −1,2 % |
-| Čtyři náhodné poloviny koše | +4,6 až +11,4 % | +10,5 až +18,7 % | −5,1 až +9,5 % |
-| Náhodné pořadí měn | −2,9 % | −2,3 % | −3,3 % |
-| Obrácené pořadí | −20,8 % | −31,6 % | −12,2 % |
+| Základ | +15,7 % | +25,6 % | +5,3 % |
+| Bez nejvýnosnější mince (WLFI) | +12,9 % | +25,1 % | +0,7 % |
+| Bez deseti nejvýnosnějších mincí | +5,1 % | +11,7 % | −1,5 % |
+| Čtyři náhodné poloviny koše | +4,6 až +11,4 % | +10,4 až +20,0 % | −5,2 až +9,6 % |
+| Obrácené pořadí | −20,8 % | −27,5 % | −11,7 % |
 
-Signál existuje, protože náhodné pořadí prodělává náklady a obrácené pořadí mnohem víc. Rok 2026 je ale slabý a stojí na několika mincích. Po odečtení zbytkového pohybu trhu vychází za oba roky asi 10 % ročně, statisticky na hraně (t = 1,7). **Střízlivé očekávání do budoucna je proto spíš kolem 10 % ročně než 16 %, se ztrátovými měsíci i celými pololetími.**
+Pořadí měn nese informaci. Ze 150 náhodných portfolií se stejnou expozicí a obratem žádné nepřekonalo bota za oba roky dohromady, nejlepší mělo +8,3 % ročně a průměr byl −4,2 %. Samotný rok 2026 je slabší: lepší výsledek než bot mělo 6 % náhodných portfolií.
+
+Část zisku stále pochází z pádu trhu. Citlivost na průměrný pohyb koše byla při vývoji −0,020, v letech 2025 a 2026 vzrostla na −0,059. Vysvětluje asi třetinu zisku. Po jejím odečtení zbývá 9,8 % ročně, z toho za rok 2025 16,8 % a za rok 2026 jen 2,5 %, což se statisticky neliší od nuly.
+
+**Střízlivé očekávání je proto několik procent až zhruba 10 % ročně, se ztrátovými měsíci a možná i roky.**
 
 ### Prosinec 2026
 
-Prosincové ceny perpetualů se k návrhu ani učení nepoužily. Archivní účet od 1. do 21. prosince skončil u verze 94 na 10 258,69 USDT (+2,6 %, propad 1,4 %, 1 040 obchodů) a u verze 93 na 10 311,01 USDT (+3,1 %). BTC mezitím ztratil 24 %. Bez tří nejlepších dní by byla verze 94 na −0,1 %. Tři týdny nic nedokazují a verze 94 vznikla až po prvním pohledu na prosinec s verzí 93.
+Prosincové ceny perpetualů se k návrhu ani učení nepoužily. Archivní účet od 1. do 21. prosince skončil u verze 94 na 10 255,99 USDT (+2,6 %, propad 1,5 %, 1 052 obchodů) a u verze 93 na 10 286,74 USDT (+2,9 %). BTC mezitím ztratil 24 %. Bez tří nejlepších dní by byla verze 94 na −0,1 %. Tři týdny nic nedokazují a verze 94 vznikla až po prvním pohledu na prosinec s verzí 93.
 
 ## Jak se k tomu došlo
 
@@ -58,7 +61,7 @@ Prosincové ceny perpetualů se k návrhu ani učení nepoužily. Archivní úč
 | 93 po opravě koše | Jen mince se spotovým párem | kladný každý rok | +22,4 % ročně, rok 2026 +15,9 % |
 | [94](PLAN94.md) | Čtyři koše a zajištění proti trhu | kladný každý rok | +16,0 % ročně, rok 2026 +5,9 % |
 
-Zmrazená verze 93 je jediná, která na tato léta šla bez jakékoli předchozí znalosti výsledku, a své podmínky nesplnila. Každý další pohled na stejné období zvyšuje šanci na náhodný úspěch. Verze 94 je sedmá.
+Zmrazená verze 93 vznikla dřív, než kdokoli viděl na těchto letech výsledky rozdílů mezi měnami, a své podmínky nesplnila. I ona ale přišla až po neúspěchu pokusů 91 a 92 a starší pokusy projektu tato léta používaly také. Každý další pohled na stejné období zvyšuje šanci na náhodný úspěch. Verze 94 je v této řadě sedmá.
 
 **Oprava koše.** V roce 2026 se do výběru dostaly perpetualy na akcie, indexy a komodity. Pravidlo spotového páru je vyřadilo, zároveň ale vyřadilo i velké kryptoměny bez spotového páru v daném období, například HYPE, FARTCOIN nebo XMR. Kdyby se odstranily jen akcie a komodity, vydělala by verze 93 asi 13 % ročně a rok 2026 by skončil přibližně na nule. Výhoda spotového pravidla tedy není samozřejmá.
 
@@ -66,22 +69,23 @@ Zmrazená verze 93 je jediná, která na tato léta šla bez jakékoli předchoz
 
 ## Nezávislá kontrola
 
-Čtyři recenzenti prošli výpočty, data, časování a živý kód a další čtyři se jejich nálezy pokusili vyvrátit. Kontrola se týkala verze 93, ze které 94 přebírá data, příznaky, učení i živý kód.
+Kontrola proběhla dvakrát, nejdřív u verze 93 a potom u verze 94. Recenzenti pracovali odděleně a každý nález se další snažil vyvrátit.
 
 - **Nahlížení do budoucnosti se nenašlo.** Po odříznutí nebo znehodnocení všech pozdějších dat zůstaly dřívější váhy beze změny.
-- **Zisk je skutečná aritmetika.** Účet napsaný od nuly vyšel na +47,19 % proti +47,2 % u verze 93.
-- **Živý kód odpovídá výzkumu.** Po opravě stáří mincí mají váhy verze 94 s výzkumem korelaci 0,9996.
-- **Opravené chyby bota:** načtení nového modelu bez restartu, zákaz použít model na dny, ze kterých se učil, zrušené kontrakty, poškozený stav, zamčené tabulky, výpadky cen a platby na začátku hodiny.
+- **Zisk je skutečná aritmetika.** Simulace napsaná od nuly vyšla pro verzi 94 na +32,77 % proti +32,75 %.
+- **Živý kód odpovídá výzkumu.** Váhy mají korelaci 0,9996.
+- **Opravené chyby bota:** načtení nového modelu bez restartu, zákaz použít model na dny, ze kterých se učil, zrušené kontrakty, poškozený stav, zamčené tabulky, výpadky cen, knih a spojení, platby na začátku hodiny.
+- **Opravené chyby archivního účtu:** sazba financování BNB, která se odhadovala s opačným účinkem, zbytečný prodej celého portfolia při opožděném spotovém archivu a ztracené platby při chybějícím prémiovém indexu.
 
 ## Spuštění
 
 ### V cloudu, bez vlastního počítače
 
-`forward94.py` vede účet verze 94 a kontrolní účet verze 93 podle denního archivu Binance. Má asi den zpoždění, jinak používá stejný kód. Soubor `.github/workflows/ucet94.yml` ho spouští dvakrát denně v GitHub Actions. Začne fungovat po sloučení do hlavní větve `main`. Výsledky se ukládají do větve `ucet94`, jejíž úvodní stránka ukazuje stav účtu. Repozitář je veřejný, výsledky proto uvidí každý.
+`forward94.py` vede účet verze 94 a kontrolní účet verze 93 podle denního archivu Binance. Má asi den zpoždění, jinak používá stejný kód. Sazby financování běžného měsíce odhaduje, dokud Binance nezveřejní skutečné. Když se archiv opozdí, účet počká a dny doplní. Soubor `.github/workflows/ucet94.yml` ho spouští dvakrát denně v GitHub Actions. Začne fungovat po sloučení do hlavní větve `main`. Výsledky se ukládají do větve `ucet94`, jejíž úvodní stránka ukazuje stav účtu. Repozitář je veřejný, výsledky proto uvidí každý. Workflow samo obnovuje plánované spouštění, které GitHub u nečinných veřejných repozitářů po 60 dnech vypíná. Na GitHubu jsme ho zatím nespustili, jednou měsíčně proto zkontrolujte datum posledního stavu.
 
 ### Ve Windows na živých cenách
 
-Bot potřebuje Python 3.11 až 3.13 a vlastní prostředí. Místní archiv k provozu nepotřebuje.
+Bot potřebuje Python 3.12 nebo 3.13 a vlastní prostředí s přesně danými verzemi knihoven. Místní archiv k provozu nepotřebuje.
 
 ```powershell
 py -3.13 -m venv .venv94
@@ -102,6 +106,7 @@ První průchod hned otevře portfolio. Stálý provoz zařídí Plánovač Wind
 | `.\bot94_task.ps1 pause` | Zastaví bota po aktuálním cyklu |
 | `.\bot94_task.ps1 resume` | Znovu ho spustí |
 | `.\.venv94\Scripts\python.exe bot94.py --status` | Hodnota účtu, pozice, poslední dny a případná chyba |
+| `.\.venv94\Scripts\python.exe bot94.py --resume` | Obnoví bota zastaveného ochranou účtu. Nejdřív použijte `pause`, potom `resume`. |
 
 Přehled je v `reports/bot94/stav.md`, obchody, financování a denní rozhodnutí v `data/bot94`. Po výpadku bot doplní zmeškané platby financování a pokračuje dalším rozhodnutím. Počítač nemusí běžet nepřetržitě, uživatel ale musí být přihlášený. Pozdější obměna během dne výsledek v přehrání verze 93 výrazně nezhoršila.
 

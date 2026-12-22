@@ -114,12 +114,12 @@ class BotTest(unittest.TestCase):
         self.assertEqual(len(self.rows("funding.csv")), len(f))
 
     def test_failure_leaves_no_partial_records(self):
-        self.api.fail = True
+        self.api.marks, real = mock.Mock(side_effect=OSError("výpadek")), self.api.marks
         with self.assertRaises(OSError):
             self.bot.step()
         self.assertFalse((Path(self.box.name) / "data" / "state.json").exists())
         self.assertFalse((Path(self.box.name) / "data" / "trades.csv").exists())
-        self.api.fail = False
+        self.api.marks = real
         self.bot = self.make()
         self.assertGreater(self.bot.step()["trades"], 0)
 
@@ -130,7 +130,7 @@ class BotTest(unittest.TestCase):
         real = self.api.funding
         def funding(symbol, start, end):                # burza na zrušený kontrakt odpoví chybou 400
             if symbol in self.api.gone:
-                raise OSError("400")
+                raise b.Refused("400")
             return real(symbol, start, end)
         self.api.funding = funding
         self.api.clock += b.DAY
@@ -234,9 +234,53 @@ class BotTest(unittest.TestCase):
             self.bot.file.write_bytes(bad)
             again = self.make()
             self.assertEqual(again.s["units"], s["units"])
+            again.save()
+        self.bot.file.write_bytes(b"")
         self.bot.file.with_suffix(".bak").write_bytes(b"")
-        with self.assertRaises(ValueError):             # raději stát než tiše založit nový účet
-            self.make()
+        for _ in range(2):
+            with self.assertRaises(ValueError):         # raději stát než tiše založit nový účet
+                self.make()
+
+    def test_crash_after_damage_never_starts_new_account(self):
+        s = self.bot.step()
+        self.bot.file.write_bytes(b"")
+        self.bot = self.make()
+        self.api.clock += b.HOUR
+        real, calls = b.os.replace, []
+        def broken(x, y):
+            calls.append(str(y))
+            if str(y).endswith("state.json"):
+                raise PermissionError("antivir")
+            real(x, y)
+        with mock.patch.object(b.os, "replace", broken), self.assertRaises(PermissionError):
+            self.bot.step()
+        self.assertEqual(self.make().s["start"], s["start"])
+
+    def test_one_failing_book_is_retried_later(self):
+        real, bad = self.api.book, "ETHUSDT"
+        def book(a):
+            if a == bad:
+                raise OSError("503")
+            return real(a)
+        self.api.book = book
+        s = self.bot.step()
+        self.assertGreater(len(s["units"]), 30)
+        self.assertEqual(list(s["retry"]), [bad])
+        n, self.api.book = s["trades"], real
+        self.api.clock += 300_000
+        s = self.bot.step()
+        self.assertEqual((s["trades"], bad in s["units"], s["retry"]), (n + 1, True, {}))
+
+    def test_stop_holds_even_when_closing_fails(self):
+        s = self.bot.step()
+        s["cash"] -= 2500
+        self.bot.save()
+        self.api.fail = True
+        self.api.clock += b.HOUR
+        self.assertTrue(self.bot.step()["halted"])
+        self.assertTrue(self.make().s["halted"])
+        self.api.fail = False
+        self.assertEqual(self.bot.step()["units"], {})
 
     def test_locked_table_keeps_rows_for_later(self):
         self.bot.step()

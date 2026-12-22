@@ -17,6 +17,19 @@ class ForwardTest(unittest.TestCase):
         have = {"2026-12-21": many, "2026-12-22": many}
         self.assertTrue(f.complete(have, pd.Timestamp("2026-12-21"), many | {"GONE"}))
 
+    def test_half_uploaded_day_waits_at_most_a_week(self):
+        many, day = {str(i) for i in range(50)}, pd.Timestamp("2026-12-21")
+        half = set(sorted(many)[:30])
+        have = {"2026-12-21": half, "2026-12-22": half}
+        self.assertFalse(f.complete(have, day, many))
+        self.assertTrue(f.complete(have | {"2026-12-28": half}, day, many))
+
+    def test_missing_spot_day_waits_for_the_next_one(self):
+        many, day = {str(i) for i in range(50)}, pd.Timestamp("2026-12-21")
+        self.assertFalse(f.complete({}, day, many, needed=False))
+        self.assertTrue(f.complete({"2026-12-22": many}, day, many, needed=False))
+        self.assertFalse(f.complete({"2026-12-22": many}, day, many))
+
     def test_cover_prefers_monthly_archive(self):
         keys = f.cover(["x/A-1h-2026-11.zip"], ["x/A-1h-2026-11-30.zip", "x/A-1h-2026-12-01.zip", "x/A-1h-2026-12-02.zip"],
                        pd.Timestamp("2026-11-20"), pd.Timestamp("2026-12-02"))
@@ -30,6 +43,19 @@ class ForwardTest(unittest.TestCase):
         self.assertAlmostEqual(calm[0][1], .0001)                       # malá prémie dává základní sazbu
         self.assertAlmostEqual(f.funding(rows(.0030), 8, 0, 9 * f.HOUR)[0][1], .0025)
         self.assertAlmostEqual(f.funding(rows(-.0030), 4, 0, 5 * f.HOUR)[0][1], -.0025 / 2)
+
+    def test_zero_interest_contract(self):
+        at = np.arange(9 * 60) * 60_000.0
+        rows = np.stack([at, np.full_like(at, -.0002), np.full_like(at, -.0002)], 1)
+        self.assertEqual(f.basic([(i, 0.0 if i % 3 else .00002) for i in range(60)], 8), 0.0)
+        self.assertEqual(f.basic([(i, .00005 if i % 3 else .00002) for i in range(60)], 4), .0001)
+        self.assertEqual(f.basic([], 4), .0001)
+        self.assertAlmostEqual(f.funding(rows, 8, 0, 9 * f.HOUR, 0.0)[0][1], 0.0)
+
+    def test_missing_index_uses_last_known_rate(self):
+        got = f.funding(np.zeros((0, 3)), 8, 0, 9 * f.HOUR, .0001, .0003)
+        self.assertEqual(got, [(0, .0003), (8 * f.HOUR, .0003)])
+        self.assertEqual(f.funding(np.zeros((0, 3)), 8, 0, 9 * f.HOUR), [])
 
 
 if __name__ == "__main__":
