@@ -17,6 +17,9 @@ import portfolio
 VERSION = "97EU100C"            # do 22. prosince 2026 běžel 97EU100 bez signálu z Coinbase, ten pokračuje v cloudu
 
 
+WIDE = .02                      # při širším rozpětí se neobchoduje, pokyn se zkouší znovu každých pět minut
+
+
 class Live(b.Binance):
     """Binance dodává signál, Kraken ceny, nabídku mincí, nejmenší pokyny a financování."""
 
@@ -71,7 +74,10 @@ class Live(b.Binance):
         if not x or q.get("suspended") or q.get("postOnly"):
             raise OSError("s mincí se teď neobchoduje")         # ostatní se provedou, tahle počká na další průchod
         side = lambda rows, down: sorted(((float(p) * f, float(q) / f) for p, q in rows), reverse=down)
-        return side(x["bids"], True), side(x["asks"], False)
+        bids, asks = side(x["bids"], True), side(x["asks"], False)
+        if not bids or not asks or asks[0][0] > bids[0][0] * (1 + WIDE):
+            raise OSError("kniha je prázdná nebo má moc široké rozpětí")     # XPL v prosinci 2025: prodejní strana o 90 % výš
+        return bids, asks
 
     def paid(self, s, start, end):
         """Hodinové sazby Krakenu. Zaznamenané z kotací, po výpadku z historie."""

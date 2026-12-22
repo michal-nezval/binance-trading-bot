@@ -39,10 +39,10 @@ class LiveTest(unittest.TestCase):
 
     def test_book_is_sorted_and_scaled(self):
         a = live()
-        with mock.patch.object(u.e, "ask", answer(book=dict(bids=[[2e-6, 5e6], [2.9e-6, 1e6]], asks=[[4e-6, 1e6], [3.1e-6, 2e6]]))):
+        with mock.patch.object(u.e, "ask", answer(book=dict(bids=[[2e-6, 5e6], [2.9e-6, 1e6]], asks=[[4e-6, 1e6], [2.92e-6, 2e6]]))):
             bids, asks = a.book("1000PEPEUSDT")
         np.testing.assert_allclose(bids[0], (.0029, 1000.0))
-        np.testing.assert_allclose(asks[0], (.0031, 2000.0))
+        np.testing.assert_allclose(asks[0], (.00292, 2000.0))
 
     def test_coin_removed_from_kraken_is_settled(self):
         with mock.patch.object(b.Binance, "marks", lambda s: {"RUNEUSDT": 2.0}):
@@ -55,7 +55,11 @@ class LiveTest(unittest.TestCase):
                 a.book("BTCUSDT")
         for state in ("suspended", "postOnly"):
             a.quotes = {"PF_XBTUSD": {state: True}}
-            with mock.patch.object(u.e, "ask", answer(book=dict(bids=[[1, 1]], asks=[[2, 1]]))), self.assertRaises(OSError):
+            with mock.patch.object(u.e, "ask", answer(book=dict(bids=[[1, 1]], asks=[[1.001, 1]]))), self.assertRaises(OSError):
+                a.book("BTCUSDT")
+        a.quotes = {}
+        for bids, asks in (([], [[1, 1]]), ([[1, 1]], []), ([[1, 1]], [[1.9, 1]])):         # prázdná nebo rozpadlá kniha
+            with mock.patch.object(u.e, "ask", answer(book=dict(bids=bids, asks=asks))), self.assertRaises(OSError):
                 a.book("BTCUSDT")
 
     def test_funding_from_quotes_and_from_history_after_outage(self):
