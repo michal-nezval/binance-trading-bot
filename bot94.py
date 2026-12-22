@@ -540,7 +540,7 @@ def lock(path):
         yield True
 
 
-def main():
+def main(make=Binance, version="94", kind=None):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = a.add_mutually_exclusive_group(required=True)
     for k in ("once", "watch", "status", "resume"):
@@ -558,9 +558,9 @@ def main():
         if not mine:
             print("Bot už běží.")
             return
-        api, bot = Binance(), None                      # jedno spojení, aby po chybě nezmizela pauza po překročení limitu
+        api, bot = make(), None                      # jedno spojení, aby po chybě nezmizela pauza po překročení limitu
         if a.resume:
-            bot = Bot(api)
+            bot = (kind or Bot)(api, DATA, REPORT, version)
             if not bot.s or not bot.s["halted"]:
                 print("Bot není zastavený ochranou účtu.")
                 return
@@ -570,7 +570,7 @@ def main():
             return
         while True:
             try:
-                bot = bot or Bot(api)
+                bot = bot or (kind or Bot)(api, DATA, REPORT, version)
                 while a.once and api.now() % HOUR < SETTLE:     # začátek hodiny patří platbám financování, obchoduje se až po nich
                     time.sleep(5)
                 s = bot.step()

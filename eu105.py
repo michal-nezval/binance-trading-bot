@@ -27,7 +27,7 @@ class Kraken:
                 if f"PF_{alias}USD" in listed:
                     jobs[s] = f"PF_{alias}USD", scale(base, plain)
                     break
-        self.mine = list(jobs)
+        self.mine, self.jobs = list(jobs), jobs             # {kontrakt Binance: (kontrakt Krakenu, násobek)}
         self.lot = {s: listed[symbol] / factor for s, (symbol, factor) in jobs.items()}     # nejmenší pokyn v jednotkách Binance
         self.at = {s: j for j, s in enumerate(self.mine)}
         self.bars, self.rate = np.full((n, len(jobs), 4), np.nan), np.full((n, len(jobs)), np.nan)    # střed, close, obrat USD, —

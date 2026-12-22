@@ -1,0 +1,2 @@
+# Navíc jen pro obchod.py: klíč se ukládá do Správce přihlašovacích údajů Windows.
+keyring==25.7.0
