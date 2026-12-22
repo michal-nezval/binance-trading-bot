@@ -1,5 +1,4 @@
 # Frozen experiments verify source and plan hashes byte for byte.
 *.py -text
 *.json -text
-models93/* -text
 models94/* -text

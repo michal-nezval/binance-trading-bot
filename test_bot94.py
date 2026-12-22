@@ -371,7 +371,10 @@ class BotTest(unittest.TestCase):
 
     def test_model_hash_guards(self):
         file = b.newest(self.bot.models, START)
-        meta, m = b.models(file)
+        meta, m = b.models(file, [40, 60, 80, 100])
+        self.assertEqual(sorted(b.models(file, [60])[1]), [60])         # kontrolní verze 93
+        with self.assertRaises(ValueError):
+            b.models(file, [50, 60])
         self.assertEqual(sum(map(len, m.values())), len(meta["files"]))
         self.assertEqual(m[60][0].num_feature(), len(meta["features"]) + meta["context"])
         folder = Path(self.box.name) / "bad"
@@ -381,7 +384,7 @@ class BotTest(unittest.TestCase):
         broken = folder / meta["files"]["60-1"]["name"]
         broken.write_bytes(broken.read_bytes() + b" ")
         with self.assertRaisesRegex(ValueError, "otisku"):
-            b.models(folder / file.name)
+            b.models(folder / file.name, [40, 60, 80, 100])
 
 
 if __name__ == "__main__":

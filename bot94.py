@@ -118,16 +118,21 @@ def newest(folder, day):
     return max(good)
 
 
-def models(file):
-    """Stromy podle velikosti koše: {počet měn: [model pro každý výhled]}. Otisk chrání před poškozením i záměnou."""
+def models(file, counts):
+    """Stromy pro velikosti koše `counts`: {počet měn: [model pro každý výhled]}. Otisk chrání před poškozením i záměnou."""
     import lightgbm as lgb
     meta = json.loads(file.read_text(encoding="utf-8"))
     out = {}
     for key, f in meta["files"].items():
+        count = int(key.split("-")[0])
+        if count not in counts:
+            continue
         raw = (file.parent / f["name"]).read_bytes()
         if hashlib.sha256(raw).hexdigest() != f["sha256"]:
             raise ValueError("Model neodpovídá otisku: " + f["name"])
-        out.setdefault(int(key.split("-")[0]), []).append(lgb.Booster(model_str=raw.decode()))
+        out.setdefault(count, []).append(lgb.Booster(model_str=raw.decode()))
+    if sorted(out) != sorted(counts):
+        raise ValueError("Modely neodpovídají velikostem koše v plánu")
     return meta, out
 
 
@@ -221,7 +226,7 @@ class Bot:
         self.report.mkdir(parents=True, exist_ok=True)
         self.file = self.data / "state.json"
         self.s = self.load()
-        self.version, self.models = version, MODELS.with_name("models" + version)
+        self.version, self.models = version, MODELS      # verze 93 používá z téže sady jen koš 60 měn
         self.mark, self.meta, self.boosters = None, None, None
         self.plan = json.loads((ROOT / f"plan{version}.json").read_text(encoding="utf-8"))["hlavni"]
 
@@ -230,9 +235,7 @@ class Bot:
         file = newest(self.models, now)
         mark = (file.name, file.read_bytes())
         if mark != self.mark:
-            self.meta, self.boosters = models(file)
-            if sorted(self.boosters) != sorted(self.plan.get("counts") or [self.plan["count"]]):
-                raise ValueError("Modely neodpovídají velikostem koše v plánu")
+            self.meta, self.boosters = models(file, self.plan.get("counts") or [self.plan["count"]])
             self.mark = mark
 
     def load(self):

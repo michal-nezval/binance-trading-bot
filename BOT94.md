@@ -126,7 +126,7 @@ Model platí pro čtvrtletí od 1. října 2026. Další je potřeba k 1. lednu 
 .\.venv94\Scripts\python.exe train94.py --quarter 2027-01-01 --update
 ```
 
-Poprvé stáhne přibližně 2 GB veřejných archivů do `data/trend91`. S tabulkami počítejte asi s 10 GB na disku a 16 GB operační paměti. Běžící bot si nový model načte sám. Pro účet v cloudu je potřeba nové soubory z `models94` a `models93` uložit do Gitu.
+Poprvé stáhne přibližně 2 GB veřejných archivů do `data/trend91`. S tabulkami počítejte asi s 10 GB na disku a 16 GB operační paměti. Běžící bot si nový model načte sám. Pro účet v cloudu je potřeba nové soubory z `models94` uložit do Gitu.
 
 ## Kdy výsledku věřit
 
@@ -145,9 +145,12 @@ Podmínky jsou zapsané v [plan94b.json](plan94b.json). První vyhodnocení prob
 |---|---|
 | `data91.py`, `data92.py`, `panel91.py`, `panel92.py` | Archivy včetně zrušených párů s kontrolou SHA-256 a sestavení tabulek |
 | `cross93.py`, `model93.py`, `develop93.py`, `holdout93.py` | Příznaky, stromy, vývoj a jednorázová kontrola verze 93 |
+| `trend91.py`, `hourly91.py`, `develop91.py`, `develop91b.py`, `dips91.py`, `holdout91.py` | Pokus 91, společné přehrání po hodinách |
+| `trend92.py`, `carry92.py`, `develop92.py`, `holdout92.py` | Pokus 92 |
 | `combine93.py`, `crypto93.py`, `robust93.py` | Složení s trendem, oprava koše, zkoušky odolnosti verze 93 |
 | `neutral94.py` | Vývoj verze 94, s `--open` roky 2025 a 2026 |
 | `robust94.py` | Zkoušky odolnosti verze 94 |
 | `replay93.py --94` | Přehrání účtu verze 94 po hodinách |
-| `verify94.py` | Živý kód nad archivem proti výzkumu |
+| `train94.py` | Čtvrtletní učení modelů |
+| `verify94.py`, `archive_api94.py` | Živý kód nad archivem proti výzkumu |
 | `forward94.py --begin 2026-12-01 --box data/forward94/prosinec` | Prosincové přehrání |

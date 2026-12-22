@@ -3,7 +3,7 @@
   "nahrazuje": "plan93b.json, jehoz zkouska nikdy nezacala",
   "hlavni": "verze 94 podle plan94.json",
   "kontrolni": "verze 93 podle plan93.json, kos jen z minci se spotovym parem",
-  "model": "models94 a models93, nove uceni k zacatku ctvrtleti skriptem train94.py bez zmeny priznaku a parametru; pro kazdy den plati nejnovejsi model, jehoz ctvrtleti uz zacalo",
+  "model": "models94 pro obe verze (93 z nich pouziva kos 60 men), nove uceni k zacatku ctvrtleti skriptem train94.py bez zmeny priznaku a parametru; pro kazdy den plati nejnovejsi model, jehoz ctvrtleti uz zacalo",
   "ucet": {"kapital": 10000, "poplatek": 0.0005, "zmena_nejmene": "0,1 % uctu a 10 USDT", "zastaveni_pri_propadu": 0.20},
   "plneni": {"nazivo": "pruchod verejnou knihou objednavek (bot94.py)", "archiv": "prumerna cena hodiny po rozhodnuti a skluz 0,05 % (forward94.py)"},
   "zkouska": {
