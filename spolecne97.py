@@ -2,8 +2,10 @@
 
     python spolecne97.py            kontrola na letech 2021 až 2024
     python spolecne97.py --open     jediný výpočet let 2025 a 2026 po zmrazení
+
+Modely pro živý účet ukládá do models97/ funkce `train`, volá ji train94.py.
 """
-import argparse, json, pickle
+import argparse, hashlib, json, os, pickle
 import numpy as np
 import pandas as pd
 import cross93 as x
@@ -104,6 +106,24 @@ def scores(label, names, counts=v.COUNTS, first="2021-01-01"):
     return s, {c: a[c]["ok"] for c in counts}
 
 
+def train(quarter, names, born, out):
+    """Tři modely (výhled 1, 3 a 7 dní) k začátku čtvrtletí, stejné jako ve výzkumu."""
+    start, rows = pd.Timestamp(quarter), []
+    for hour in PHASES:
+        p = Phase("full", hour, names)
+        rows.append((p.index, table(p, v.COUNTS)))
+    out.mkdir(exist_ok=True)
+    meta = dict(quarter=quarter, features=list(x.features(p)), context=6, files={}, born=born)
+    for hold in HOLDS:
+        raw, name = fit(rows, start, hold).model_to_string().encode(), f"{quarter}-vse-{hold}.txt"
+        (out / name).write_bytes(raw)
+        meta["files"][f"vse-{hold}"] = dict(name=name, sha256=hashlib.sha256(raw).hexdigest())
+    tmp = out / "popis.tmp"
+    tmp.write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    os.replace(tmp, out / f"{quarter}.json")
+    print("97", quarter, len(meta["files"]), "modelů")
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--open", action="store_true")
@@ -116,6 +136,7 @@ def main():
         assert (ok[c] == lab.ok[c]).all(), "koše fáze 0 se musí shodovat s verzí 94"
     w = lab.weights(s)
     if a.open:
+        np.savez_compressed(l.LAB / "weights97.npz", w=w.astype("f4"), names=np.array(lab.p.names))
         y = lab.measure(w, first="2025-01-01")
     else:
         import grid96

@@ -1,4 +1,5 @@
-import unittest
+import tempfile, unittest
+from unittest import mock
 from importlib.util import find_spec
 import numpy as np
 import pandas as pd
@@ -60,6 +61,21 @@ class ForwardTest(unittest.TestCase):
         got = f.funding(np.zeros((0, 3)), 8, 0, 9 * f.HOUR, .0001, .0003)
         self.assertEqual(got, [(0, .0003), (8 * f.HOUR, .0003)])
         self.assertEqual(f.funding(np.zeros((0, 3)), 8, 0, 9 * f.HOUR), [])
+
+    def test_side_account_failure_does_not_stop_main(self):
+        api, done = mock.Mock(end=pd.Timestamp("2026-12-24")), []
+        def follow(api, box, version, first):
+            if version == self.bad:
+                raise ValueError("zkouška")
+            done.append(version)
+        with tempfile.TemporaryDirectory() as box, mock.patch.object(f, "Archive", return_value=api), mock.patch.object(f, "Store"), mock.patch.object(f, "follow", follow), mock.patch("builtins.print"):
+            with mock.patch("sys.argv", ["x", "--box", box]):
+                self.bad = "93"
+                f.main()
+                self.assertEqual(done, ["94", "97"])
+                self.bad = "94"
+                with self.assertRaises(ValueError):
+                    f.main()
 
 
 if __name__ == "__main__":

@@ -77,6 +77,10 @@ Pokusy 91 až 94 v této tabulce vznikly odděleně od starších studií se ste
 
 Souběžná řada studií až po číslo 164 obchoduje odrazy po prudkých propadech na spotu USDC. Její nejlepší pravidlo dosáhlo ve vývoji přibližně 4,2 % ročně a za 993 dní nakoupilo 36krát. Bot 94 obchoduje denně, proto na [návrh dalšího postupu](DALSI_POSTUP.md) nenavazuje. Virtuální účty 105, 139 a 160 běží dál beze změny.
 
+### Co bylo dál
+
+Pokusy 95 až 98 zkusily dalších 67 variant: nové údaje, levnější provedení, jiné učení, jiné portfolio, častější obchodování i nové kontrakty. Verzi 94 prokazatelně nepřekonala žádná. Vyzyvatel 97 běží jako virtuální účet vedle ní. Podrobnosti jsou v [POKUS95.md](POKUS95.md).
+
 ## Nezávislá kontrola
 
 Kontrola proběhla dvakrát, nejdřív u verze 93 a potom u verze 94. Recenzenti pracovali odděleně a každý nález se další snažil vyvrátit.
@@ -92,7 +96,7 @@ Kontrola proběhla dvakrát, nejdřív u verze 93 a potom u verze 94. Recenzenti
 
 ### V cloudu, bez vlastního počítače
 
-`forward94.py` vede účet verze 94 a kontrolní účet verze 93 podle denního archivu Binance. Má asi den zpoždění, jinak používá stejný kód. Sazby financování běžného měsíce odhaduje, dokud Binance nezveřejní skutečné. Když se archiv opozdí, účet počká a dny doplní. Soubor `.github/workflows/ucet94.yml` ho spouští dvakrát denně v GitHub Actions. Začne fungovat po sloučení do hlavní větve `main`. Výsledky se ukládají do větve `ucet94`, jejíž úvodní stránka ukazuje stav účtu. Repozitář je veřejný, výsledky proto uvidí každý. Workflow samo obnovuje plánované spouštění, které GitHub u nečinných veřejných repozitářů po 60 dnech vypíná. Na GitHubu jsme ho zatím nespustili, jednou měsíčně proto zkontrolujte datum posledního stavu.
+`forward94.py` vede podle denního archivu Binance účet verze 94, kontrolní účet verze 93 a účet vyzyvatele 97. Chyba vedlejšího účtu hlavní nezastaví. Má asi den zpoždění, jinak používá stejný kód. Sazby financování běžného měsíce odhaduje, dokud Binance nezveřejní skutečné. Když se archiv opozdí, účet počká a dny doplní. Soubor `.github/workflows/ucet94.yml` ho spouští dvakrát denně v GitHub Actions. Začne fungovat po sloučení do hlavní větve `main`. Výsledky se ukládají do větve `ucet94`, jejíž úvodní stránka ukazuje stav účtu. Repozitář je veřejný, výsledky proto uvidí každý. Workflow samo obnovuje plánované spouštění, které GitHub u nečinných veřejných repozitářů po 60 dnech vypíná. Na GitHubu jsme ho zatím nespustili, jednou měsíčně proto zkontrolujte datum posledního stavu.
 
 ### Ve Windows na živých cenách
 
@@ -133,7 +137,7 @@ Model platí pro čtvrtletí od 1. října 2026. Další je potřeba k 1. lednu 
 .\.venv94\Scripts\python.exe train94.py --quarter 2027-01-01 --update
 ```
 
-Poprvé stáhne přibližně 2 GB veřejných archivů do `data/trend91`. S tabulkami počítejte asi s 10 GB na disku a 16 GB operační paměti. Běžící bot si nový model načte sám. Pro účet v cloudu je potřeba nové soubory z `models94` uložit do Gitu.
+Poprvé stáhne přibližně 2 GB veřejných archivů do `data/trend91`. S tabulkami počítejte asi s 10 GB na disku a 16 GB operační paměti. Běžící bot si nový model načte sám. Pro účet v cloudu je potřeba nové soubory z `models94` a `models97` uložit do Gitu.
 
 ## Kdy výsledku věřit
 

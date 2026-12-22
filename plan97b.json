@@ -1,0 +1,10 @@
+{
+  "zapsano": "2026-12-22, pred prvnim rozhodnutim uctu 23. prosince 2026 v 00:00 UTC",
+  "verze": "97 podle plan97-nova.json, modely models97",
+  "hlavni": "94, jeji zkouska podle plan94b.json se nemeni",
+  "ucet": "stejny jako u verze 94, jen podle archivu (forward94.py)",
+  "zacatek": "2026-12-23",
+  "vyhodnoceni": ["2027-06-23", "2027-12-23"],
+  "rozhodnuti": "97 nahradi 94 nejdriv 23. 12. 2027, a to jen kdyz je denni rozdil proti 94 pri stejnem kolisani kladny s jednostrannou nahodou pod 10 % (blokovy bootstrap, bloky 20 dni) a propad neni horsi o vic nez 2 procentni body. Jinak zustava 94.",
+  "ocekavani": "v letech 2025 a 2026 byl rozdil +0,16 % rocne, tedy zadny"
+}

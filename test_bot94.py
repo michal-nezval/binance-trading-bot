@@ -381,6 +381,10 @@ class BotTest(unittest.TestCase):
             b.models(file, [50, 60])
         self.assertEqual(sum(map(len, m.values())), len(meta["files"]))
         self.assertEqual(m[60][0].num_feature(), len(meta["features"]) + meta["context"])
+        plan, folder = b.VERSIONS["97"]                 # jeden model pro všechny koše
+        meta97, m97 = b.models(b.newest(folder, START), [40, 60, 80, 100])
+        self.assertEqual((sorted(m97), len(meta97["files"])), ([40, 60, 80, 100], 3))
+        self.assertIs(m97[40][0], m97[100][0])
         folder = Path(self.box.name) / "bad"
         folder.mkdir()
         for f in self.bot.models.iterdir():

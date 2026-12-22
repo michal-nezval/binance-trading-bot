@@ -1,4 +1,4 @@
-# Virtuální účet bota 94 a kontrolní verze 93 podle denního archivu Binance. Bez klíčů a bez pokynů na burzu.
+# Virtuální účty bota 94, kontrolní verze 93 a vyzyvatele 97 podle denního archivu Binance. Bez klíčů a bez pokynů na burzu.
 # Plánované spouštění funguje až po sloučení do výchozí větve. Stav účtu se ukládá do větve ucet94.
 name: Virtuální účet 94
 on:
@@ -39,7 +39,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           test -d 94 || exit 0
-          { cat 94/stav.md; echo; echo "[Kontrolní verze 93](93/stav.md)"; } > README.md
+          { cat 94/stav.md; echo; echo "[Kontrolní verze 93](93/stav.md) · [Vyzyvatel 97](97/stav.md)"; } > README.md
           git add -A
           git diff --cached --quiet || git commit -m "Účet 94: $(tail -n 1 94/equity.csv | cut -d, -f2)"
           git push origin ucet94

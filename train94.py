@@ -1,4 +1,4 @@
-"""Naučí modely bota k začátku čtvrtletí přesně stejně jako výzkum. Výstup models94/ patří do Gitu.
+"""Naučí modely bota k začátku čtvrtletí přesně stejně jako výzkum. Výstup models94/ a models97/ patří do Gitu.
 
     python train94.py --quarter 2027-01-01 --update
 """
@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 import cross93 as x
 import model93 as m
+import spolecne97
 
 ROOT = Path(__file__).resolve().parent
 
@@ -46,7 +47,10 @@ def main():
     tmp = out / "popis.tmp"
     tmp.write_text(json.dumps(meta, indent=1), encoding="utf-8")
     os.replace(tmp, out / f"{a.quarter}.json")
-    print(a.quarter, len(meta["files"]), "modelů")
+    print("94", a.quarter, len(meta["files"]), "modelů", flush=True)
+    names, born = p.names, meta["born"]
+    del p, f, ok, r, extra                          # společné učení potřebuje paměť pro čtyři fáze
+    spolecne97.train(a.quarter, names, born, ROOT / "models97")
 
 
 if __name__ == "__main__":

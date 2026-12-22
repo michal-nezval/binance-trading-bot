@@ -1,4 +1,4 @@
-"""Průběžné virtuální účty bota 94 a kontrolní verze 93 z veřejného archivu Binance, se zpožděním jednoho dne.
+"""Průběžné virtuální účty bota 94, kontrolní verze 93 a vyzyvatele 97 z veřejného archivu Binance, se zpožděním jednoho dne.
 
     python forward94.py --box ucet94
     python forward94.py --box data/forward94/prosinec --begin 2026-12-01     zpětné přehrání
@@ -224,12 +224,30 @@ class Archive:
         return [(price * (1 - SLIP), 1e18)], [(price * (1 + SLIP), 1e18)]
 
 
+def follow(api, box, version, first):
+    """Dovede účet jedné verze od dne `first` na konec archivu."""
+    bot = b.Bot(api, box, box, version)
+    if bot.s and bot.s["seen"] >= ms(api.end):      # jiná verze má zpoždění, tahle už je hotová
+        return
+    for day in pd.date_range(first, api.end - pd.Timedelta(days=1)):
+        btc = api.cube[api.h(ms(day)):api.h(ms(day)) + 24, api.names.index("BTCUSDT"), 3]
+        for hour in range(int(np.isnan(btc).argmin()), 24):     # bez půlnoční svíčky se rozhoduje v první hodině, která v archivu je
+            at = ms(day) + hour * HOUR
+            if bot.s is None or at + 180_000 > bot.s["seen"]:
+                if hour == np.isnan(btc).argmin() or bot.s is None or any(t == at for p in bot.s["units"] for t, _ in api.rates[p][-3000:]):
+                    api.clock = at + 180_000
+                    bot.step()
+    api.clock = ms(api.end) + 60_000            # ocenění na konci posledního úplného dne, bez další obměny
+    s = bot.step()
+    print(version, "do", api.end.date(), "| účet", round(s["equity"], 2), "| obchodů", s["trades"], "| pozic", len(s["units"]), "| financování", round(s["funding"], 2), flush=True)
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--box", default=str(b.ROOT / "data" / "forward94" / "ucet"), help="složka se stavem účtu")
     a.add_argument("--zip", default=str(b.ROOT / "data" / "forward94" / "zip"), help="stažené archivy")
     a.add_argument("--begin", default=str(BEGIN.date()), help="první den nového účtu")
-    a.add_argument("--versions", default="94,93")
+    a.add_argument("--versions", default="94,93,97")
     a = a.parse_args()
     # Každá verze pokračuje od svého posledního dne
     boxes = {v: Path(a.box) / v for v in a.versions.split(",")}
@@ -240,18 +258,12 @@ def main():
         print("Archiv zatím nemá nový úplný den po", first.date())
         return
     for version, box in boxes.items():
-        bot = b.Bot(api, box, box, version)
-        for day in pd.date_range(begin(box), api.end - pd.Timedelta(days=1)):
-            btc = api.cube[api.h(ms(day)):api.h(ms(day)) + 24, api.names.index("BTCUSDT"), 3]
-            for hour in range(int(np.isnan(btc).argmin()), 24):     # bez půlnoční svíčky se rozhoduje v první hodině, která v archivu je
-                at = ms(day) + hour * HOUR
-                if bot.s is None or at + 180_000 > bot.s["seen"]:
-                    if hour == np.isnan(btc).argmin() or bot.s is None or any(t == at for p in bot.s["units"] for t, _ in api.rates[p][-3000:]):
-                        api.clock = at + 180_000
-                        bot.step()
-        api.clock = ms(api.end) + 60_000            # ocenění na konci posledního úplného dne, bez další obměny
-        s = bot.step()
-        print(version, "do", api.end.date(), "| účet", round(s["equity"], 2), "| obchodů", s["trades"], "| pozic", len(s["units"]), "| financování", round(s["funding"], 2), flush=True)
+        try:
+            follow(api, box, version, begin(box))
+        except Exception as e:                      # vedlejší účet nesmí zastavit hlavní, zmeškané dny doplní příští spuštění
+            if version == next(iter(boxes)):
+                raise
+            print("CHYBA verze", version, type(e).__name__, e, flush=True)
 
 
 if __name__ == "__main__":

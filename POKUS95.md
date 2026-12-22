@@ -47,7 +47,9 @@ Jediná varianta bez ladění. Stromy se učí z asi dvanáctkrát víc řádků
 
 Pro roky 2025 a 2026 to byl osmý pohled. Podmínky z PLAN97.md jsou splněné jen těsně: rozdíl je kladný při obou nákladech a propad není horší. Náhoda je 42 %, takže jde o hod mincí. Silný výsledek z vývojových let byl zřejmě z velké části náhoda nebo efekt, který mezitím zeslábl.
 
-Účet verze 97 má přesto smysl. Verze se od 94 liší jen málo (korelace denních výnosů 0,99), takže se na nových datech pozná i malý rozdíl. Navíc potřebuje jen tři modely místo dvanácti.
+Účet verze 97 má přesto smysl. Verze se od 94 liší jen málo (korelace denních výnosů 0,99), takže se na nových datech pozná i malý rozdíl. Navíc potřebuje jen tři modely místo dvanácti. Pravidla zkoušky jsou v [plan97b.json](plan97b.json): nahradit verzi 94 může nejdřív 23. prosince 2027.
+
+Živý kód dává stejné váhy jako výzkum (korelace 0,9996 za 42 dní). V přehrání od 1. do 21. prosince 2026 skončil účet na 10 217,09 USDT, verze 94 na 10 255,99 USDT.
 
 ## Odložené nápady
 

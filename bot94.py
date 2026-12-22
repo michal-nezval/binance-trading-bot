@@ -14,6 +14,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
 DATA, REPORT, MODELS = ROOT / "data" / "bot94", ROOT / "reports" / "bot94", ROOT / "models94"
+# Pravidla a modely verzí. Verze 93 používá z modelů 94 jen koš 60 měn, 97 má jeden model pro všechny koše.
+VERSIONS = {"94": ("plan94.json", MODELS), "93": ("plan93.json", MODELS), "97": ("plan97-nova.json", ROOT / "models97")}
 DAY, HOUR = 86_400_000, 3_600_000
 CAPITAL, FEE = 10_000.0, .0005
 BAND, MINIMUM = .001, 10.0      # změna aspoň 0,1 % účtu a 10 USDT
@@ -124,13 +126,16 @@ def models(file, counts):
     meta = json.loads(file.read_text(encoding="utf-8"))
     out = {}
     for key, f in meta["files"].items():
-        count = int(key.split("-")[0])
-        if count not in counts:
+        head = key.split("-")[0]
+        use = counts if head == "vse" else [int(head)] if int(head) in counts else []
+        if not use:
             continue
         raw = (file.parent / f["name"]).read_bytes()
         if hashlib.sha256(raw).hexdigest() != f["sha256"]:
             raise ValueError("Model neodpovídá otisku: " + f["name"])
-        out.setdefault(count, []).append(lgb.Booster(model_str=raw.decode()))
+        tree = lgb.Booster(model_str=raw.decode())
+        for count in use:
+            out.setdefault(count, []).append(tree)
     if sorted(out) != sorted(counts):
         raise ValueError("Modely neodpovídají velikostem koše v plánu")
     return meta, out
@@ -226,9 +231,9 @@ class Bot:
         self.report.mkdir(parents=True, exist_ok=True)
         self.file = self.data / "state.json"
         self.s = self.load()
-        self.version, self.models = version, MODELS      # verze 93 používá z téže sady jen koš 60 měn
+        self.version, (plan, self.models) = version, VERSIONS[version]
         self.mark, self.meta, self.boosters = None, None, None
-        self.plan = json.loads((ROOT / f"plan{version}.json").read_text(encoding="utf-8"))["hlavni"]
+        self.plan = json.loads((ROOT / plan).read_text(encoding="utf-8"))["hlavni"]
 
     def refresh(self, now):
         """Nový model se načte sám, bez restartu."""

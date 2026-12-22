@@ -1,4 +1,4 @@
-"""Spustí živého bota den po dni nad archivem a porovná váhy i zůstatek s výzkumným výpočtem."""
+"""Spustí živého bota den po dni nad archivem a porovná váhy i zůstatek s výzkumným výpočtem. Přepínače --93 a --97 volí verzi."""
 import shutil, sys, tempfile
 from pathlib import Path
 import numpy as np
@@ -12,8 +12,8 @@ from archive_api94 import Archive
 
 if __name__ == "__main__":
     start, stop = "2026-10-10", "2026-11-20"
-    version = "93" if "--93" in sys.argv else "94"
-    a = np.load(t.ROOT / ("weights93c.npz" if version == "93" else "weights94.npz"), allow_pickle=True)
+    version = next((k for k in ("93", "97") if "--" + k in sys.argv), "94")
+    a = np.load({"93": t.ROOT / "weights93c.npz", "94": t.ROOT / "weights94.npz", "97": t.ROOT.parent / "lab95" / "weights97.npz"}[version], allow_pickle=True)
     w, names = a["w"], list(a["names"])
     index = b.pd.Timestamp("2017-08-17") + pd.to_timedelta(np.arange(len(w)) + 1, "D")
     box = Path(tempfile.mkdtemp())
