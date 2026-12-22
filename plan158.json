@@ -1,0 +1,5 @@
+{
+  "question": "Does the already trained regime screen preserve net results for larger simulated purchases? Primary 2000, secondary 1000. Learned exit, no refit. Replay all, depth and regime as 157, 3 periods, 4 costs, standard and ex3. Same protection, 10000 cash, fractional exposure and fees as 135. Verify unfiltered paths against original.",
+  "gate": "Require 2000 regime vs all and depth positive paired 28-day block lower bounds in combined normal, >=30 active days, no halt, no residual, net positive and no worse than all across periods/costs and ex3. Analysis only.",
+  "diagnostic": "Match entry turnover for each screen at fixed 2000 vs all-entries constant tickets solved ex post using full 993 days. Per order cap constant, no capital compounding or halt in this descriptive comparison. Use min(cap,paid at 2000) identity only to solve for the matching cap. Recalculate both sides of each trade from actual prints; enforce cent tolerance. Compare opportunity cost and trade size effect separately. Repeat all costs. No deployment."
+}

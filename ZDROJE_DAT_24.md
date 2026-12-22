@@ -34,7 +34,13 @@ Při neshodě s CryptoHFTData si úloha vyžádá přímo od Binance i jednotliv
 
 Úloha má čtyři souběžné přenosy. Další odpovědi čekají v paměti, zatímco hlavní proces kontroluje předchozí soubor, dostupné místo a zápis na disk. Kontrola i evidence postupují ve stejném pořadí jako před úpravou. Pro Binance lze souběžně stahovat denní soubory včetně jejich kontrolních součtů.
 
-Archiv běží bez klíče a dodržuje společný odstup 1,03 sekundy mezi začátky požadavků na CryptoHFTData. [Poskytovatel stanoví limit](https://www.cryptohftdata.com/pricing) 60 souborů za minutu pro jednu IP adresu bez přihlášení. Při odpovědi 429 nebo 503 úloha odloží další přenosy. Stahovač při startu ani během provozu nehledá klíč v prostředí nebo v přihlašovacích údajích Windows.
+Bez přihlášení dodržuje archiv společný odstup 1,03 sekundy mezi začátky požadavků na CryptoHFTData. [Poskytovatel stanoví limit](https://www.cryptohftdata.com/docs/rest-introduction) 60 požadavků za minutu pro jednu IP adresu bez přihlášení. Při odpovědi 429 nebo 503 úloha odloží další přenosy.
+
+### Volitelný přístup k datům CryptoHFTData pro USDC
+
+Příkaz `python -E -s history24_connect.py` otevře ve Windows místní okno. Patří sem pouze API klíč poskytovatele dat CryptoHFTData. Po ověření [přihlášení přes JWT](https://www.cryptohftdata.com/docs/rest-authentication) a stažení zkušebního souboru ADA/USDC jej program uloží do Správce pověření Windows pro aktuální přihlášení. Do souboru `data/history32/connect.json` zapisuje jen stav a čas. Klíč nepatří do příkazového řádku, Gitu ani chatu.
+
+Úloha USDC načítá klíč při startu a JWT obnovuje při dalším požadavku po třech hodinách. Již běžící úloha potřebuje po připojení klíče znovu spustit. V `data/history32/status.json` ukazuje `access` režim a `authenticated_files` počet souborů přenesených s přihlášením od startu procesu. Kontrola kvality probíhá až po přenosu. Zamknutí počítače relaci zachová. Po odhlášení nebo restartu se bez nového zadání klíče archiv vrátí k anonymnímu režimu.
 
 ### Jak sběr zachází s mezerami
 

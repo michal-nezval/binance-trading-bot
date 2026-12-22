@@ -3,6 +3,7 @@ import json
 import threading
 import time
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 from history24_source import get_hour, get_zip, public
@@ -10,6 +11,8 @@ from history24_source import get_hour, get_zip, public
 INTERVAL = 1.03  # At most 59 anonymous requests in any 60 s.
 THREADS = 4
 TARGET = "CryptoHFTData/spot-history24"
+DOWNLOAD = "https://api.cryptohftdata.com/v1/download?file="
+STORAGE = "e5de051a8af1332b58a11bd5b2e40258.r2.cloudflarestorage.com"
 
 
 def local_key():
@@ -30,7 +33,24 @@ class NoRedirect(HTTPRedirectHandler):
 
 def authenticated(url,headers,cap,method):
     req=Request(url,headers=headers,method=method)
-    with build_opener(NoRedirect()).open(req,timeout=45) as src:
+    opener=build_opener(NoRedirect())
+    try:
+        response=opener.open(req,timeout=45)
+    except HTTPError as exc:
+        if (exc.code not in (302,307) or method!="GET" or
+                not url.startswith(DOWNLOAD+"binance_spot/")):
+            raise
+        location=exc.headers.get("Location","")
+        exc.close()
+        dest=urlsplit(location)
+        # Older books may have an extra layer of Zstandard compression.
+        expected="/cryptohftdata-processed/"+url[len(DOWNLOAD):]
+        if (dest.scheme!="https" or dest.netloc!=STORAGE or dest.fragment or
+                dest.path not in (expected,expected+".zst")):
+            raise ValueError("Unexpected archive storage location") from None
+        # A fresh request carries only the provider's signed URL, never our JWT.
+        response=opener.open(Request(location),timeout=45)
+    with response as src:
         body=src.read(cap+1)
         if not body or len(body)>cap:
             raise ValueError("Unexpected response size")
@@ -47,6 +67,7 @@ class Transfer:
         self.lock=threading.Lock()
         self.until=0
         self.next_request=0
+        self.authenticated_files=0
 
     def token(self):
         if not self.key:
@@ -62,7 +83,7 @@ class Transfer:
 
     def hour(self,url,cap):
         with self.lock:
-            self.pause(max(self.until,self.next_request)-time.monotonic())
+            self.pause(max(0.,max(self.until,self.next_request)-time.monotonic()))
             token=self.token()
             if token is None:
                 self.next_request=time.monotonic()+INTERVAL
@@ -72,14 +93,17 @@ class Transfer:
                         "https://api.cryptohftdata.com/v1/download?",1)
         if not url.startswith("https://api.cryptohftdata.com/v1/download?file=binance_spot/"):
             raise ValueError("Unexpected archive URL")
-        return authenticated(url,{"Authorization":"Bearer "+token},cap,"GET")
+        body=authenticated(url,{"Authorization":"Bearer "+token},cap,"GET")
+        with self.lock:
+            self.authenticated_files+=1
+        return body
 
     def get(self,item):
         day,h,a,kind=item
         try:
             self.pause(0)
             if kind in ("agg","raw"):
-                self.pause(self.until-time.monotonic())
+                self.pause(max(0.,self.until-time.monotonic()))
                 return get_zip(day,a,kind,quote=self.quote)
             return get_hour(*item,request=self.hour,quote=self.quote)
         except HTTPError as exc:

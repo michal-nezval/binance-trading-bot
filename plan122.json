@@ -1,0 +1,7 @@
+{
+  "scope": "Development on repeated USDC history. Does expanding training by 453 days help the 62-field model? No new features or tuning. No rollout.",
+  "extra_folds": ["2024-10-01","2025-01-01","2025-04-01"],
+  "fit": "Join the verified 32 plus 30 candle-derived columns in 121 order. Use expanding training from 2024-04-02. LightGBM 95 settings and price target, embargo, 60-day calibration and six deletions of 116/119 unchanged. Same 120 dates plus three earlier validation blocks for diagnosing recurrence before the continuous print archive. No filters on future liquidity.",
+  "comparison": "Primary: 62 long vs 62 short. Secondary: 62 long vs 32 long. Also show original short107. Compare calibrated Brier differences and leader performance on the same days, normal, late and thin accounts in each of the 120 time periods with both regular calibration and consensus, plus a continuous 539-day run for 62 long and 32 long. Recompute excluding each account's top three days. Require at least 30 active days, no halts, no residual and positive net in all primary consensus runs. Require normal 95% block lower bounds above zero vs cash and available 62 short / 32 long in each common period. Never promote based on reused data.",
+  "older": "October 2024 through June 28 2025 is an additional separate out-of-time signal check. Measure days, calendar coverage and realized price movement where the classifier would qualify four of eight at 60%. First signal of the day only for the price comparison. No substitution of candles for executable trading results."
+}

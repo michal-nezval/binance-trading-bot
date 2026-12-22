@@ -1,0 +1,7 @@
+{
+  "scope": "Prospective, local, read-only companion to 105. No exchange client, API credentials, orders or changes to 105. No new downloads. Only use signals recorded before intended execution, then compute hypothetical exits after 105 verifies daily files. Exit decisions are offline simulations, not live timestamps.",
+  "start": "2026-12-22",
+  "primary": "500 learned vs 500 one-hour and 500 ten-minute with the same recorded proposals from 105. Also replay 125 hour for reconciliation and 125 learned to isolate size. Report four independent costs as in 135. No retuning.",
+  "rules": "Account 10000. Cap by ticket or ticket/10000 times available cash. One proposal at most, 3% risk exit, 60 min maximum decision, stop submissions on 2% peak drawdown after closing or any residual. Stop remains effective in later days. No backfill. Report gaps, archive discrepancies, missing inputs, and account halts; never revise signed records.",
+  "evaluation": "Require 30 distinct filled days with complete observations and no archive discrepancy for first review. Report all chronological results including flagged days. Paired baselines, scenario stresses, concentration and gap review required before any later decision. No automatic promotion."
+}

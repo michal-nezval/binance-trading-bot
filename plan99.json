@@ -1,0 +1,7 @@
+{
+  "scope": "Development diagnosis of signal clustering seen in 98. No change to account 86. Keep test slots, target, settings, costs, thresholds, execution controls and quarterly dates exactly as in 98. Never pick the best variant after the test.",
+  "primary": "intraday_hourly",
+  "control": "full_dense is the split strategy of 98.",
+  "design": "Two factors in both the basket and relative models. Full retains all inputs, intraday removes the five prior-day BTC trend fields including their BTC and median copies. Dense trains on all 271 slots per day. Hourly trains on non-overlapping 60-minute returns, using slot offset (day index times 5) modulo 12 and a stride of 12. All eight assets remain together. Keep the 800-observation minimum leaf fixed, increasing the amount of time needed per leaf. Measurements remain on all 271 daily slots.",
+  "evaluation": "Repeat 98 criteria against full_dense instead of direct. Also report forecast counts, concentration in three busiest days, per-quarter and printed-only diagnostics for each case. Reconstruct the frozen control signals independently and report contributions of the five slow context values to basket scores. If insufficient support or no trades, record failure. No trading APIs."
+}

@@ -1,0 +1,13 @@
+{
+  "scope": "Development on the reviewed USDC panels from 95. This adapts the directional hypothesis of plan91 to five minutes, eight pairs and the tick simulator. All evaluation dates have been used before. No deployment.",
+  "clock": "Decide every five minutes from 00:00 through 22:30 UTC, inclusive. Use the arithmetic return from all-trade VWAP of the t+1 minute to all-trade VWAP of t+61. Use the carried close on an empty endpoint and report printed-only results separately. Never use endpoint availability for selection. No fill, future size, stop outcome, or net P/L in the target.",
+  "hold_minutes": 60,
+  "folds": ["2026-04-01","2026-07-01","2026-10-01"],
+  "end": "2026-12-20",
+  "fit": "Expand from 2025-06-29 to two days before each fold. One whole embargo day. Freeze to the end of each quarter. Use 80 regression trees and the unchanged plan95 settings, divide returns by current ATR floored at 0.003. Use native missing values for unavailable book columns. No selection by outcomes.",
+  "primary": "Split the forecast into the common return of the equally weighted basket and a relative return per asset. Common inputs are the eight-asset median and BTC of the 88 price and flow features excluding asset. Scale common by median floored ATR. Relative inputs are the 112 local predictors. Subtract the mean relative forecast after restoring each scale. The direct control learns raw gross return from the same local predictors. No parameter tuning.",
+  "diagnostics": "Report all nonflat sign accuracy with majority-up and majority-down frequencies, purchased leader gross versus simultaneous equally weighted basket, and the same observations conditioned on exceeding normal break-even. Return units are basis points. Report uncertainty for the all-slot daily mean lift with paired 28-day blocks. Never sum overlapping observations as portfolio returns.",
+  "execution": "Freeze the best asset and positive gross forecast above the normal exact roundtrip break-even for all scenarios. Reprice the actual account using the verified print tapes under the normal, late and thin scenarios of 95. Single-position 10000 USDC account, min of 125 USDC and 1.25% cash, one attempt per eligible clock, 3% protective trigger, 60-minute exit decision, 23:30 UTC at latest. Keep the 2% account drawdown halt, stop on unsold inventory and rerun excluding the best three days for each account.",
+  "minimum_days": 30,
+  "criteria": "Require positive primary net standard and ex-three, no halt, no residual and at least 30 active days in each standard scenario. Normal lower 95% block bounds must be positive against cash and direct. Independent forward paper observations required before any viability claim."
+}

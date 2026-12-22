@@ -26,7 +26,7 @@ from history24_source import (ASSETS, BASE, ROOT, OUT, PAYLOAD, MAX, STOP, START
 from paper_runner import single_instance
 from quality24_check import audit, stamp, HOUR, lower_priority
 from quality24_trades import match
-from history24_transfer import Transfer, THREADS
+from history24_transfer import Transfer, THREADS, local_key
 from report import atomic, save_csv
 
 STATUS = ROOT/"status.json"
@@ -259,7 +259,7 @@ def capacity_usdc(db,cap):
                 headroom=None if estimate is None else cap-estimate)
 
 
-def report(db,state,days,used,note="",*,quote="USDT",other=0):
+def report(db,state,days,used,note="",*,quote="USDT",other=0,authenticated_files=0,access="anonymous"):
     out = OUT if quote=="USDT" else output(quote)
     rows = db.execute("select kind,count(*),sum(ok) from items group by kind").fetchall()
     totals = {kind:[n,valid] for kind,n,valid in rows}
@@ -272,7 +272,7 @@ def report(db,state,days,used,note="",*,quote="USDT",other=0):
         start=days[0],end=days[-1],goal=len(days)*SLICE,books=sum(x[2] for x in summary),
         good=sum(x[3] for x in summary),total=totals,errors=failures,joins=len(joins),
         note=note,summary=summary,completed=len(history),history=history,segments=count,
-        partial=sum(not ready for _,ready in history))
+        partial=sum(not ready for _,ready in history),access=access,authenticated_files=authenticated_files)
     if quote=="USDC":
         data["capacity"] = capacity_usdc(db,data["cap"])
     payload = json.dumps(data,ensure_ascii=False).replace("<",r"\u003c")
@@ -306,14 +306,14 @@ class Paused(Exception):
 
 
 class Worker:
-    def __init__(self,db,c,*,quote="USDT"):
+    def __init__(self,db,c,*,quote="USDT",key=None):
         self.db,self.c = db,c
         self.quote=quote
         self.root=directory(quote)
         self.other=usage("USDT" if quote=="USDC" else "USDC")
         self.used = usage(quote)
         self.published = self.measured = 0
-        self.transfer = Transfer(self.pause,quote=quote)
+        self.transfer = Transfer(self.pause,key=key,quote=quote)
         self.pending = {}
         self.days = next(weeks())
 
@@ -332,7 +332,9 @@ class Worker:
             if force or time.monotonic()-self.measured>=300:
                 self.used = usage(self.quote)
                 self.measured = time.monotonic()
-            report(self.db,state,self.days,self.used,note,quote=self.quote,other=self.other)
+            report(self.db,state,self.days,self.used,note,quote=self.quote,other=self.other,
+                   access="jwt" if self.transfer.key else "anonymous",
+                   authenticated_files=self.transfer.authenticated_files)
             self.published = time.monotonic()
 
     def needed(self,item):
@@ -502,11 +504,13 @@ def main(quote="USDT",pilot=False):
         handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
         LOG.addHandler(handler)
         LOG.setLevel(logging.INFO)
-        LOG.info("Starting PID %s, %d readers, anonymous downloads",os.getpid(),THREADS)
+        key = local_key() if quote=="USDC" else None
+        LOG.info("Starting PID %s, %d readers, %s downloads",os.getpid(),THREADS,
+                 "JWT" if key else "anonymous")
         try:
             with closing(sqlite3.connect(root/"index.sqlite3")) as db, connection() as c:
                 inventory(db)
-                worker = Worker(db,c,quote=quote)
+                worker = Worker(db,c,quote=quote,key=key)
                 try:
                     state = pilot_usdc(worker) if pilot else worker.work()
                 except Full as exc:

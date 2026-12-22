@@ -1,0 +1,8 @@
+{
+  "scope": "Development test motivated by the seven protective exits of 95. This period has been seen. No deployment, parameter search or changes to account 86.",
+  "target": "For each reference purchase filled in the normal scenario, would the frozen out-of-time book seller have reached a protective sale before choosing to close? Include a breach at the 23:30 boundary. No conditioning on the eventual profit or full liquidation.",
+  "fit": "Use the same buy folds, features and binary LightGBM settings as 95, train on historical filled purchases, calibrate on the following 45 days, skip the two existing gap days. One price model and one book model, with the same per-pair fallback. No seller outputs in X.",
+  "veto": 0.05,
+  "decision": "If predicted stop probability for the original highest expected-value asset reaches one in twenty, skip that slot. No replacement asset. At 3 percent trigger distance this represents 15 basis points of nominal exposure before any gap, half the approximate roundtrip friction. Keep all other decisions unchanged and replay the whole account, including newly freed slots.",
+  "assessment": "Compare calibration with past prevalence over all filled opportunities, positive leaders and actually entered positions. Report both the original stops and profitable entries vetoed. Compare full normal, delayed, thin and ex-three accounts to the original. Require profitable standard and ex-three in each scenario with no halt plus positive lower 28-day block bounds vs cash and original in normal. Even if passed this is only a development result."
+}
