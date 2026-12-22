@@ -12,7 +12,8 @@ from hodnoceni94 import account
 LINES = {"94": ("hlavní verze", "#257de0", "#338ced"), "94x2": ("94 s dvojnásobnými pozicemi", "#f47230", "#e76624"), "93": ("kontrolní, bez zajištění trhu", "#00b894", "#00a888"),
          "97": ("vyzyvatel, učí se z více dat", "#f2a600", "#d28e05"), "99": ("vyzyvatel, navíc nové kontrakty", "#ee7fac", "#e24d8b"),
          "97EU": ("97 na cenách Krakenu, 1,5násobné pozice", "#008a17", "#0aac23"),
-         "97EU100": ("totéž se 100 USD", "#6a4ce2", "#9887ef")}
+         "97EU100": ("totéž se 100 USD", "#6a4ce2", "#9887ef"),
+         "94C": ("94 se signálem z Coinbase", "#257de0", "#338ced"), "97EU100C": ("97EU100 se signálem z Coinbase", "#6a4ce2", "#9887ef")}     # čárkovaně, barva podle původní verze
 WATCHED = "97EU100"                                         # účet, jehož portfolio je vidět rovnou na úvodní stránce
 
 
@@ -51,20 +52,23 @@ def chart(data, width=720, height=360):
     first = min(d[0].index[0] for d in data.values()) - pd.Timedelta(days=1)
     curves = {k: pd.concat([pd.Series([0.0], [first]), (d[0] / d[3] - 1) * 100]) for k, d in data.items()}
     marks = ticks(min(c.min() for c in curves.values()), max(max(c.max() for c in curves.values()), .1))
-    left, right, top, bottom = 58, width - 16, 62, height - 34
+    left, right, top, bottom = 58, width - 16, 84, height - 34
     last = max(c.index[-1] for c in curves.values())
     x = lambda d: left + (d - first) / (last - first) * (right - left)
     y = lambda v: bottom - (v - marks[0]) / (marks[-1] - marks[0]) * (bottom - top)
-    css = "".join(f".s{i}{{stroke:{a[1]}}}" for i, a in enumerate(LINES.values()))
+    css = "".join(f".s{i}{{stroke:{a[1]}{';stroke-dasharray:7 5' if k.endswith('C') else ''}}}" for i, (k, a) in enumerate(LINES.items()))
     dark = "".join(f".s{i}{{stroke:{a[2]}}}" for i, a in enumerate(LINES.values()))
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" aria-label="Vývoj virtuálních účtů v procentech od začátku">',
            f"<style>text{{font:15px system-ui,sans-serif;fill:#666}}.b{{fill:#fff}}.g{{stroke:#e7e7e7}}.z{{stroke:#c2c2c2}}path,.k{{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}}.main{{stroke-width:3.5}}{css}"
            f"@media(prefers-color-scheme:dark){{text{{fill:#9c9c9c}}.b{{fill:#191919}}.g{{stroke:#303030}}.z{{stroke:#474747}}{dark}}}</style>", f'<rect class="b" width="{width}" height="{height}" rx="8"/>']
-    spot = 16
-    for i, name in enumerate(LINES):                        # legenda
+    spot, line = 16, 26
+    for i, name in enumerate(LINES):                        # legenda, co se nevejde, jde na druhý řádek
         if name in curves:
-            out.append(f'<line class="k s{i}{" main" if name == "94" else ""}" x1="{spot}" x2="{spot + 22}" y1="26" y2="26"/><text x="{spot + 29}" y="31">{name}</text>')
-            spot += 48 + 9 * len(name) + 12
+            wide = 48 + 9 * len(name) + 12
+            if spot + wide > width:
+                spot, line = 16, line + 24
+            out.append(f'<line class="k s{i}{" main" if name == "94" else ""}" x1="{spot}" x2="{spot + 22}" y1="{line}" y2="{line}"/><text x="{spot + 29}" y="{line + 5}">{name}</text>')
+            spot += wide
     for v in marks:
         out.append(f'<line class="{"z" if abs(v) < 1e-9 else "g"}" x1="{left}" x2="{right}" y1="{y(v):.1f}" y2="{y(v):.1f}"/><text x="{left - 8}" y="{y(v) + 5:.1f}" text-anchor="end">{number(v, 0 if marks[1] - marks[0] >= 1 else 1)} %</text>')
     out.append(f'<text x="{left}" y="{height - 10}">{date(first + pd.Timedelta(days=1))}</text><text x="{right}" y="{height - 10}" text-anchor="end">{date(last)}</text>')
@@ -77,7 +81,7 @@ def chart(data, width=720, height=360):
 def page(data):
     main = data["94"]
     day, days = main[0].index[-1], len(main[0])
-    out = ["# Virtuální účty bota", "", f"Stav na konci dne {date(day)}, {days}. den zkoušky. Účty začaly s 10 000 USDT, účet 97EU100 se 100 USD. Žádné skutečné obchody.", ""]
+    out = ["# Virtuální účty bota", "", f"Stav na konci dne {date(day)}, {days}. den zkoušky. Účty začaly s 10 000 USDT, účty 97EU100 a 97EU100C se 100 USD. Žádné skutečné obchody.", ""]
     if days > 1:
         out += ["![Vývoj účtů](vyvoj.svg)", ""]
     out += ["| Účet | Hodnota | Výsledek | Největší propad | Obchodů |", "|---|---:|---:|---:|---:|"]

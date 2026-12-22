@@ -1,4 +1,4 @@
-"""Průběžné virtuální účty bota 94, kontrolní verze 93, vyzyvatelů 97 a 99, rizikovější verze 94x2 a účtů na cenách Krakenu 97EU a 97EU100 z veřejného archivu Binance, se zpožděním jednoho dne.
+"""Průběžné virtuální účty bota 94, kontrolní verze 93, vyzyvatelů 97 a 99, rizikovější verze 94x2 účtů na cenách Krakenu 97EU a 97EU100 a účtů se signálem z Coinbase 94C a 97EU100C z veřejného archivu Binance, se zpožděním jednoho dne.
 
     python forward94.py --box ucet94
     python forward94.py --box data/forward94/prosinec --begin 2026-12-01     zpětné přehrání
@@ -247,7 +247,7 @@ def main():
     a.add_argument("--box", default=str(b.ROOT / "data" / "forward94" / "ucet"), help="složka se stavem účtu")
     a.add_argument("--zip", default=str(b.ROOT / "data" / "forward94" / "zip"), help="stažené archivy")
     a.add_argument("--begin", default=str(BEGIN.date()), help="první den nového účtu")
-    a.add_argument("--versions", default="94,93,97,99,94x2,97EU,97EU100")
+    a.add_argument("--versions", default="94,93,97,99,94x2,97EU,97EU100,94C,97EU100C")
     a = a.parse_args()
     # Každá verze pokračuje od svého posledního dne
     boxes = {v: Path(a.box) / v for v in a.versions.split(",")}

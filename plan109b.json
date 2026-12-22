@@ -10,7 +10,7 @@
     "94C": "94 se signalem Coinbase podle plan109-nova.json, 10000 USDT, naklady a pravidla jako ucet 94",
     "97EU100C": "97EU100 se stejnym signalem, 100 USD, 1,5nasobek pozic, ochrana 20 %, naklady a pravidla jako ucet 97EU100"
   },
-  "kdyz_coinbase_neodpovida": "v pocitaci bot zkousi tri hodiny, potom rozhodne z poslednich ulozenych dat; mince bez aspon peti ze sedmi poslednich dni nema nazor. V cloudu rozhodnuti pocka na dalsi spusteni.",
+  "kdyz_coinbase_neodpovida": "v pocitaci bot nikdy neceka: cte nejdele dve minuty, potom rozhodne z poslednich ulozenych dat; mince bez aspon peti ze sedmi poslednich dni nema nazor, po vypadku cele burzy plati posledni signal nejvys sedm dni a pak se jede bez nej. V cloudu rozhodnuti pocka na dalsi spusteni.",
   "zacatek": "2026-12-23",
   "vyhodnoceni": ["2027-06-23", "2027-12-23"],
   "rozhodnuti": {

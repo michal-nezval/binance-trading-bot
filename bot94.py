@@ -20,13 +20,15 @@ VERSIONS = {"94": ("plan94.json", MODELS), "93": ("plan93.json", MODELS), "97": 
             "99": ("plan94.json", MODELS),      # 94 a k ní dvě třetiny složky nově zalistovaných kontraktů (nove99.py)
             "94x2": ("plan94.json", MODELS),    # 94 s dvojnásobnými pozicemi, tedy i dvojnásobným rizikem
             "97EU": ("plan97-nova.json", ROOT / "models97"),    # 97 na cenách a výběru Krakenu (eu105.py)
-            "97EU100": ("plan97-nova.json", ROOT / "models97")} # totéž se 100 USD
+            "97EU100": ("plan97-nova.json", ROOT / "models97"), # totéž se 100 USD
+            "94C": ("plan94.json", MODELS),     # 94 a čtvrtina skóre z podílu Coinbase na obratu (coinbase109.py)
+            "97EU100C": ("plan97-nova.json", ROOT / "models97")}    # 97EU100 se stejným signálem
 DAY, HOUR = 86_400_000, 3_600_000
 CAPITAL, FEE = 10_000.0, .0005
 BAND, MINIMUM = .001, 10.0      # změna aspoň 0,1 % účtu a 10 USDT
 STOP = .20                      # propad účtu, při kterém bot vše uzavře a čeká na člověka
-RISK = {"94x2": (2.0, 2 * STOP), "97EU": (1.5, STOP), "97EU100": (1.5, STOP)}      # násobek pozic a propad, při kterém se vše zavře
-SMALL = {"97EU100": 100.0}      # počáteční kapitál, pokud není CAPITAL
+RISK = {"94x2": (2.0, 2 * STOP), "97EU": (1.5, STOP), "97EU100": (1.5, STOP), "97EU100C": (1.5, STOP)}      # násobek pozic a propad, při kterém se vše zavře
+SMALL = {"97EU100": 100.0, "97EU100C": 100.0}      # počáteční kapitál, pokud není CAPITAL
 CANDIDATES, HISTORY = 260, 200
 SETTLE = 120_000                # první dvě minuty hodiny počkat na zveřejnění sazby financování
 SCALES = ("1000000", "1000", "1M")
@@ -193,8 +195,8 @@ def panel(api, end, contracts, spots, keep=(), births=None):
     return p
 
 
-def targets(p, plan, boosters, allow=None):
-    """Cílové váhy posledního dne. Vyhlazení se přepočítá z posledních 90 dní, stav na disku k tomu není potřeba."""
+def targets(p, plan, boosters, allow=None, extra=None):
+    """Cílové váhy posledního dne. Vyhlazení se přepočítá z posledních 90 dní, stav na disku k tomu není potřeba. `extra` je signál navíc a jeho podíl."""
     import cross93 as x
     import model93 as m
     import neutral94 as v
@@ -207,6 +209,8 @@ def targets(p, plan, boosters, allow=None):
         raw = [np.where(ok[keep], b.predict(z.reshape(-1, z.shape[-1])).reshape(90, -1), np.nan) for b in trees]
         n = lambda a: x.rank(np.where(ok[keep], a, np.nan), ok[keep])
         scores.append(n(n(m.fixed(r)[keep]) + n(np.mean([n(a) for a in raw], 0))))
+        if extra is not None:
+            scores[-1] = n((1 - extra[1]) * scores[-1] + extra[1] * n(n(extra[0][keep])))
         oks.append(ok[keep])
     if allow is not None:                               # pořadí se počítá v celém trhu, obchodovat jde jen část
         oks = [ok & allow for ok in oks]
@@ -242,6 +246,7 @@ class Bot:
         self.s = self.load()
         self.version, (plan, self.models) = version, VERSIONS[version]
         self.scale, self.stop = RISK.get(version, (1.0, STOP))
+        self.store = None               # soubor s posledními daty Coinbase, jen u bota v počítači
         self.mark, self.meta, self.boosters = None, None, None
         self.plan = json.loads((ROOT / plan).read_text(encoding="utf-8"))["hlavni"]
 
@@ -388,7 +393,14 @@ class Bot:
     def decide(self, now, day, marks):
         contracts, spots = self.api.contracts(), self.api.spot_bases()
         p = panel(self.api, day, contracts, spots, self.s["units"], self.meta.get("born"))
-        w = targets(p, self.plan, self.boosters, self.api.allow(p.symbols, day) if self.version.startswith("97EU") else None)
+        extra = None
+        if self.version.endswith("C"):
+            import coinbase109 as c
+            coins = [spot_base(contracts[a]["base"], spots) or contracts[a]["base"] for a in p.symbols]
+            ok = p.universe(100, self.plan["age"], self.plan["floor"])
+            used = [q for q, k in zip(coins, ok[-90:].any(0)) if k]
+            extra = c.signal(p, coins, ok, c.candles(used, day, self.store)), c.SHARE
+        w = targets(p, self.plan, self.boosters, self.api.allow(p.symbols, day) if self.version.startswith("97EU") else None, extra)
         if self.version == "99":
             import nove99
             born = {a: c["onboard"] for a, c in contracts.items()}
@@ -508,6 +520,10 @@ class Bot:
 
 class Web(Bot):
     """Běžící bot v počítači navíc píše stránku do prohlížeče. Účty v cloudu ji nepotřebují."""
+
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.store = self.data / "coinbase.json"
 
     def write(self):
         super().write()

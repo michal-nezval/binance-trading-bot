@@ -87,6 +87,10 @@ class Live(b.Binance):
 
 
 class Bot(b.Bot):
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.store = self.data / "coinbase.json"
+
     def write(self):
         super().write()
         portfolio.write(self, "Krakenu")

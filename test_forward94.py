@@ -72,7 +72,7 @@ class ForwardTest(unittest.TestCase):
             with mock.patch("sys.argv", ["x", "--box", box]):
                 self.bad = "93"
                 f.main()
-                self.assertEqual(done, ["94", "97", "99", "94x2", "97EU", "97EU100"])
+                self.assertEqual(done, ["94", "97", "99", "94x2", "97EU", "97EU100", "94C", "97EU100C"])
                 self.bad = "94"
                 with self.assertRaises(ValueError):
                     f.main()

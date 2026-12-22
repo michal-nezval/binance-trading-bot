@@ -1,4 +1,4 @@
-# Virtuální účty bota 94, kontrolní verze 93, vyzyvatelů 97 a 99, verze 94x2 s dvojnásobnými pozicemi a účtů 97EU a 97EU100 na cenách Krakenu podle denního archivu Binance. Bez klíčů a bez pokynů na burzu.
+# Virtuální účty bota 94, kontrolní verze 93, vyzyvatelů 97 a 99, verze 94x2 s dvojnásobnými pozicemi účtů 97EU a 97EU100 na cenách Krakenu a účtů 94C a 97EU100C se signálem z Coinbase podle denního archivu Binance. Bez klíčů a bez pokynů na burzu.
 # Plánované spouštění funguje až po sloučení do výchozí větve. Stav účtu se ukládá do větve ucet94.
 name: Virtuální účet 94
 on:
