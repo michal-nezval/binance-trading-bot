@@ -175,7 +175,7 @@ Podmínky počítá `hodnoceni94.py`, napsaný před prvním dnem zkoušky. Prů
 - Shorty v malých mincích mohou při prudkém růstu prodělat víc než vložený díl. Limit na měnu a rozložení do desítek pozic riziko snižují, neruší.
 - Přehrání nezná nucené snižování pozic burzou (ADL) ani likvidaci.
 - Zajištění proti trhu je odhad z posledních 60 dní. V prudkém obratu může selhat.
-- **Skutečné peníze:** Binance nemá evropskou licenci MiCA a o tom, co od 1. července 2026 v Česku dovoluje, si zdroje odporují. Účet navíc potřebuje aspoň 1 000 USDT, protože s menším se drobné pozice nevejdou do nejmenšího pokynu 5 USDT. Na Krakenu, který perpetualy v EHP nabízí, by verze 94 rok 2026 prodělala, protože má na výběr méně mincí ([pokus 102](POKUS102.md)). Virtuálního provozu se to netýká.
+- **Skutečné peníze:** perpetualy na Binance z Česka obchodovat nejdou, aplikace je 22. prosince 2026 odmítla aktivovat. Účet by navíc potřeboval aspoň 1 000 USDT, protože s menším se drobné pozice nevejdou do nejmenšího pokynu 5 USDT. Na Krakenu, který perpetualy v EHP nabízí, by verze 94 rok 2026 prodělala, protože má na výběr méně mincí ([pokus 102](POKUS102.md)). Virtuálního provozu se to netýká.
 
 ## Zopakování výzkumu
 

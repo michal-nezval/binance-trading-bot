@@ -48,7 +48,7 @@ Kolik z portfolia verze 94 (100 mincí k 21. prosinci 2026) nabízejí burzy dos
 | Coinbase | 24 | 23 | 36 % |
 | Všechny tři dohromady | | 78 | 90 % |
 
-Spojení burz tedy přidá jen šest mincí. OKX má navíc málo obchodů: denní obrat nad 100 000 USD mělo 56 kontraktů ze 171, nad milion 21. X-Perpy běží teprve od dubna 2026, takže je na historii nejde ověřit. U Coinbase jde o veřejný seznam její regulované burzy, nabídka pro EU se může lišit. O Binance si zdroje odporují. Licenci MiCA nemá a část [přehledů z druhé ruky](https://www.zyphe.com/resources/news/binance-mica-licence-eu-lockout-july-2026) tvrdí, že od 1. července 2026 v EU nepřijímá nové obchody. [Hospodářské noviny](https://ai.hn.cz/kontext/698c84619e96e9195eaae54d/regulace-kryptofirem-v-cr-pod-mica) naopak uvádějí, že českým uživatelům obchodovat dovoluje. Jestli to platí i pro perpetualy, nevíme.
+Spojení burz tedy přidá jen šest mincí. OKX má navíc málo obchodů: denní obrat nad 100 000 USD mělo 56 kontraktů ze 171, nad milion 21. X-Perpy běží teprve od dubna 2026, takže je na historii nejde ověřit. U Coinbase jde o veřejný seznam její regulované burzy, nabídka pro EU se může lišit. O Binance si zdroje odporují. Licenci MiCA nemá a část [přehledů z druhé ruky](https://www.zyphe.com/resources/news/binance-mica-licence-eu-lockout-july-2026) tvrdí, že od 1. července 2026 v EU nepřijímá nové obchody. [Hospodářské noviny](https://ai.hn.cz/kontext/698c84619e96e9195eaae54d/regulace-kryptofirem-v-cr-pod-mica) naopak uvádějí, že českým uživatelům obchodovat dovoluje. Pro perpetualy to neplatí: aplikace Binance v Česku 22. prosince 2026 při aktivaci futures hlásila, že v regionu dočasně nejsou dostupné.
 
 ## Podmínky pro obyvatele EU
 
