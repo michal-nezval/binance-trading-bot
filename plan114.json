@@ -1,0 +1,10 @@
+{
+  "scope": "Development on reused test days only, no deployment. Does estimating large losses separately fix 113?",
+  "base": "Frozen intraday arm of 113. Use its 107 columns, expanding training, 60-day calibration, one-day gaps, fixed 125 USDC reference and quarterly tests exactly. Fit 95 settings unchanged.",
+  "risk": "Train a binary LightGBM on every historical example for net <= -1.25 USDC. Logistic recalibration on past held-out data only. Train a regression on the magnitude of losses in that class. Calibrate severity on past large losses by linear least squares with non-negative slope and floor of 1.25.",
+  "primary": "Replace the probability and severity of a large loss. Allocate remaining probability in the original ratio of large wins to middle. Preserve their historical means. Select the highest strictly positive EV every five minutes if flat. Same 113 account simulator in three scenarios, rerun excluding each account's best three days. Require >=30 active days, net positive, no halt, no residual for each primary run and positive lower paired block bounds vs cash and 113 in normal.",
+  "evaluation": "Paired 28-day block loss reductions vs 113 on all eligible slots for large loss Brier and squared error of unconditional downside contribution, plus conditional severity squared error on realized large losses. Require positive lower bounds on all three. Decompose on the fixed 113 decisions. The principal comparison is the independent account.",
+  "selection": "Secondary attribution only. Apply revised EV>0 to the fixed baseline decisions without substitution. Compare the retained flat 125 USDC reference outcomes to 10000 uniformly random subsets with identical counts per calendar month and no replacement. Degenerate matching is inconclusive. Use a seed of 114. No tuning.",
+  "draws": 10000,
+  "seed": 114
+}

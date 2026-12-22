@@ -1,0 +1,7 @@
+{
+  "start": "2026-12-22",
+  "mode": "Independent prospective simulation only. Read observer 105 recorded candidates. Do not trade, sign in, modify existing observers, train or promote.",
+  "entry": "Freeze fitted 157 regime screen and learned exit 134. On first valid 105 candidate, request only public USDT spot 1m candles for the eight pairs up to the closed minute. Maintain a bounded 10096 minute rolling cache, refresh twice per day and close the gap on candidate. No current/future bar. Retain the exact 8-pair context and model output before at+60s. Take if forecast normalized expected return >0. Profit probability concerns the training mix of hour exits, not this seller. Missing screen = cash in filtered and matched variants. No retroactive decisions.",
+  "settlement": "Read 105 settlements after publication. Initial 10000 USDC per path. 2000 cap or 20 percent cash, own 2 percent protection and risk 3 percent, learned seller, all four 135 execution scenarios. All 105 recommendations, timely-only matched, timely accepted. Show missed or revised days explicitly. Timeliness applies to entry filter only, exits and fills replayed later. No automatic adoption.",
+  "review": "First manual review after at least 30 complete, unrevised days with timely prediction and actual normal baseline fill, including rejections. Compare all and matched, clips of three strongest days, paired uncertainty, latency, drawdown and worse fills. Disclose missed coverage. Hard ceiling 1 GB for local data. Respect shared pause."
+}

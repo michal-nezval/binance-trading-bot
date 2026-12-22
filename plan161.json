@@ -1,0 +1,5 @@
+{
+  "question": "Does earlier first broad2 entry with the same regime filter generate more profitable independent days? Simulated retrospective only. Do not edit the paper accounts or models.",
+  "rules": "Use the frozen 157 USDT model on USDC first broad2 and broad3. On each clock use the respective worst USDC asset and only closed USDT minutes. Buy on the first positive score. If the first signal is rejected, can still take first deeper broad3 when later and positive. One attempt per UTC day even on no fill. No revision. Compare broad3 screened, broad2 unfiltered, broad2 screened alone, and primary sequential. Decompose gains at earlier times into displaced and additional days using the paired accounts.",
+  "execution": "Same 2000 principal limit, learned exit and 4 stress scenarios as 158. 10000 initial cash, 20% position, 2% halt. Normal and ex3 in three periods. Check 158 reproduction. Require more filled days, positive incremental net in each period and cost, positive ex3, no more drawdown than screened 3%, no halt or residual and positive 95% paired lower bound vs screened 3% and cash in combined normal. Reused development sample."
+}

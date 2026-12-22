@@ -1,0 +1,7 @@
+{
+ "scope": "Offline USDC only. Use all 55 broad3 proposals of 135, 993 days and both standalone windows, frozen seller 134. Rerun after removing each account's own top three days. No retuning or changes to observers.",
+ "question": "Can acting after 15s recover more than the standard 60s execution, including the risk of catching an ongoing decline? Compare 15..60 vs 60..120s with unchanged sale delay 60s. Also compare equal 45s entry windows, 30..60s, and 15s sale delay on both main windows. All cutoff times exclusive. No entry may cross a minute boundary. Test normal and thin execution from 135.",
+ "primary": "Learned seller, 500 USDC. Require early improvement over reference and equal-duration control, positive net in every period and cost with and without top three, no inventory or halt. Positive lower 95% block bound vs both controls on full normal period. Also report 2000 and 500 ten-minute seller as diagnostics. No promotion without measured readiness and fresh data.",
+ "attribution": "Break down early minus standard into paid size, entry and exit price at common paid exposure, using averages over both orderings for price effects. Keep single-sided fills in size. Also count changed protective decisions.",
+ "timing": "Read-only unique observations of 105. Preview is a timestamp before actual DB commit, not a guarantee of placement. Count failures to be ready within 15s, with separate 2s buffer. Never use live timestamps to select historic entries."
+}

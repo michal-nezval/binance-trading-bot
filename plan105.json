@@ -1,0 +1,8 @@
+{
+  "objective": "Prospective observation of the immediate control of study 104, on public Binance USDC market data only. No account credentials, real orders, adaptation or edits to 86. Not evidence of profitability.",
+  "start": "2026-12-22",
+  "clock": "UTC every 5 minutes from 00:20 through 22:15. Require the last 20 minutes of closed candles of all eight assets. Record after close and before the delayed entry minute. Never backfill. Missing earlier decisions disqualify remaining buys that day because the first shock is unknown.",
+  "signal": "First 15-minute close-to-close fall of at least 3% on at least four assets with turnover on both 5-minute endpoint bars. Select the most negative qualifying return. One immediate proposal per day at most. Retain all subsequent observations.",
+  "account": "Use the frozen immediate rule, starting 10000 virtual USDC with 125 maximum ticket and 1.25% cash limit. Settle from verified daily public prints only after publication. Stop at 3% on minute closes, otherwise request exit at age 60 minutes. Halt new entries at 2% account drawdown or unclosed inventory. Separate delayed or thin diagnostic accounts. A signal is not a fill.",
+  "evaluation": "Keep all calendar days including gaps and missed fills. Reconcile against final daily candles without substituting a later signal. Report cash, same-size BTC ticket and full BTC. No automatic promotion or financial action. Re-evaluate the evidence after at least 30 different filled days and audit the effect of gaps, timing and concentration before drawing conclusions."
+}

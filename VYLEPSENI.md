@@ -1,6 +1,132 @@
 # Plán vývoje virtuálních botů – 20 bodů
 
-Stav k 20. prosinci 2026. Všechny účty obchodují virtuálně. U každého bodu rozlišujeme funkční implementaci od ověřené ziskovosti.
+Stav k 21. prosinci 2026. Všechny účty obchodují virtuálně. U každého bodu rozlišujeme funkční implementaci od ověřené ziskovosti.
+
+**[Růst a pokles na společném účtu](USDC164.md)** zvýšily historický výnos ze 4,21 % na 4,65 % ročně a maximální propad z 0,54 % na 1,09 %. Přínos zůstává nejistý. Účet 160 pokračuje beze změny.
+
+**[Výběr dvou měn při růstu BTC](USDC163.md)** skončil na +141,45 USDC po zastavení účtu při 2% propadu. V novějších 539 dnech při samostatném startu vydělal 254,88 USDC a po vynechání tří nejlepších dní ztratil 2,29 USDC.
+
+**[Sekundové cenové rozdíly USDC a USDT](USDC162.md)** za 84 dní přinesly 14 denních signálů. Při prodlevě pěti sekund se vyplnilo 13 nákupů se ztrátou 13,04 USDC. Ani nulová prodleva nepřinesla zisk.
+
+**[Dřívější vstup při poklesu o 2 %](USDC161.md)** přidal 15 obchodních dní, ale v šesti dnech nahradil výhodnější pozdější nákup. Výnos klesl ze 4,21 % na 2,05 % ročně v historickém přepočtu.
+
+**[Nové měření účtu 160](USDC160.md)** od 22. prosince předem zapisuje rozhodnutí modelu o návrzích účtu 105. Odděleně změříme přínos výběru a vliv zmeškaných rozhodnutí. [Průběžný stav](reports/forward160/stav.md).
+
+**[Rozdělení nákupu podle objemu](USDC159.md)** snížilo po výběru modelem zisk o 46,54 USDC. Rovnoměrné rozdělení mezi čtyři měny v novější části při zhoršeném plnění vydělalo 63,55 USDC. Po vynechání tří nejlepších dní ztratilo 35,47 USDC.
+
+**[Výběr propadů s limitem 2 000 USDC](USDC158.md)** zvýšil historický čistý zisk z 1 156,94 na 1 187,66 USDC za 993 dní. V novější části při kombinovaném zhoršení plnění zmírnil ztrátu ze 41,19 na 15,45 USDC. Rozdíl proti nákupu všech signálů zůstává nejistý.
+
+**[Výběr propadů podle předchozího vývoje trhu](USDC157.md)** snížil počet nákupů z 54 na 36. Čistý zisk za 993 dní se změnil z 326,36 na 328,57 USDC. Při tříminutové prodlevě výhoda zmizela. Je potřeba porovnat využití kapitálu při větších nákupech.
+
+**[Starší historie plošných poklesů](USDC156.md)** přidala 24 dní USDC a jeden signál. Na samostatném účtu USDT za rok 2021 vydělalo pevné pravidlo po nákladech 32,22 USDT při 55 obchodech. Bez tří nejlepších dní ztratilo 15,95 USDT.
+
+**[Dohánění podobné kryptoměny](USDC155.md)** ztratilo 48,18 USDC při 30 obchodech. Ve 14 případech se rozdíl zmenšil, ale jen v osmi z nich zaostávající měna zdražila.
+
+**[Časy nákupů na dalších osmi měnách](USDC154.md)** přinesly +41,25 USDC proti +39,18 při jednoduchém nákupu po propadu. Původní i nová skupina vydělaly nejvíc ve stejných třech dnech. Bez nich účet ztratil 24,30 USDC.
+
+**[Samostatný účet po plošném propadu o 2 %](USDC153.md)** vydělal za 414 dní 94,60 USDC při 45 obchodech ve 14 dnech. Po odebrání tří nejlepších dní ztratil 11,82 USDC. Přínos proti jednoduchému nákupu po stejném propadu zůstává nejistý.
+
+**[Odmítání nadhodnocených nákupů](USDC152.md)** zvýšilo simulovaný výsledek z −191,76 na +39,57 USDC za 414 dní. Bez tří nejlepších dní vyšlo −66,58 USDC. Další hypotézou je posuzovat nákupy až po plošném propadu trhu.
+
+**[Hodinové obchody s pravidelným výběrem z osmi měn](USDC151.md)** skončily u hlavní verze po 166 nákupech na −191,76 USDC. U předpovědí nad hranicí 50 % model nadhodnocoval skutečnou četnost ziskových výsledků. Další nákupy zastavila ochrana účtu.
+
+**[Trénink na jednotlivých transakcích USDC](USDC150.md)** s 6 817 pozdějšími předpověďmi zlepšil zisk proti tréninku na minutách, ale nepřekonal pevné čekání. Na 20 velkých propadech by i dokonalá zpětná volba mezi dvěma časy vstupu přidala jen 32,46 USDC za 539 dní.
+
+**[Učení rychlosti nákupu](USDC149.md)** na 12 072 příkladech vedlo k rychlému vstupu ve všech 55 hlavních případech. Při desetiminutovém prodeji přisoudil minutový odhad rychlejšímu nákupu výhodu 17,85 USDC. Jednotlivé transakce ukázaly nevýhodu 34,89 USDC.
+
+**[Nákup po 15 sekundách](USDC148.md)** pomohl ve 33 z 55 situací, ale u limitu 500 USDC snížil zisk o 55,86 USDC a zvýšil největší propad účtu z 0,16 % na 0,47 %. Změnu jsme do virtuálního provozu nezavedli.
+
+**[Zpoždění nákupu a prodeje](USDC147.md)** při proměnlivé prodlevě 60 až 180 sekund snížilo zisk za 993 dní z 326,36 na medián 208,46 USDC. Většina rozdílu souvisela se vstupem. Přínos modelu proti prodeji po deseti minutách zůstává nejistý.
+
+**[Převaha prodejů bez dalšího poklesu ceny](USDC146.md)** po potvrzení knihou objednávek přinesla 60 nákupů mimo dny plošných výprodejů. Celý účet ztratil 59,16 USDC. Při přepočtu na stejný objem nákupů dopadl téměř stejně jako BTC ve stejném čase.
+
+**[Dalších osm párů USDC](USDC145.md)** vydělalo s původním modelem 52,60 USDC za 518 dní. V 17 případech z 24 se signály časově shodovaly s původní skupinou. Šest nových dní přineslo dohromady 0,57 USDC.
+
+**[Opakované nákupy po uzavření pozice](USDC144.md)** přidaly při nových vlnách devět nákupů se ztrátou 16,05 USDC. Průběžné nákupy při pokračujícím rychlém propadu přinesly 8,63 USDC navíc, ale s tříminutovou prodlevou spadl celý účet do ztráty 180,60 USDC a zastavil se.
+
+**[Hodinový pokles a nově natrénovaný prodej](USDC143.md)** zvýšily při spojení s rychlým pravidlem počet nákupů z 54 na 161. Výsledek klesl z +326,36 na −46,27 USDC. V 18 dnech přišel hodinový signál dříve a v 17 z nich dopadl hůře než pozdější rychlý signál.
+
+**[Čtyři měny se samostatným prodejem](USDC142.md)** využily při rozpočtu 2 000 USDC větší část peněz. Za 993 dní přinesly 851,06 USDC proti 1 156,94 USDC u jedné měny. V novější části při kombinovaném zhoršení plnění koš vydělal 45,38 USDC a jedna měna ztratila 41,19 USDC.
+
+**[Rychlejší ochranný prodej](USDC141.md)** omezil u stejného nákupu SOL ztrátu ze 47,58 na 16,72 USDC. Při plošném poklesu o 3 % s naučeným prodejem změnil jediný z 54 obchodů a snížil čistý zisk o 8,89 USDC. V provozu zůstává původní pravidlo.
+
+**[Propad jediné měny při klidnějším trhu](USDC140.md)** přidal 14 obchodních dní za 539 dní historie. Při hodinovém prodeji klesl čistý výsledek z +99,43 na −28,92 USDC. Ve dvou případech účet nakoupil deset minut před výrazně výhodnějším plošným výprodejem.
+
+**[Srovnání prodejů na nových datech](USDC139.md)** od 22. prosince převezme předem zaznamenané návrhy účtu 105. Po zveřejnění denního archivu porovná naučený prodej s pevnými časy. [Stav měření](reports/forward139/stav.md) uvádí i chybějící údaje a počet úplných dní se společným obchodem.
+
+**[Návrat nad průměrnou cenu po růstu](USDC138.md)** přidal 48 návrhů mimo dny plošných propadů. V původních 539 dnech ztratil 8,49 USDC. Součet za rozšířených 993 dní klesl z +29,93 na −1,53 USDC po vynechání jediného obchodu s ADA.
+
+**[Rozdělení nákupu podle ceny](USDC137.md)** přineslo 482,80 USDC proti 326,36 USDC při pevném limitu 500 a 622,07 USDC při limitu 1 000. Při stejném objemu nákupů přineslo v novější části jen 3,17 USDC navíc a při zpoždění výhoda zmizela.
+
+**[Limit nákupní ceny po výprodeji](USDC136.md)** snížil výsledek ze 326,36 na 181,63 USDC. Zablokoval i 21 ziskových obchodů. Při stejném součtu nákupů pomohl v běžném scénáři, při tříminutovém zpoždění přínos zmizel.
+
+**[Větší nákupy s průběžným prodejem](USDC135.md)** při limitu 500 USDC přinesly 326,36 USDC za 993 dní, v přepočtu 1,19 % ročně. V novější části při kombinaci nižší likvidity a tříminutové prodlevy ztratily 9,43 USDC. Vyšší limity zůstávají v historické simulaci.
+
+**[Průběžné rozhodování o prodeji](USDC134.md)** snížilo zisk hlavního účtu podle varování z 33,38 na 6,68 USDC. Vedlejší varianta při plošném 3% propadu vydělala 87,51 USDC za 993 dní. Přínos proti hodinovému prodeji v novější části historie zmizel. Účet 105 zůstává beze změny.
+
+**[Varování před prohloubením výprodeje](USDC133.md)** zachytilo 10 z 19 případů. Modelový účet vydělal 33,38 USDC a bez tří nejlepších dní ztratil 3,96 USDC. V devíti přehlédnutých případech byl po pěti minutách ještě čas zvážit prodej. Plošný rychlý prodej však poškozuje ostatní obchody.
+
+**[Rozsah plošného výprodeje](USDC132.md)** ukázal, že snížení hranice ze 3 % na 2 % zvýšilo počet nákupů z 54 na 142 a snížilo čistý výsledek ze 77,41 na 27,80 USDC. Největší rozdíl vznikl při dalším prohloubení výprodeje během hodiny. Účet 105 zůstává beze změny.
+
+**[Odhad zotavení po propadu](USDC131.md)** vyšel na +82,73 USDC za 539 dní, samotná hloubka poklesu na +101,01 USDC. Bez tří nejlepších dní obě varianty ztratily. Přidané ukazatele nezlepšily odhad zisku ani výše výnosu.
+
+**[Ověření opakovaného signálu](USDC130.md)** na dalších 453 dnech skončilo ztrátou 15,51 USDC. Za celých 965 dní vyšlo +7,13 USDC a po vynechání tří nejlepších dní −6,68 USDC. Variantu nenasazujeme.
+
+**[Reakce na společný růst BTC a ETH](USDC129.md)** přinesla při výběru zaostávající měny −6,22 USDC. Dodatečné čekání na opakovaný signál vydělalo 22,66 USDC, z toho jen 1,17 USDC od dubna 2026. Výběr zaostávající měny nemá doloženou výhodu proti ostatním. Načasování vyžaduje samostatné ověření.
+
+**[Postupný prodej podle volatility](USDC128.md)** snížil průměrnou citlivost na posun nákupu o sekundu z 4,54 na 3,24 USDC. Čistý výsledek +65,94 USDC se bez tří nejlepších dní změnil na −17,83 USDC. Pravidlo zatím nenasazujeme.
+
+**[Reakce v řádu sekund při propadu](USDC127.md)** vedla u 119 nákupů k výsledku −26,76 USDC. Původní časování přineslo +67,53 USDC, ale posun o jedinou sekundu změnil výsledek o 31,50 USDC. Žádná z 61 prověřených prodlev nezůstala zisková po odebrání tří nejlepších dní.
+
+**[Čekající nabídky při poklesu o 3 %](USDC126.md)** skončily za 539 dní ztrátou 33,48 USDC. Následný nákup na stejných událostech vydělal 67,53 USDC, bez tří nejlepších dní ztratil 23,35 USDC. Prodloužení prodlevy na stejných signálech snížilo výsledek o 85,20 USDC. Obě varianty zůstávají v simulaci.
+
+**[Riziko ochranného prodeje před nákupem](USDC125.md)** předpovídal samotný ukazatel kolísání ATR14 přibližně stejně přesně jako všech 107 vstupů. Nový filtr vynechal všech osm ziskových obchodů. S možností dalších vstupů dosáhl +2,33 USDC oproti původním +20,53 USDC a při prodlevě tří minut −2,52 USDC. Filtr nepoužijeme.
+
+**[Ochrana při poklesu o 1,5 %](USDC124.md)** zpřesnila odhad rizika dalšího propadu. U hlavních 14 nákupů model nepřikázal dřívější prodej ani jednou. V kontrolní sadě 398 obchodů snížil ztrátu o 5,67 USDC. Při tříminutové prodlevě ztrátu zvýšil o 6,19 USDC. Pravidla účtů zůstávají stejná.
+
+**[Průběžné rozhodování o prodeji](USDC123.md)** jsme ověřili na totožných nákupech. U hlavních 14 obchodů vyžadovala kombinace pravděpodobnosti a očekávaného přínosu vždy pokračovat v držení do původního výstupu. Samotný odhad přínosu uspíšil 12 prodejů a zhoršil výsledek o 23,05 USDC. Další test má rozlišit riziko ztráty od hodnoty možného zotavení.
+
+**[Delší trénink s 62 ukazateli](USDC122.md)** přidal 453 dní historie. V novějším společném období klesl čistý zisk z 6,84 na 2,76 USDC. Na souvislém účtu za 539 dní přineslo 26 obchodů 5,98 USDC a po vynechání tří nejlepších dní zůstala ztráta 8,32 USDC. Model zůstává ve vývoji.
+
+**[Přínos podrobných dat](USDC121.md)** jsme ověřili na šesti kombinacích. Při shodě kalibrací přidala kniha objednávek v průměru 11,68 USDC a jednotlivé transakce 2,01 USDC. Výsledek závisel na několika dnech. Pro všech 992 rozhodovacích dní máme připravených 62 ukazatelů z minutových dat.
+
+**[Delší historie proti podrobnějším vstupům](USDC120.md)** zlepšila přesnost předpovědí při stejných 32 vstupech jen ve starším společném období. V novějším vydělala delší varianta 2,01 USDC, kratší 3,91 a původní se 107 vstupy 20,53. Rozdíl podrobnějšího a delšího modelu na společných dnech závisel na 3. prosinci.
+
+**[Kalibrace a rozšíření historie](USDC119.md)** vysvětlily výskyt silných signálů od října. Hranici 60 % nově odpovídalo skóre 0,531 oproti dřívějším 0,80 až 0,83. Připravili jsme 1 864 960 minutových příkladů s 32 ukazateli pro delší trénink.
+
+**[Načasování a výběr měny](USDC118.md)** jsme porovnali s jednoduchým pravidlem pro pokles čtyř měn. Při pevném prahu 60 % a stejném způsobu výběru měny vyšlo na sedmi společných dnech +17,67 oproti +2,35 USDC. Po vynechání tří dní s největším rozdílem výhoda zmizela. Hlavní varianta s proměnnou hranicí neprošla.
+
+**[Výběr nejvyšších pravděpodobností](USDC117.md)** podle předchozích 60 dní skončil ve všech pěti etapách ztrátou. Dodatečný požadavek na pravděpodobnost alespoň 60 % u čtyř měn současně přinesl +17,67 USDC za pouhých sedm aktivních dní. Bez tří nejlepších dní vyšlo −1,89 USDC.
+
+**[Oddělený odhad ceny a dostupné částky](USDC116.md)** snížil průměrnou chybu odhadu plnění v novějším období z 27,70 na 20,55 USDC. Všechny tři obchodní varianty zůstaly ztrátové. Odhady pravděpodobnosti nad 60 % pocházely jen z 12 dní poslední etapy.
+
+**[Učení z předchozích předpovědí](USDC115.md)** vedlo k odmítnutí všech nákupů v testu. V novějším období vysvětluje velkou část rozdílu oproti průměrnému vstupu částečné plnění. Ve starším období bylo nevýhodné už načasování podle samotných cen. Běžící účty se nemění.
+
+**[Samostatný odhad velkých ztrát](USDC114.md)** zpřesnil odhad jejich výše. U 58 vybraných pokynů však model čekal 8,4 velké ztráty a přišlo jich 18. Účet ztratil 26,68 USDC. Chyba se objevila už při výběru nejlépe hodnocených kladných příležitostí.
+
+**[Čtyřhodinové pohyby a fáze trhu](USDC113.md)** se podařilo rozlišit podle velikosti. V nejvýše hodnocené desetině dosáhlo 41,5 % simulovaných pokynů zisku nebo ztráty alespoň 1 % oproti 11 % celkově. Směr zůstává nejistý. Model bez pěti denních ukazatelů BTC podcenil velké ztráty a skončil na −19,55 USDC. S nimi nevstoupil do žádného obchodu.
+
+**[Opačný tlak na spotu a u kontraktů BTC](USDC112.md)** vedl k 89 nákupům za 520 dní. Hrubý zisk 9,23 USDC byl menší než náklady 33,30 USDC. Při porovnání se stejným počtem náhodně vybraných dnů nebyl přínos filtru přesvědčivý.
+
+**[Velikost nákupu](USDC111.md)** zvýšila za 993 dní při běžném plnění simulovaný zisk ze 77,41 na 242,93 USDC pro limit 500 USDC. Limit 1 000 USDC vynesl 467,98 USDC, ale v kombinované zátěži ztratil 89,26 USDC a spustil ochranu účtu. Velikost pozic na běžících účtech zůstává stejná.
+
+**[Výběr měny při propadu](USDC110.md)** přinesl za 993 dní +77,41 USDC při nákupu nejvíce zasažené měny, +49,47 USDC při rozdělení mezi čtyři měny a +32,27 USDC při nákupu všech osmi. V novější části byly první dvě varianty téměř vyrovnané. Účet 105 zachovává původní výběr.
+
+**[Prvních deset sekund po propadu](USDC109.md)** nepomohlo rozlišit rychlý a pozdější vstup. Při prudkých propadech model vybral rychlý nákup ve všech 20 případech. Vydělal 19,96 USDC oproti 28,93 USDC při pevném čekání jednu minutu. U 275 mírnějších propadů změnily údaje z transakcí 40 rozhodnutí bez zlepšení zisku.
+
+**[Načasování a likvidita při propadu](USDC108.md)** ukázaly, že vstup po 15 sekundách překonal minutový ve 35 z 55 případů, ale v součtu vydělal o 10,00 USDC méně. Při posunu obou stran na tři minuty připadlo z celkového zhoršení 57,66 USDC na nákup 52,06 USDC. Účet 105 pokračuje s nezměněným pravidlem.
+
+**[Učení na propadech](USDC106.md)** snížilo čistý výsledek z +77,41 na +62,83 USDC. Filtr ponechal všech pět ochranných výstupů. [Mírnější propady přímo na USDC](USDC107.md) poskytly 284 tréninkových a 275 testovacích případů. V testu vyšlo −77,10 USDC bez filtru a −2,09 USDC s filtrem při jediném nákupu.
+
+**[Virtuální účet 105](USDC105.md)** sleduje pevné pravidlo ze studie 104 odděleně od učených modelů. Od 22. prosince ukládá rozhodnutí předem. [Stav měření](reports/forward105/stav.md) rozlišuje návrhy, plnění a chybějící kontroly. Pro další učení máme 52 starších dnů s propadem na USDT před začátkem období USDC. Na USDC je 55 takových dnů. Překrývající se události na obou trzích do vzorku dvakrát nezahrnujeme.
+
+**[Zotavení po propadu trhu](USDC104.md)** přineslo při okamžitém rozhodnutí o nákupu +77,41 USDC za 993 dní. V hlavním testu čekání na potvrzení obratu vyšlo −31,59 USDC. Okamžité rozhodnutí je slibná kontrolní varianta, ale při delším zpoždění bez tří nejlepších dní ztratilo 4,07 USDC. Žádné změny běžících účtů.
+
+**[Zrychlení modelu 81 na pět minut](USDC102.md)** zvýšilo čistý výsledek ze −0,87 na +28,68 USDC na stejných 539 dnech. Po vynechání 10. října 2025 skončil pětiminutový účet na −10,34 USDC. Všechny čtyři časové varianty byly v prosincovém rozšíření ztrátové. Účet 86 zachovává původní čtvrthodinové rozhodování.
+
+**[Průraz maxima a spread](USDC100.md)** jsme ověřili na rozšířené historii. Průraz s trojnásobným obratem vedl za 538 dní ke ztrátě 192,74 USDC a zastavení nových nákupů. Samotný rozdíl nejlepších cen byl na pětiminutové mřížce příliš malý pro pravidelné pokrytí modelových poplatků.
+
+**Výběr každých pět minut** jsme prověřili na osmi párech USDC. [Pokusy 95 až 97](VYSLEDKY_95_97.md) porovnaly rozhodování s knihou objednávek a bez ní včetně filtru ochranných výstupů. [Pokusy 98 a 99](USDC99.md) oddělily odhad hrubého pohybu ceny od plnění a ověřily vliv denních ukazatelů i překrývajících se příkladů. Žádná varianta nepokryla náklady. Účet 86 pokračuje beze změny.
 
 **Dosavadní výsledky jsou předběžné.** [Účet 27](#účet-27--průběžné-rozhodování) samostatně zkouší průběžný výběr vstupů a výstupů. Původní účty zůstávají beze změny. Dokončili jsme i [porovnání na osmi párech](#delší-trénink-a-více-příkladů) a [výběr vstupů každých 15 minut](#výběr-vstupů-napříč-trhem). Po rozšíření archivu znovu prověříme i dříve neúspěšné varianty.
 

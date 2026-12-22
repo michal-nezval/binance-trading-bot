@@ -1,0 +1,8 @@
+{
+  "scope": "Development on reused data. Are the model's best price probabilities meaningful for realized net profit in more than one regime? No changes to paper accounts.",
+  "primary": "At each 5-minute decision select the highest calibrated 116 probability across eight assets. Enter only if it strictly exceeds the 99th percentile of such maxima on the prior calibration block. One fixed threshold per model. Quantile using higher observation, first asset wins ties. No threshold tuning.",
+  "quantile": 0.99,
+  "reference": "For each fold also report middle-high (90th to 99th percentile) and lower maxima. For all groups measure gross rate over costs, actual 125 USDC simulated net, payoff, hit rate and timing vs same asset day, and mean of other seven at same clock. Do not treat overlapping observations as account returns. Compare equal days too.",
+  "descriptive": "Separately replay the 60% boundary from the prior reliability report, entirely post hoc. A single day accounts for over half its raw observations. Never select this arm based on results.",
+  "evaluation": "Independent 10000 USDC accounts in the early and recent windows of 116. Same normal, late and thin executions under 95, 4h or risk exit. Rerun each scenario excluding its 3 best days. Require primary net >0 with >=30 active days and no halt or residual in all runs, positive net in each model fold under normal execution and positive lower 95% block limits vs cash in both periods. Compare the selected orders to simultaneous peers at fixed 125 USDC. No live orders."
+}

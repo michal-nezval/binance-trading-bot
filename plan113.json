@@ -1,0 +1,12 @@
+{
+  "scope": "Development only. All test dates previously inspected. No live orders or paper changes.",
+  "question": "Can the model identify a large net result separately from its sign, and do the five prior BTC daily context fields help?",
+  "primary": "context",
+  "control": "intraday",
+  "clock": "All eight pairs, every five minutes from 00:00 through 19:30 UTC. Simulated 125 USDC, protective exit or sell after 240 minutes. No fill counts as zero, residual as written off.",
+  "threshold": 0.01,
+  "hold": 240,
+  "calibration_days": 60,
+  "fit": "Quarterly expanding folds of 98. Reserve 60 days for calibration with one full day between fit and calibration and another before test. Use settings of 95. Binary probability of absolute net >=1% of requested ticket, then conditional probability of positive sign among those large observations. Logistic calibration separately on the same past block. Compute EV from three calibration means (negative tail, center, positive tail) and joint probabilities. Identical settings with and without five daily fields, no tuning.",
+  "evaluation": "Paired Brier scores vs calibration prevalence on all observations for size and on large observations only for sign. Bootstrapped daily paired improvement with 28-day blocks. Single position per 10000 USDC, select largest strictly positive EV while flat. Simulate all 95 scenarios, each rerun without its three best days. Minimum 30 active days and positive net in each case with no halt or residual. Normal lower block bounds >0 vs cash and control. Both Brier improvements must have positive lower bounds. No deployment."
+}

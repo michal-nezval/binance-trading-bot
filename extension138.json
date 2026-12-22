@@ -1,0 +1,4 @@
+{
+  "reason": "Only 17 reclaim days (16 outside 104) in 539 days. Before pricing, retain original test and its failed coverage gate. Separately report earlier 454 USDC days from April 1 2024 to June 28 2025 and continuous 993 days. Identical triggers, size, controls, costs, exits and exclusions. No threshold adjustment. No promotion via extension.",
+  "source": "Use all previously verified monthly minutes and exact daily print archives for old proposals, including BTC and 104 controls. Check digests and minute totals. No imputed prices."
+}
