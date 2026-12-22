@@ -1,11 +1,11 @@
-"""Živý virtuální bot 97EU100: signál z veřejných dat Binance, obchody nanečisto na skutečných knihách Krakenu. Bez klíčů a bez pokynů.
+"""Živý virtuální bot 97EU100C: signál z veřejných dat Binance a Coinbase, obchody nanečisto na skutečných knihách Krakenu. Bez klíčů a bez pokynů.
 
     python eu_bot.py --once      jeden průchod
     python eu_bot.py --watch     trvalý provoz
     python eu_bot.py --status    portfolio a výsledky
     python eu_bot.py --resume    obnovení po zastavení ochranou účtu
 
-Portfolio pro prohlížeč je v reports/bot97EU100/portfolio.html, samo se obnovuje.
+Portfolio pro prohlížeč je v reports/bot97EU100C/portfolio.html, samo se obnovuje.
 """
 import json
 from types import SimpleNamespace
@@ -14,7 +14,7 @@ import bot94 as b
 import eu105 as e
 import portfolio
 
-VERSION = "97EU100"
+VERSION = "97EU100C"            # do 22. prosince 2026 běžel 97EU100 bez signálu z Coinbase, ten pokračuje v cloudu
 
 
 class Live(b.Binance):

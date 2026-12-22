@@ -1,4 +1,4 @@
-"""Pokyny pro Kraken Futures podle rozhodnutí bota 97EU100. Zatím jen nanečisto: na skutečnou burzu tento program nic poslat neumí.
+"""Pokyny pro Kraken Futures podle rozhodnutí bota 97EU100C. Zatím jen nanečisto: na skutečnou burzu tento program nic poslat neumí.
 
     python obchod.py --nanecisto     vypíše pokyny, které by poslal (bez klíče s prázdným účtem, s klíčem podle skutečného)
     python obchod.py --klic          uloží klíč do úložiště systému Windows
@@ -14,7 +14,7 @@ from urllib.parse import urlencode
 import requests
 
 ROOT = Path(__file__).resolve().parent
-BOT, DATA = ROOT / "data" / "bot97EU100", ROOT / "data" / "obchod97EU100"
+BOT, DATA = ROOT / "data" / "bot97EU100C", ROOT / "data" / "obchod97EU100C"
 REAL = "https://futures.kraken.com"
 UNLOCKED = re.compile(r"http://127\.0\.0\.1:\d+")    # kam se smí posílat pokyny: jen napodobenina burzy v testech
 CAP = 100.0                     # nejvýš s kolika USD se obchoduje, i kdyby na účtu bylo víc

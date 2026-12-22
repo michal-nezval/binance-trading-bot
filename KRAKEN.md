@@ -1,4 +1,4 @@
-# Bot 97EU100 na Krakenu
+# Bot 97EU100C na Krakenu
 
 **Bot obchoduje denně se 100 virtuálními dolary na skutečných cenách Krakenu.** Portfolio je vidět v prohlížeči. Skutečné pokyny neposílá a v této verzi je ani poslat neumí.
 
@@ -17,8 +17,12 @@ powershell -ExecutionPolicy Bypass -File .\eu_bot_task.ps1 install
 Portfolio otevřete v prohlížeči, stránka se obnovuje každou minutu a bot ji přepisuje každých pět minut:
 
 ```powershell
-start .\reports\bot97EU100\portfolio.html
+start .\reports\bot97EU100C\portfolio.html
 ```
+
+### Přechod z verze 97EU100
+
+Do 22. prosince 2026 tu běžel bot 97EU100 bez signálu z Coinbase. Po stažení nové verze ho vymění `pause` a potom `resume`. Nový bot začne s vlastním účtem 100 USD. Starý účet zůstane v `data/bot97EU100` a jeho dvojče běží dál v cloudu.
 
 Pozastavení a obnovení: stejný příkaz jako instalace, jen s `pause` nebo `resume`. První průchod trvá asi minutu, protože stahuje čtyři měsíce cen. V prvních třinácti minutách každé hodiny `--once` čeká a napíše to.
 
@@ -26,7 +30,7 @@ Pozastavení a obnovení: stejný příkaz jako instalace, jen s `pause` nebo `r
 - **Když bota zastaví ochrana účtu:** `pause`, potom `.\.venv94\Scripts\python.exe eu_bot.py --resume`, potom `resume`.
 - **Když bot přestane běžet,** stránka s portfoliem to po dvaceti minutách sama oznámí červeně.
 
-- **Signál** počítá verze 97 z veřejných dat Binance. **Nabídka mincí, ceny, nejmenší pokyny, skluz a financování** jsou z Krakenu.
+- **Signál** počítá verze 97 z veřejných dat Binance. Čtvrtinu skóre tvoří podíl Coinbase na obratu mince ([POKUS109.md](POKUS109.md)). **Nabídka mincí, ceny, nejmenší pokyny, skluz a financování** jsou z Krakenu.
 - Denní změna portfolia proběhne po 1:13 našeho času, v létě po 2:13. Když je počítač vypnutý, udělá se po zapnutí.
 - Pozice jsou 1,5násobné. Při propadu 20 % se vše zavře. Pravidla jsou v [PLAN105.md](PLAN105.md).
 - Stejný účet běží i v cloudu podle archivních cen. Rozdíl mezi nimi ukáže, kolik stojí skutečné provedení.

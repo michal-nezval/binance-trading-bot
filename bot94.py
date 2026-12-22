@@ -410,7 +410,7 @@ class Bot:
         goal = {a: float(v) for a, v in zip(p.symbols, w) if abs(v) > 1e-9}
         # Záznam rozhodnutí vzniká před plněním, aby se nedal zpětně upravit podle výsledku.
         text = json.dumps(dict(time=now, day=stamp(day), model=self.meta["quarter"], delay_minutes=round((now - day) / 60000, 1),
-                               weights={a: round(v, 6) for a, v in goal.items()}), sort_keys=True)
+                               weights={a: round(v, 6) for a, v in goal.items()}) | (dict(coinbase=int(np.isfinite(extra[0][-1]).sum())) if extra else {}), sort_keys=True)
         folder = self.data / "decisions"
         folder.mkdir(exist_ok=True)
         (folder / f"{stamp(day)[:10]}.json").write_text(text, encoding="utf-8")

@@ -3,7 +3,8 @@ $ErrorActionPreference='Stop'
 $name="BinancePaper-$env:USERNAME-bot97EU100"
 $scriptPath=Join-Path $PSScriptRoot 'eu_bot.py'
 $python=Join-Path $PSScriptRoot '.venv94\Scripts\pythonw.exe'
-$dir=Join-Path $PSScriptRoot 'data\bot97EU100'
+$dir=Join-Path $PSScriptRoot 'data\bot97EU100C'
+$before=Join-Path $PSScriptRoot 'data\bot97EU100'
 $stop=Join-Path $dir 'stop'
 $description="Virtual Kraken perpetual portfolio, public data only. $scriptPath"
 $task=Get-ScheduledTask -TaskPath '\' -TaskName $name -ErrorAction SilentlyContinue
@@ -22,7 +23,10 @@ if ($Action -eq 'install' -and -not $task) {
 }
 if (-not $task) {throw 'Missing observer task'}
 if ($Action -eq 'pause') {
+    New-Item -ItemType Directory -Path $dir -Force | Out-Null
     New-Item -ItemType File -Path $stop -Force | Out-Null
+    # The version without the Coinbase signal may still be running, it watches its own folder.
+    if (Test-Path -LiteralPath $before) {New-Item -ItemType File -Path (Join-Path $before 'stop') -Force | Out-Null}
     Disable-ScheduledTask -InputObject $task | Out-Null
 }
 if ($Action -eq 'resume') {
