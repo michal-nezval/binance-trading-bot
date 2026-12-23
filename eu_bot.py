@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import pandas as pd
 import bot94 as b
 import eu105 as e
+import kontrola
 import portfolio
 
 VERSION = "97EU100C"            # do 22. prosince 2026 běžel 97EU100 bez signálu z Coinbase, ten pokračuje v cloudu
@@ -115,7 +116,7 @@ class Bot(b.Bot):
 
     def write(self):
         super().write()
-        portfolio.write(self, "Krakenu")
+        portfolio.write(self, "Krakenu", check=kontrola.check(self))
         names = self.data / "kontrakty.tmp"             # převod názvů pro obchod.py
         names.write_text(json.dumps({s: k for s, (k, _) in self.api.k.jobs.items()}), encoding="utf-8")
         names.replace(self.data / "kontrakty.json")

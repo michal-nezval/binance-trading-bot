@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 import numpy as np
 import pandas as pd
+import kontrola
 import portfolio
 
 ROOT = Path(__file__).resolve().parent
@@ -551,7 +552,7 @@ class Web(Bot):
 
     def write(self):
         super().write()
-        portfolio.write(self, "Binance", "USDT")
+        portfolio.write(self, "Binance", "USDT", kontrola.check(self))
 
 
 def stamp(ms):
@@ -597,7 +598,7 @@ def main(make=Binance, version="94", kind=None, about=__doc__):
     a.add_argument("--every", type=int, default=300, help="sekundy mezi kontrolami")
     a = a.parse_args()
     if a.status:
-        for f in (REPORT / "chyba.txt", REPORT / "stav.md"):
+        for f in (REPORT / "chyba.txt", REPORT / "stav.md", REPORT / "kontrola.md"):
             if f.exists():
                 print(f.read_text(encoding="utf-8"))
         if not (REPORT / "stav.md").exists():

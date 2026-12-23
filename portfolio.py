@@ -36,7 +36,7 @@ def curve(at, value, start, unit="USD", width=900, height=220):
     return (f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="Vývoj hodnoty účtu"><line x1="8" x2="{width - 8}" y1="{line:.1f}" y2="{line:.1f}"/><path d="M' + "L".join(f"{a:.1f},{b:.1f}" for a, b in zip(x, y)) + f'"/></svg><div class="m r"><span>{clock(at[0])}</span><span>čára = začátek {num(start, 0)} {unit}</span><span>{clock(at[-1])}</span></div>')
 
 
-def page(s, equity, trades, stop, version, where, unit="USD", note=""):
+def page(s, equity, trades, stop, version, where, unit="USD", note="", check=""):
     """Portfolio jako stránka do prohlížeče. Den se počítá podle českého času."""
     now, start = s["equity"], s.get("capital", 10_000.0)            # účty založené před 22. prosincem částku zapsanou nemají
     date = pd.to_datetime(equity.time, unit="ms", utc=True).dt.tz_convert("Europe/Prague").dt.date
@@ -56,18 +56,18 @@ def page(s, equity, trades, stop, version, where, unit="USD", note=""):
             f'<h1>Virtuální bot {version}</h1><div class="m">Stav {clock(s["seen"])}. Obchody nanečisto na skutečných cenách {where}.</div>{halted}<div class="v">{num(now)} {unit}</div>'
             f'<div>Dnes <b class="{color(day)}">{num(day, sign=True)}</b> · od začátku <b class="{color(now - start)}">{num(now - start, sign=True)} {unit} ({num((now / start - 1) * 100, sign=True)} %)</b> · pokles z maxima {num(fall * 100)} % (při {stop * 100:.0f} % vše zavře)</div>'
             f'{curve(equity.time.to_numpy(float), equity.equity.to_numpy(float), start, unit)}'
-            f'<div class="m">Obchodů {s["trades"]} · poplatky {num(s["fees"])} · skluz {num(s["slippage"])} · financování {num(s["funding"], sign=True)} {unit}</div>'
+            f'<div class="m">Obchodů {s["trades"]} · poplatky {num(s["fees"])} · skluz {num(s["slippage"])} · financování {num(s["funding"], sign=True)} {unit}</div>' + (f'<div class="{"m" if "v pořádku" in check else "d"}">{escape(check)}</div>' if check else "") +
             f'<div class="two"><div><h2>Koupeno: {len(long)} mincí za {num(sum(r[1] for r in long))} {unit}</h2>{table(long)}</div><div><h2>Prodáno nakrátko: {len(short)} mincí za {num(-sum(r[1] for r in short))} {unit}</h2>{table(short)}</div></div>'
             f'<h2>Poslední obchody</h2><table><tr><th>Čas<th>Pokyn<th>Mince<th>{unit}</tr>{last}</table></html>')
 
 
-def write(bot, where, unit="USD"):
+def write(bot, where, unit="USD", check=""):
     """Zapíše portfolio.html vedle stav.md. Stránka se vymění najednou, prohlížeč nikdy nenačte půlku."""
     read = lambda name: pd.read_csv(bot.data / name, on_bad_lines="skip").dropna()      # nedopsaný řádek po výpadku proudu
     trades = read("trades.csv") if (bot.data / "trades.csv").exists() else pd.DataFrame(columns=["time", "side", "symbol", "value"])
     old = pd.Timestamp(bot.s["seen"], unit="ms") >= pd.Timestamp(bot.meta["quarter"]) + pd.DateOffset(months=3)
     tmp = bot.report / "portfolio.tmp"
-    tmp.write_text(page(bot.s, read("equity.csv"), trades, bot.stop, bot.version, where, unit, "Model je starší než čtvrtletí, stáhněte nový příkazem git pull origin main." if old else ""), encoding="utf-8")
+    tmp.write_text(page(bot.s, read("equity.csv"), trades, bot.stop, bot.version, where, unit, "Model je starší než čtvrtletí, stáhněte nový příkazem git pull origin main." if old else "", check), encoding="utf-8")
     try:
         tmp.replace(bot.report / "portfolio.html")
     except PermissionError:                             # soubor zrovna drží prohlížeč nebo antivir, příští průchod je za pět minut
