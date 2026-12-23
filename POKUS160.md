@@ -46,3 +46,11 @@ Rozdíl cen mezi burzami kolísá denně asi o 58 bodů u jedné mince, v pětic
 **Nepřineslo zlepšení.** Plán je v [PLAN165.md](PLAN165.md). Náklady klesly z 1,60 na 0,85 % kapitálu, inkasované financování ale taky, z 2,89 na 2,16 %. Čistě vyšlo +6,2 % ročně proti +6,4 % u týdenního pravidla. Rozdíl sazeb u vybraných mincí během pár týdnů slábne, takže čekání stojí skoro stejně jako výměny. Druhý účet nevznikl.
 
 Asi třetinu nákladů v obou výpočtech tvoří jednorázový vstup a výstup. U účtu, který běží dlouho, by čistý výnos vycházel kolem 8 % ročně.
+
+## Pokus 163: inkaso na jedné burze u středně velkých mincí
+
+**Neprošel.** Plán je v [PLAN163.md](PLAN163.md). Pět likvidních mincí koupených na spotu OKX a prodaných nakrátko jako X-Perp vyneslo od 5. října do 22. prosince 2026 čistě 0,74 % kapitálu, v ročním přepočtu 3,4 %. Kladných bylo 8 z 11 týdnů. Plán žádal 6 % a 9 týdnů.
+
+- Sazba likvidních mincí na OKX byla za celé období v mediánu 7,2 % ročně a v prosinci klesala. Jedenáct procent platí hlavně u málo obchodovaných mincí, kde je zase drahý spot.
+- Stablecoin v Auto Earn dává bez práce víc.
+- **Závěr ze čtyř pokusů (160, 162, 163, 165):** vydělává jen dvojice dvou burz, a to hlavně díky tomu, že Kraken u středně velkých mincí platí držitelům dlouhých pozic. Samotná OKX nestačí.
