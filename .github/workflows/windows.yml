@@ -1,0 +1,45 @@
+# Zkouška skriptů pro Windows: instalace, pozastavení, obnovení a aktualizace úloh. Místo bota běží prázdný program.
+name: Skripty pro Windows
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["*.ps1", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  skripty:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Úlohy obou botů a aktualizace
+        shell: powershell
+        run: |
+          $ErrorActionPreference='Stop'
+          foreach ($f in Get-ChildItem *.ps1) {
+            $e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName,[ref]$null,[ref]$e)
+            if ($e.Count) { throw "$($f.Name): $($e[0].Message)" }
+          }
+          python -m venv .venv94
+          foreach ($bot in 'bot94','eu_bot') { Set-Content -Path "$bot.py" -Value "import time`nfrom pathlib import Path`nwhile not any(Path('data').glob('*/stop')): time.sleep(.5)" }
+          git config user.email test@example.com; git config user.name test
+          git checkout -q -B main; git commit -qam zkouska
+          git clone -q --bare . ..\vzdaleny.git; git remote set-url origin (Resolve-Path ..\vzdaleny.git).Path
+          foreach ($bot in 'bot94','eu_bot') {
+            New-Item -ItemType Directory -Force -Path data | Out-Null
+            & ".\${bot}_task.ps1" install
+            & ".\${bot}_task.ps1" status
+          }
+          .\aktualizace.ps1
+          foreach ($bot in 'bot94','eu_bot') {
+            $t=Get-ScheduledTask -TaskPath '\' | Where-Object TaskName -like "BinancePaper-*$(if ($bot -eq 'eu_bot') {'bot97EU100'} else {$bot})"
+            if (-not $t) { throw "$bot chybi" }
+            if ($t.State -eq 'Disabled') { throw "$bot zustal vypnuty" }
+          }
+          if (Get-ChildItem data -Recurse -Filter stop | Where-Object { $_.Directory.Name -ne 'bot97EU100' }) { throw 'zustal soubor stop' }
