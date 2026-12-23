@@ -26,3 +26,9 @@ Ceny jsou pro obě varianty stejné, liší se jen financování a náklady. Fin
 **Projde,** když je účet za rozhodné období lepší aspoň o 1,5 % v ročním přepočtu, kladný aspoň ve třech ze čtyř měsíců a kladný i při dvojnásobném rozpětí OKX.
 
 Úspěch změní pravidlo virtuálního účtu 97EU2C. Výhoda stojí na vzorci jedné burzy a může kdykoli zmizet, proto se pravidlo řídí vždy posledními 14 dny a ne tím, co platilo dnes.
+
+## Upřesnění v 15:16 UTC, stále před jakýmkoli výpočtem
+
+- Nová pozice se otevře rovnou na burze, kam podle pravidla patří. Na Krakenu začíná jen tehdy, když je R uvnitř pásma.
+- Výzkumná tabulka s portfolii končí 28. listopadu 2026. Rozhodné období je proto 1. září až 28. listopadu a kladné musí být všechny tři měsíce.
+- Stěhování vynucené tím, že mince na jedné burze přestane být k dispozici, se účtuje stejně v obou variantách.
