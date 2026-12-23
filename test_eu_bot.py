@@ -82,6 +82,23 @@ class PageTest(unittest.TestCase):
     def state(self, **k):
         return dict(dict(equity=103.0, capital=100.0, peak=110.0, seen=NOW, halted=False, trades=3, fees=.1, slippage=.2, funding=.3, units={"AUSDT": 2.0, "<b>USDT": -1.0}, marks={"AUSDT": 5.0, "<b>USDT": 4.0}, entry={"AUSDT": 4.0, "<b>USDT": 3.0}), **k)
 
+    def test_page_of_the_finished_account_points_to_the_new_one(self):
+        with tempfile.TemporaryDirectory() as box:
+            old, new = Path(box) / "bot97EU100" / "portfolio.html", Path(box) / "bot97EU100C"
+            def start(bot, data, report):
+                bot.data, bot.report = data, report
+            with mock.patch.object(b.Bot, "__init__", start):
+                u.Bot(new, new)                                                     # stará stránka být nemusí
+                old.parent.mkdir()
+                old.write_text(p.page(self.state(), pd.DataFrame(dict(time=[NOW], equity=[100.0])), pd.DataFrame(columns=["time", "side", "symbol", "value"]), .2, "97EU100", "Krakenu"), encoding="utf-8")
+                self.assertIn("neozval", old.read_text(encoding="utf-8"))
+                for _ in range(2):
+                    u.Bot(new, new)
+                    text = old.read_text(encoding="utf-8")
+                    self.assertNotIn("neozval", text)
+                    self.assertEqual(text.count("../bot97EU100C/portfolio.html"), 1)
+                    self.assertIn("Virtuální bot 97EU100<", text)
+
     def test_page(self):
         n = 4000
         equity = pd.DataFrame(dict(time=NOW - (n - 1 - np.arange(n)) * 300_000, equity=np.linspace(100, 103, n)))

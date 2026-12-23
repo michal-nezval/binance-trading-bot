@@ -17,6 +17,8 @@ import portfolio
 VERSION = "97EU100C"            # do 22. prosince 2026 běžel 97EU100 bez signálu z Coinbase, ten pokračuje v cloudu
 
 
+WARNING = "<b>Pozor, bot se od posledního stavu neozval.</b> Podrobnosti jsou v souboru chyba.txt."
+MOVED = f'<b>Tento účet skončil 22. prosince 2026.</b> Nový běží na stránce <a href="../bot{VERSION}/portfolio.html">bot {VERSION}</a>.'
 WIDE = .02                      # při širším rozpětí se neobchoduje, pokyn se zkouší znovu každých pět minut
 
 
@@ -103,6 +105,13 @@ class Bot(b.Bot):
     def __init__(self, *a):
         super().__init__(*a)
         self.store = self.data / "coinbase.json"
+        old = self.report.parent / "bot97EU100" / "portfolio.html"      # stará stránka se už nemění, místo varování odkáže na novou
+        try:
+            text = old.read_text(encoding="utf-8")
+            if WARNING in text:
+                old.write_text(text.replace(WARNING, MOVED), encoding="utf-8")
+        except (OSError, ValueError):
+            pass
 
     def write(self):
         super().write()
