@@ -23,4 +23,8 @@ Plán žádal aspoň 6 % ročně, 9 kladných týdnů z 11 a propad do 2 %.
 - **Je to jen jedenáct týdnů** a pravidlo vzniklo po pohledu na souhrnný rozdíl sazeb za totéž období. Rozdíl může zmizet, jakmile ho začne vybírat víc lidí.
 - **Proti bezpracné alternativě je to málo navíc.** Stablecoin v Auto Earn dává 4,25 až 4,5 % ročně. Tady by šlo o 6,4 % při dvojnásobné páce a s hlídáním zálohy na dvou burzách.
 
+## Virtuální účet
+
+Od 23. prosince 2026 běží v cloudu účet 160 se 100 virtuálními dolary (`rozdil160.py`). Dvakrát denně doplní ukončené dny podle skutečných sazeb a cen obou burz. Výsledek je ve větvi `ucet94` v souboru `160/stav.md`. Nezávislý přepočet tímto programem od 5. října dal +1,7 %, výzkumný výpočet +1,4 % včetně závěrečného výstupu.
+
 Rozdíl cen mezi burzami kolísá denně asi o 58 bodů u jedné mince, v pětici se z velké části vyruší.
