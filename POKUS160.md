@@ -40,3 +40,9 @@ Rozdíl cen mezi burzami kolísá denně asi o 58 bodů u jedné mince, v pětic
 ## Sonda: dá se rozdíl cen mezi burzami vybrat hned?
 
 **Ne.** Šest snímků nabídek 90 společných mincí 23. prosince: kontrakt na OKX je soustavně levnější než na Krakenu, v mediánu o 13 bodů. Je to stálý posun, ne příležitost. Po odečtení rozpětí zbývá nejvýš 21 bodů u jediné mince, čtyři poplatky stojí 20. Krátká strana na OKX dostává financování, proto tam tvůrci trhu nabízejí níž.
+
+## Pokus 165: přeskupení jednou za čtyři týdny
+
+**Nepřineslo zlepšení.** Plán je v [PLAN165.md](PLAN165.md). Náklady klesly z 1,60 na 0,85 % kapitálu, inkasované financování ale taky, z 2,89 na 2,16 %. Čistě vyšlo +6,2 % ročně proti +6,4 % u týdenního pravidla. Rozdíl sazeb u vybraných mincí během pár týdnů slábne, takže čekání stojí skoro stejně jako výměny. Druhý účet nevznikl.
+
+Asi třetinu nákladů v obou výpočtech tvoří jednorázový vstup a výstup. U účtu, který běží dlouho, by čistý výnos vycházel kolem 8 % ročně.
