@@ -1,0 +1,7 @@
+{
+  "zmrazeno": "2026-12-23 v 0:27 UTC, pred vypoctem let 2025 a 2026",
+  "pravidlo": "PLAN130.md beze zmeny: krok = 0.2 * sqrt(median nakladu ve vyberu / naklad mince), 0.10 az 0.30",
+  "vyvoj": {"rozdil": 0.005, "rozpeti_x1_5": 0.006, "roky": [0.010, 0.006, 0.001], "t": 1.49, "nahoda": 0.075, "propad": 0.077, "propad_dnes": 0.079},
+  "podminka": "leden 2025 az listopad 2026: rozdil proti 97EU100C pri stejnem kolisani kladny pri obou rozpetich a propad nejvys o 1 procentni bod horsi",
+  "dusledek": "splneno: prida se do uctu 97EU100C v cloudu i v pocitaci jako soucast provedeni; ocekavani 0 az 0,5 % rocne"
+}
