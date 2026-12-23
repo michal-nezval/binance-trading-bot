@@ -29,3 +29,12 @@ Stroj se kolem 1:07 UTC sám restartoval. Ceny z Binance proto chybí od 1:03:44
 - **Potvrzení:** začátky 4:30 až 6:00 UTC, data do 7:00 UTC, jednou.
 
 Čekání 180 minut se kvůli krátkému záznamu nehodnotí. Pravidlo, práh i podmínky zůstávají. Začátků je jen pět a sedm a jejich hodinová okna se překrývají, výsledek je proto jen orientační.
+
+## Druhá oprava ve 3:33 UTC, stále před jakýmkoli výpočtem
+
+Kontejner se restartoval podruhé, Binance chybí od 3:19:48 a Kraken od 3:28:01 do obnovení kolem 3:31. Ani teď nemá žádný začátek celou hodinu dat. Nahrávání se proto prodlužuje do 12:05 UTC a rozdělení se řídí úplností dat:
+
+- Počítá se jen začátek, který má v obou nahrávkách 10 minut předem a 60 minut potom bez mezery nad 30 vteřin.
+- **Vývoj:** začátky 3:45 až 5:15 UTC. **Potvrzení:** začátky 6:15 až 11:00 UTC, jednou.
+
+Pravidlo, práh i podmínky zůstávají.
