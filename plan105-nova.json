@@ -7,5 +7,6 @@
   "poplatek": 0.0005, "skluz_bp": "1.5 * exp(5.592 - 0.3059 * ln(obrat_usd))",
   "nejmensi_pokyn": "podle Krakenu, mnozstvi se zaokrouhluje dolu",
   "zrusene_kontrakty": "tri dny pred koncem, ktery Kraken ohlasil (kraken-konce.json), se pozice zavre a nova neotevre; doplneno 2026-12-22 pred prvnim rozhodnutim, plati i pro 97EU100C",
+  "zaokrouhleni": "ucty se 100 USD od zacatku prevadeji cil na cele kusy podle pokusu 128 (kusy128.py); doplneno 2026-12-23 v 0:30 UTC, prvni archiv s jejich obchody vyjde az 24. prosince",
   "zacatek": "2026-12-23", "posouzeni_nejdriv": "2027-12-23"
 }

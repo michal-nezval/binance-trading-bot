@@ -132,6 +132,10 @@ class Kraken:
         q = np.nan_to_num(self.median[(self.clock - self.t0) // DAY - 1, j])
         return CAREFUL * float(np.exp(BASE + SLOPE * np.log(max(q, 1e3)))) / 1e4
 
+    def half(self, s):
+        """Odhad polovičního rozpětí mince."""
+        return self.slip(self.at[s]) if s in self.at else .02
+
     def book(self, s):
         if s not in self.at:
             price = self.a.marks().get(s)

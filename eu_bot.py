@@ -64,6 +64,12 @@ class Live(b.Binance):
     def allow(self, symbols, day, rows=90):
         return self.k.allow(symbols, day, rows)
 
+    def half(self, s):
+        """Poloviční rozpětí mince podle poslední kotace."""
+        q = self.quotes.get(self.k.jobs.get(s, ("",))[0], {})
+        bid, ask = float(q.get("bid") or 0), float(q.get("ask") or 0)
+        return min((ask - bid) / (ask + bid), .02) if 0 < bid <= ask else .02
+
     def book(self, s):
         if s not in self.k.jobs:                        # Kraken minci zrušil, vypořádá se cenou z Binance se srážkou 2 %
             price = super().marks()[s]

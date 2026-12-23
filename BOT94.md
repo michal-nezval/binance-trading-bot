@@ -133,6 +133,7 @@ Windows ve výchozím nastavení spouštění skriptů blokuje. Část `-Executi
 | Příkaz | Účinek |
 |---|---|
 | `powershell -ExecutionPolicy Bypass -File .\bot94_task.ps1 status` | Stav úlohy |
+| `powershell -ExecutionPolicy Bypass -File .\aktualizace.ps1` | Stáhne novou verzi a restartuje oba boty |
 | `powershell -ExecutionPolicy Bypass -File .\bot94_task.ps1 pause` | Zastaví bota po aktuálním cyklu |
 | `powershell -ExecutionPolicy Bypass -File .\bot94_task.ps1 resume` | Znovu ho spustí |
 | `.\.venv94\Scripts\python.exe bot94.py --status` | Hodnota účtu, pozice, poslední dny a případná chyba |

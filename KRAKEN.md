@@ -20,6 +20,14 @@ Portfolio otevřete v prohlížeči, stránka se obnovuje každou minutu a bot j
 start .\reports\bot97EU100C\portfolio.html
 ```
 
+### Aktualizace
+
+Stáhne novou verzi a restartuje oba boty, účty ani historie se neztratí:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\aktualizace.ps1
+```
+
 ### Přechod z verze 97EU100
 
 Do 22. prosince 2026 tu běžel bot 97EU100 bez signálu z Coinbase. Po stažení nové verze ho vymění `pause` a potom `resume`. Nový bot začne s vlastním účtem 100 USD. Starý účet zůstane v `data/bot97EU100` a jeho dvojče běží dál v cloudu.
@@ -31,6 +39,7 @@ Pozastavení a obnovení: stejný příkaz jako instalace, jen s `pause` nebo `r
 - **Když bot přestane běžet,** stránka s portfoliem to po dvaceti minutách sama oznámí červeně.
 
 - **Signál** počítá verze 97 z veřejných dat Binance. Čtvrtinu skóre tvoří podíl Coinbase na obratu mince ([POKUS109.md](POKUS109.md)). **Nabídka mincí, ceny, nejmenší pokyny, skluz a financování** jsou z Krakenu.
+- **Účet se 100 USD obchoduje celé kusy.** Zaokrouhlení jednotlivých mincí se navzájem vyrovnává, aby z něj nevznikla sázka na celý trh ([pokus 128](PLAN128.md)). Odchylka od ideálního portfolia tím klesla z 5,0 na 3,3 % ročně.
 - Kontrakt, jehož konec Kraken ohlásil, bot tři dny předem zavře a znovu neotevře. Seznam je v `kraken-konce.json` a doplňuje se ručně z [jeho stránky](https://support.kraken.com/articles/7526425887508-derivatives-contracts-trading-suspensions-delistings).
 - Denní změna portfolia proběhne po 1:13 našeho času, v létě po 2:13. Když je počítač vypnutý, udělá se po zapnutí.
 - Pozice jsou 1,5násobné. Při propadu 20 % se vše zavře. Pravidla jsou v [PLAN105.md](PLAN105.md).

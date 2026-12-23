@@ -414,8 +414,25 @@ class Bot:
         folder = self.data / "decisions"
         folder.mkdir(exist_ok=True)
         (folder / f"{stamp(day)[:10]}.json").write_text(text, encoding="utf-8")
+        if self.version in SMALL:
+            goal = self.whole(goal, contracts, marks, p)
         self.rebalance(now, goal, "denní obměna", contracts, marks)
         self.s["last_day"] = day
+
+    def whole(self, goal, contracts, marks, p):
+        """Malý účet: cílové váhy převedené na celé kusy tak, aby se chyby zaokrouhlení vyrovnaly (pokus 128)."""
+        import kusy128
+        import neutral94 as v
+        s, col = self.s, {a: j for j, a in enumerate(p.symbols)}
+        price = {a: marks.get(a) or s["marks"].get(a) for a in set(goal) | set(s["units"])}
+        names = sorted(a for a, m in price.items() if m and a in contracts and a in col)
+        sigma, beta = p.sigma()[-1], v.betas(p.close, p.universe(60, self.plan["age"], self.plan["floor"]))[-1]
+        of = lambda f: np.array([f(a) for a in names], float)
+        mark, lot = of(lambda a: price[a]), of(lambda a: contracts[a]["step"])
+        cost = of(lambda a: FEE + getattr(self.api, "half", lambda a: .0005)(a))
+        units = kusy128.balance(of(lambda a: goal.get(a, 0.0)) * s["equity"] / mark, of(lambda a: s["units"].get(a, 0.0)), mark, lot,
+                                np.clip(np.nan_to_num(of(lambda a: sigma[col[a]]), nan=1.0), .3, 3), of(lambda a: beta[col[a]]), cost, s["equity"])
+        return {a: float(q * m / s["equity"]) for a, q, m in zip(names, units, mark)} | {a: w for a, w in goal.items() if a not in names}
 
     def rebalance(self, now, goal, why, contracts=None, marks=None, only=None):
         s = self.s
@@ -445,10 +462,12 @@ class Bot:
             step = contracts[a]["step"]
             change = want - held
             limit = max(BAND * value, MINIMUM * s.get("capital", CAPITAL) / CAPITAL, contracts[a]["minimum"])
-            closing = want == 0
-            if not closing and abs(change) * mark < limit:
+            closing, small = want == 0, self.version in SMALL
+            if not closing and abs(change) * mark < limit * (.5 if small else 1):
                 continue
-            qty = abs(held) if closing else round(np.floor(abs(change) / step + 1e-9) * step, 12)
+            # Cíl malého účtu už je v celých kusech, cena se od rozhodnutí mohla jen nepatrně pohnout.
+            count = abs(change) / step
+            qty = abs(held) if closing else round((np.round(count) if small else np.floor(count + 1e-9)) * step, 12)
             if qty <= 0:
                 continue
             try:

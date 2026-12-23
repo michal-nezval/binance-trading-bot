@@ -1,6 +1,6 @@
-# Pokusy 112 až 125 · Noční hledání, jak zlepšit bota na Krakenu
+# Pokusy 112 až 130 · Noční hledání, jak zlepšit bota na Krakenu
 
-Noc na 23. prosince 2026 · plány zapsané předem v [PLAN112.md](PLAN112.md) až [PLAN125.md](PLAN125.md)
+Noc na 23. prosince 2026 · plány zapsané předem v [PLAN112.md](PLAN112.md) až [PLAN130.md](PLAN130.md)
 
 Každý pokus měl pravidla i podmínky uložené dřív, než se spočítal první výnos. Roky 2025 a 2026 se otevíraly jen u toho, co prošlo vývojem.
 
@@ -28,7 +28,22 @@ Kraken zveřejňuje historii nejlepších cen v knize pokynů. Dosavadní výpo�
 | 119 | Krátká pozice po uvedení na Upbitu | 36 událostí, plán žádal 40 | nespočítáno |
 | 120 | Vybírat mince podle rozpětí místo obratu | 71 mincí místo 45, −5,0 % ročně | neprošel |
 | 121 | Zajištění přes BTC a ETH | −1,1 % ročně, větší propad | neprošel |
+| 123 | Krátká pozice v nových mincích na Krakenu | vývoj +2,5 % ročně, roky 2025 a 2026 jen +0,4 % a bota by nezlepšila | neprošel potvrzením |
 | 124 | Krátká pozice po otevření kontraktu na Krakenu u starší mince | −1,4 % ročně | neprošel |
+| 125 | Rostoucí cena půjčení mince na OKX | +0,3 % ročně, náhoda 41 % | neprošel |
+| 127 | Nahradit chybějící mince podobnými | −0,1 % ročně | neprošel |
+| 130 | Levné mince obchodovat rychleji, drahé pomaleji | vývoj +0,5 % ročně, roky 2025 a 2026 −0,3 % | neprošel potvrzením |
+
+## Co prošlo: vyrovnané zaokrouhlování (pokus 128)
+
+Účet se 100 USD drží pozice za 1 až 7 USD a nejmenší kus některých mincí stojí i několik dolarů. Bot dosud každou změnu zaokrouhlil dolů. Teď zaokrouhlí celé portfolio najednou tak, aby se chyby mincí navzájem vyrovnaly.
+
+| Účet 100 USD, duben 2022 až listopad 2026 | Odchylka od ideálu, ročně | Nechtěná sázka na trh | Hrubá expozice (ideál 0,93) | Náklady ročně |
+|---|---:|---:|---:|---:|
+| Dosud | 5,0 % | 3,7 % účtu | 0,86 | 3,2 % |
+| **Vyrovnané** | **3,3 %** | **0,8 % účtu** | **0,90** | 3,6 % |
+
+Je to menší riziko, ne vyšší zisk. U účtu od 1 000 USD už rozdíl prakticky zmizí. Používají ho účty 97EU100 a 97EU100C v cloudu i bot v počítači. Modul skutečných pokynů `obchod.py` zatím zaokrouhluje po staru, upraví se před případným odemčením.
 
 ## Co stojí za zapamatování
 

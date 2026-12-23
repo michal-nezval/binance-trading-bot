@@ -411,6 +411,8 @@ class BotTest(unittest.TestCase):
         gross = sum(abs(q) * s["marks"][a] for a, q in s["units"].items())
         self.assertEqual(s["capital"], 100.0)
         self.assertTrue(20 < gross <= 101, gross)           # velikost pozic podle malého kapitálu
+        count = np.array([q / .01 for q in s["units"].values()])
+        np.testing.assert_allclose(count, np.round(count), atol=1e-6)                # celé kusy
         trades = b.pd.read_csv(Path(self.box.name) / "small" / "trades.csv")
         self.assertGreaterEqual(trades.value.min(), .099)   # hranice 0,1 % účtu, ne 10 USDT
         self.assertIn("Výsledek od začátku | -0,", (Path(self.box.name) / "small-report" / "stav.md").read_text(encoding="utf-8"))
