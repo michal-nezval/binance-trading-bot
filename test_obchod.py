@@ -198,6 +198,26 @@ class TraderTest(unittest.TestCase):
         self.run_day(weights)                                                       # podruhé už není co měnit
         self.assertEqual(len(self.fake.orders), 3)
 
+    def test_balanced_whole_lots(self):
+        weights = {"PF_ADAUSD": .1024, "PF_SOLUSD": -.0957, "PF_XBTUSD": .0615}     # 20,48 ADA, 1,595 SOL a 15,375 desetitisícin BTC
+        risk = {"PF_ADAUSD": [.9, 1.2, 1e-5], "PF_SOLUSD": [.8, 1.1, 1e-5], "PF_XBTUSD": [.5, 1.0, 1e-5]}
+        decision = dict(day=f"{self.now:%Y-%m-%d} 00:00", weights=weights, risk=risk | {"PF_ZRUSENAUSD": [1.0, 1.0, .001]})
+        (self.box / "bot" / "decisions" / f"{self.now:%Y-%m-%d}.json").write_text(json.dumps(decision))
+        self.assertEqual(o.risks(self.box / "bot", self.now), risk)
+        goal = o.whole(weights, 100.0, {}, MARKET, LISTED, risk)
+        self.assertEqual({s: round(v / LISTED[s]["lot"], 6) for s, v in goal.items()}, {"PF_ADAUSD": 20, "PF_SOLUSD": -16, "PF_XBTUSD": 2})
+        self.fake.part = .5                                                         # částečné plnění se dokončuje ke stejným kusům
+        self.run_day()
+        self.fake.part = 1.0
+        self.run_day()
+        held = self.held()
+        self.assertEqual({s: round(v / LISTED[s]["lot"], 6) for s, v in held.items()}, {"PF_ADAUSD": 20, "PF_SOLUSD": -16, "PF_XBTUSD": 2})
+        count = len(self.fake.orders)
+        self.run_day()
+        self.assertEqual(len(self.fake.orders), count)
+        self.run_day({}, 1)                                                         # bez cílů se zavře všechno
+        self.assertEqual(self.held(), {})
+
     def test_flip_closes_first_and_drops_missing_coin(self):
         self.run_day(self.TWO)
         self.assertEqual(self.run_day({"PF_ADAUSD": -.05}, 1), {"PF_ADAUSD": -9.0})     # po nákladech je účet těsně pod 100, zaokrouhluje se dolů
@@ -727,6 +747,14 @@ class PlanTest(unittest.TestCase):
     def test_flip_keeps_every_lot(self):
         a = self.plan({"PF_SOLUSD": -.0121}, {"PF_SOLUSD": .07})
         self.assertEqual([(x["size"], x["reduce"]) for x in a], [("0.07", True), ("0.02", False)])
+
+    def test_whole_lots_keep_the_order_limit(self):
+        listed = LISTED | {"PF_SOLUSD": dict(lot=.4, tick=.01)}                     # jeden kus za 24 USD je nad mezí 16 USD
+        units = o.whole({"PF_SOLUSD": .15, "PF_ADAUSD": -.15}, 100.0, {}, MARKET, listed, {"PF_SOLUSD": [1.0, 1.0, .001]})
+        self.assertEqual((units["PF_SOLUSD"], units["PF_ADAUSD"]), (0.0, -30.0))
+        self.assertEqual(o.whole({"PF_SOLUSD": .15}, 100.0, {}, MARKET, LISTED, {}), {})                # staré rozhodnutí bez údajů o riziku
+        a = o.plan({"PF_SOLUSD": .003}, 100.0, {"PF_SOLUSD": .3}, MARKET, LISTED, "t", units={"PF_SOLUSD": .1})
+        self.assertEqual((a[0]["size"], a[0]["side"]), ("0.2", "sell"))             # rozdíl desetin nesmí ztratit kus
 
     def test_closing_has_no_upper_limit(self):
         self.assertEqual(self.plan({}, {"PF_SOLUSD": -5.0}, 10.0)[0]["size"], "5")

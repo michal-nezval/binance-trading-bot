@@ -51,7 +51,7 @@ Kraken zveřejňuje historii nejlepších cen v knize pokynů. Dosavadní výpo�
 | Dosud | 5,0 % | 3,7 % účtu | 0,86 | 3,2 % |
 | **Vyrovnané** | **3,3 %** | **0,8 % účtu** | **0,90** | 3,6 % |
 
-Je to menší riziko, ne vyšší zisk. U účtu od 1 000 USD už rozdíl prakticky zmizí. Používají ho účty 97EU100 a 97EU100C v cloudu i bot v počítači. Modul skutečných pokynů `obchod.py` zatím zaokrouhluje po staru, upraví se před případným odemčením.
+Je to menší riziko, ne vyšší zisk. U účtu od 1 000 USD už rozdíl prakticky zmizí. Používají ho účty 97EU100 a 97EU100C v cloudu i bot v počítači. Stejně zaokrouhluje i zamčený modul skutečných pokynů `obchod.py`, údaje o riziku bere ze zapsaného denního rozhodnutí.
 
 ## Co stojí za zapamatování
 

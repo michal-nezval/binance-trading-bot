@@ -60,7 +60,7 @@ Kraken svou veřejnou zkušební síť [v červenci 2026 zrušil](https://suppor
 .\.venv94\Scripts\python.exe obchod.py --nanecisto
 ```
 
-Vypíše pokyny, které by dnes odešly. Klíč k tomu není potřeba.
+Vypíše pokyny, které by dnes odešly. Klíč k tomu není potřeba. Na celé kusy zaokrouhluje stejně jako virtuální bot, jakmile bot po aktualizaci udělá první denní rozhodnutí. S prázdným účtem se výpis může o kus lišit, protože virtuální bot už pozice drží a zbytečně je nemění.
 
 ### Pojistky
 

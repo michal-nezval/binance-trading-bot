@@ -413,6 +413,15 @@ class BotTest(unittest.TestCase):
         self.assertTrue(20 < gross <= 101, gross)           # velikost pozic podle malého kapitálu
         count = np.array([q / .01 for q in s["units"].values()])
         np.testing.assert_allclose(count, np.round(count), atol=1e-6)                # celé kusy
+        import obchod
+        x = json.loads(next((Path(self.box.name) / "small" / "decisions").glob("*.json")).read_text(encoding="utf-8"))
+        self.assertEqual(set(x["risk"]), set(x["weights"]))
+        names = {a: "PF_" + a for a in x["weights"]}        # program pro pokyny dojde ze zapsaného rozhodnutí ke stejným kusům
+        units = obchod.whole(obchod.translate(x["weights"], names), 100.0, {}, {names[a]: (v, True) for a, v in api.marks().items() if a in names},
+                             {k: dict(lot=.01, tick=.01) for k in names.values()}, {names[a]: r for a, r in x["risk"].items()})
+        for a in x["weights"]:
+            if units[names[a]] and abs(units[names[a]]) * api.marks()[a] > .11:
+                self.assertAlmostEqual(units[names[a]], s["units"].get(a, 0.0), 6, a)
         trades = b.pd.read_csv(Path(self.box.name) / "small" / "trades.csv")
         self.assertGreaterEqual(trades.value.min(), .099)   # hranice 0,1 % účtu, ne 10 USDT
         self.assertIn("Výsledek od začátku | -0,", (Path(self.box.name) / "small-report" / "stav.md").read_text(encoding="utf-8"))

@@ -409,29 +409,34 @@ class Bot:
         w = w * self.scale
         goal = {a: float(v) for a, v in zip(p.symbols, w) if abs(v) > 1e-9}
         # Záznam rozhodnutí vzniká před plněním, aby se nedal zpětně upravit podle výsledku.
+        risk = self.risk(p, sorted(set(goal) | set(self.s["units"]))) if self.version in SMALL else {}
         text = json.dumps(dict(time=now, day=stamp(day), model=self.meta["quarter"], delay_minutes=round((now - day) / 60000, 1),
-                               weights={a: round(v, 6) for a, v in goal.items()}) | (dict(coinbase=int(np.isfinite(extra[0][-1]).sum())) if extra else {}), sort_keys=True)
+                               weights={a: round(v, 6) for a, v in goal.items()}) | (dict(coinbase=int(np.isfinite(extra[0][-1]).sum())) if extra else {}) | (dict(risk=risk) if risk else {}), sort_keys=True)
         folder = self.data / "decisions"
         folder.mkdir(exist_ok=True)
         (folder / f"{stamp(day)[:10]}.json").write_text(text, encoding="utf-8")
         if self.version in SMALL:
-            goal = self.whole(goal, contracts, marks, p)
+            goal = self.whole(goal, contracts, marks, risk)
         self.rebalance(now, goal, "denní obměna", contracts, marks)
         self.s["last_day"] = day
 
-    def whole(self, goal, contracts, marks, p):
+    def risk(self, p, names):
+        """{kontrakt: [roční kolísání, citlivost na trh, náklady obchodu]} pro zaokrouhlení, zde i v obchod.py."""
+        import neutral94 as v
+        sigma, beta = p.sigma()[-1], v.betas(p.close, p.universe(60, self.plan["age"], self.plan["floor"]))[-1]
+        half, col = getattr(self.api, "half", lambda a: .0005), {a: j for j, a in enumerate(p.symbols)}
+        return {a: [round(float(x), 6) for x in (np.clip(np.nan_to_num(sigma[col[a]], nan=1.0), .3, 3), beta[col[a]], FEE + half(a))] for a in names if a in col}
+
+    def whole(self, goal, contracts, marks, risk):
         """Malý účet: cílové váhy převedené na celé kusy tak, aby se chyby zaokrouhlení vyrovnaly (pokus 128)."""
         import kusy128
-        import neutral94 as v
-        s, col = self.s, {a: j for j, a in enumerate(p.symbols)}
+        s = self.s
         price = {a: marks.get(a) or s["marks"].get(a) for a in set(goal) | set(s["units"])}
-        names = sorted(a for a, m in price.items() if m and a in contracts and a in col)
-        sigma, beta = p.sigma()[-1], v.betas(p.close, p.universe(60, self.plan["age"], self.plan["floor"]))[-1]
+        names = sorted(a for a, m in price.items() if m and a in contracts and a in risk)
         of = lambda f: np.array([f(a) for a in names], float)
         mark, lot = of(lambda a: price[a]), of(lambda a: contracts[a]["step"])
-        cost = of(lambda a: FEE + getattr(self.api, "half", lambda a: .0005)(a))
         units = kusy128.balance(of(lambda a: goal.get(a, 0.0)) * s["equity"] / mark, of(lambda a: s["units"].get(a, 0.0)), mark, lot,
-                                np.clip(np.nan_to_num(of(lambda a: sigma[col[a]]), nan=1.0), .3, 3), of(lambda a: beta[col[a]]), cost, s["equity"])
+                                *(of(lambda a: risk[a][k]) for k in range(3)), s["equity"])
         return {a: float(q * m / s["equity"]) for a, q, m in zip(names, units, mark)} | {a: w for a, w in goal.items() if a not in names}
 
     def rebalance(self, now, goal, why, contracts=None, marks=None, only=None):

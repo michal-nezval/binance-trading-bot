@@ -193,8 +193,23 @@ class Exchange:
 
 
 # Plán ---------------------------------------------------------------------------------------------------------------
-def plan(weights, base, held, market, listed, tag, collar=COLLAR):
-    """Pokyny, které převedou držené pozice na cílové váhy. Nejdřív zmenšení pozic, potom zvětšení."""
+def whole(weights, base, held, market, listed, risk):
+    """Cílové počty mincí v celých kusech, u kterých se chyby zaokrouhlení vyrovnávají (pokus 128). Bez údajů o riziku {} a zaokrouhluje se dolů."""
+    names = sorted(s for s in set(weights) | set(held) if s in listed and market.get(s, (0,))[0] > 0)
+    if not risk or not names or not any(weights.values()):
+        return {}
+    import numpy as np
+    import kusy128
+    of = lambda f: np.array([f(s) for s in names], float)
+    price, lot = of(lambda s: market[s][0]), of(lambda s: listed[s]["lot"])
+    want = of(lambda s: weights.get(s, 0.0)) * base / price
+    x = kusy128.balance(want, of(lambda s: held.get(s, 0.0)), price, lot, *(of(lambda s: risk.get(s, (1.0, 1.0, .001))[k]) for k in range(3)), base)
+    x = np.where(np.abs(x) * price > SINGLE * base, np.trunc(want / lot) * lot, x)      # jeden drahý kus nesmí přes mez zablokovat celý plán
+    return dict(zip(names, map(float, x)))
+
+
+def plan(weights, base, held, market, listed, tag, collar=COLLAR, units=()):
+    """Pokyny, které převedou držené pozice na cílové váhy, případně na celé kusy `units`. Nejdřív zmenšení pozic, potom zvětšení."""
     gross = sum(map(abs, weights.values()))
     if gross > GROSS:
         raise Refused(f"Cílová expozice {gross:.2f} je nad povolenou mezí {GROSS}")
@@ -204,10 +219,10 @@ def plan(weights, base, held, market, listed, tag, collar=COLLAR):
         if s not in listed or not active or price <= 0:
             continue                                                                    # pozastavený kontrakt počká, zrušený vypořádá burza
         lot, tick = listed[s]["lot"], listed[s]["tick"]
-        want = weights.get(s, 0.0) * base / price
+        want = units[s] if s in units else weights.get(s, 0.0) * base / price
         change = want - have
         closing = want == 0
-        size = number(abs(have)) if closing else number(abs(change), lot)
+        size = number(abs(have)) if closing else number(round(abs(change) / lot) * Decimal(repr(lot))) if s in units else number(abs(change), lot)
         if size <= 0 or not closing and float(size) * price < BAND * base:
             continue
         side, buy, all_ = ("buy", True, number(abs(have))) if change > 0 else ("sell", False, number(abs(have)))
@@ -235,6 +250,16 @@ def translate(weights, names):
             raise Refused(f"Dva kontrakty míří na {names[s]}")
         out[names[s]] = float(w)
     return out
+
+
+def risks(folder, now):
+    """Kolísání, citlivost na trh a náklady jednotlivých mincí z dnešního rozhodnutí. Starší rozhodnutí je nemají."""
+    folder = Path(folder)
+    try:
+        x, names = (json.loads((folder / f).read_text(encoding="utf-8")) for f in (f"decisions/{now:%Y-%m-%d}.json", "kontrakty.json"))
+        return {names[s]: [float(v) for v in r] for s, r in x.get("risk", {}).items() if s in names and len(r) == 3}
+    except (OSError, ValueError, TypeError):
+        return {}
 
 
 def wanted(folder, now, memory=None):
@@ -556,9 +581,10 @@ class Trader:
         """Dovede účet k cílovým vahám. Každé kolo vychází z čerstvých cen a skutečných pozic. `only` = jen zmenšovat."""
         self.listed = self.listed or self.x.instruments()
         refused, filled, sent = None, 0, 0
+        units = whole(weights, v.base, v.own, v.market, self.listed, risks(self.bot, now) if weights else {})     # jednou, další kola jen dokončují
         for k in range(len(COLLARS) + 1):
             self.s["tries"] += 1
-            orders = plan(weights, v.base, v.own, v.market, self.listed, f"{TAG}{now:%y%m%d%H%M}-{self.s['tries']}", COLLAR if weights else COLLARS[min(k, len(COLLARS) - 1)])
+            orders = plan(weights, v.base, v.own, v.market, self.listed, f"{TAG}{now:%y%m%d%H%M}-{self.s['tries']}", COLLAR if weights else COLLARS[min(k, len(COLLARS) - 1)], units)
             orders = [o for o in orders if o["reduce"] or not only and self.s["bad"].get(o["symbol"], 0) < TRIES]
             unclear = {q["symbol"] for q in self.s["open"].values()} & set(self.s["other"])   # neví se, kolik z pozice je bota
             orders = [o for o in orders if o["symbol"] not in unclear]
@@ -664,7 +690,9 @@ def dry(trader, now):
     weights, why = ({}, "ochrana před ztrátou") if halted else wanted(trader.bot, now, trader.s)
     if weights is None:
         return v, [], notes + [f"Nic by se neposlalo: {why}."]
-    return v, plan(weights, v.base, v.own, v.market, x.instruments(), f"{TAG}{now:%y%m%d%H%M}-0"), notes + ([] if weights else [f"Vše by se zavřelo: {why}."])
+    listed = x.instruments()
+    units = whole(weights, v.base, v.own, v.market, listed, risks(trader.bot, now) if weights else {})
+    return v, plan(weights, v.base, v.own, v.market, listed, f"{TAG}{now:%y%m%d%H%M}-0", units=units), notes + ([] if weights else [f"Vše by se zavřelo: {why}."])
 
 
 def main():
