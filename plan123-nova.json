@@ -1,0 +1,10 @@
+{
+  "zmrazeno": "2026-12-23 v 0:17 UTC, pred vypoctem let 2025 a 2026",
+  "pravidlo": "PLAN123.md beze zmeny, kod nove.py z pokusu",
+  "vyvoj_opraveny": {"rocne": 0.025, "rozpeti_x1_5": 0.024, "roky": [0.022, 0.008, 0.039], "obchodu": 45, "ziskovych": 0.64, "bez_peti_nejlepsich_po_nakladech": 0.011, "nahoda": 0.079, "t": 1.28},
+  "chyba": "puvodni soucet obchodu zahrnul i leden a unor 2025 u ctyr pozic otevrenych na konci roku 2024 (KAIA, MOVE, ORCA, PENGU), tedy cast uzavreneho obdobi; denni ucet tim dotceny nebyl",
+  "oponent": "nevyvratil, ale ceka jen 0 az 0,5 % rocne, protoze novych minci ubylo; se 100 USD nepujde otevrit asi osm obchodu ze 45",
+  "potvrzeni": "jen obchody otevrene od 1. 1. 2025 do 28. 11. 2026, jednou",
+  "podminka": "slozka po nakladech v zisku pri obou rozpetich a slozeni s 97EU100C nezhorsi vynos pri stejnem kolisani",
+  "dusledek": "splneno: slozka se prida do virtualniho uctu v cloudu jako 97EU100N. Do bota v pocitaci az podle vysledku na novych datech."
+}
