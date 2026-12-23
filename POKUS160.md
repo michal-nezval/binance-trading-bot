@@ -28,3 +28,11 @@ Plán žádal aspoň 6 % ročně, 9 kladných týdnů z 11 a propad do 2 %.
 Od 23. prosince 2026 běží v cloudu účet 160 se 100 virtuálními dolary (`rozdil160.py`). Dvakrát denně doplní ukončené dny podle skutečných sazeb a cen obou burz. Výsledek je ve větvi `ucet94` v souboru `160/stav.md`. Nezávislý přepočet tímto programem od 5. října dal +1,7 %, výzkumný výpočet +1,4 % včetně závěrečného výstupu.
 
 Rozdíl cen mezi burzami kolísá denně asi o 58 bodů u jedné mince, v pětici se z velké části vyruší.
+
+## Pokus 162: totéž na jedné burze (spot proti X-Perp na OKX)
+
+**Neprošel.** Plán je v [PLAN162.md](PLAN162.md). BTC, ETH a SOL koupené na spotu OKX a prodané nakrátko jako X-Perp vynesly od 5. října do 22. prosince 2026 čistě 0,79 % kapitálu, v ročním přepočtu 3,6 %. Kladných bylo 8 z 11 týdnů. Plán žádal aspoň 5 % a 9 týdnů.
+
+- Stablecoin v Auto Earn dává bez práce 4,25 až 4,5 %, inkaso u velkých mincí tedy nemá smysl.
+- Sazba velkých mincí na OKX není stálá: u BTC se po týdnech pohybovala od −13 do +17 % ročně.
+- Rozdíl z pokusu 160 tedy nevzniká na OKX samotné. Vzniká hlavně tím, že Kraken u středně velkých mincí platí držitelům dlouhých pozic.
