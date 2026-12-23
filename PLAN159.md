@@ -32,3 +32,7 @@ Ceny jsou pro obě varianty stejné, liší se jen financování a náklady. Fin
 - Nová pozice se otevře rovnou na burze, kam podle pravidla patří. Na Krakenu začíná jen tehdy, když je R uvnitř pásma.
 - Výzkumná tabulka s portfolii končí 28. listopadu 2026. Rozhodné období je proto 1. září až 28. listopadu a kladné musí být všechny tři měsíce.
 - Stěhování vynucené tím, že mince na jedné burze přestane být k dispozici, se účtuje stejně v obou variantách.
+
+## Omezení dat, zapsáno v 15:17 UTC, stále před prvním výsledkem
+
+OKX vydává historii sazeb jen za poslední tři měsíce, tedy od 22. září 2026. Vývojové období proto odpadá. Pravidlo potřebuje 14 dní sazeb předem, rozhodné období je tak **6. října až 28. listopadu 2026**, necelých osm týdnů. Kladný musí být říjen i listopad. Je to krátké období, výsledek proto může vést jen k dalšímu virtuálnímu účtu, který rozdíl změří naživo.
