@@ -79,7 +79,7 @@ Souběžná řada studií až po číslo 164 obchoduje odrazy po prudkých propa
 
 ### Co bylo dál
 
-Pokusy 95 až 110 zkusily přes 120 variant: nové údaje, data z jiných burz, příspěvky Trumpa a Muska, neuronové sítě, levnější provedení, jiné učení, jiné portfolio, častější obchodování a devět samostatných zdrojů zisku. Verzi 94 prokazatelně nepřekonala žádná. Vyzyvatelé 97 a 99 mají vlastní virtuální účty. Podrobnosti jsou v [POKUS95.md](POKUS95.md), [POKUS99.md](POKUS99.md), [POKUS108.md](POKUS108.md), [POKUS109.md](POKUS109.md) a [POKUS110.md](POKUS110.md). Cestu ke skutečným penězům v EU popisují [POKUS102.md](POKUS102.md), [POKUS104.md](POKUS104.md) a [PLAN105.md](PLAN105.md).
+Pokusy 95 až 110 zkusily přes 120 variant: nové údaje, data z jiných burz, příspěvky Trumpa a Muska, neuronové sítě, levnější provedení, jiné učení, jiné portfolio, častější obchodování a devět samostatných zdrojů zisku. Verzi 94 prokazatelně nepřekonala žádná. Vyzyvatelé 97 a 99 mají vlastní virtuální účty. Podrobnosti jsou v [POKUS95.md](POKUS95.md), [POKUS99.md](POKUS99.md), [POKUS108.md](POKUS108.md), [POKUS109.md](POKUS109.md) a [POKUS110.md](POKUS110.md). Ani dalších 36 pokusů, 111 až 146, nenašlo vyšší zisk. Nejlepší kandidát z vývoje na letech 2025 a 2026 dokonce prodělal proti dnešní verzi ([POKUS111.md](POKUS111.md), [POKUS112.md](POKUS112.md), [POKUS137.md](POKUS137.md), [POKUS138.md](POKUS138.md) a [POKUS146.md](POKUS146.md)). Cestu ke skutečným penězům v EU popisují [POKUS102.md](POKUS102.md), [POKUS104.md](POKUS104.md) a [PLAN105.md](PLAN105.md).
 
 ### Vyšší výnos za vyšší riziko
 
