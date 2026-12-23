@@ -39,6 +39,7 @@ Kraken zveřejňuje historii nejlepších cen v knize pokynů. Dosavadní výpo�
 | 131 | Proti davu na Krakenu (poměr nakoupených a prodaných účtů) | +2,2 % ročně, náhoda 33 %, druhá varianta −1,2 % | neprošel |
 | 132 | Osm vlastností z literatury, průměr pěti, které předpovídají | přesnost výborná, peníze ne: Binance +0,7 % ročně, náhoda 29 %, Kraken +0,3 % | neprošel |
 | 133 | Těch pět vlastností přímo do modelu | přesnost z 0,065 na 0,071, Binance +0,1 %, Kraken +0,6 až +1,0 %, náhoda 19 až 33 % | neprošel |
+| 134 | Učit model přímo výnos místo pořadí | Binance −4,5 % ročně, Kraken −0,6 až +0,8 % | neprošel |
 
 ## Co prošlo: vyrovnané zaokrouhlování (pokus 128)
 
@@ -58,6 +59,8 @@ Je to menší riziko, ne vyšší zisk. U účtu od 1 000 USD už rozdíl prakti
 - **Prázdná kniha je větší riziko než rozpětí.** V prosinci 2025 několik dní chyběla v knize XPL jedna strana a účet by na tom ztratil 1,4 %. Bot proto od 23. prosince 2026 do knihy s rozpětím nad 2 % neobchoduje a pokyn zkouší znovu.
 - **Kraken kontrakty ruší.** V roce 2026 jich zrušil asi 165. Bot teď pozici zavře tři dny před ohlášeným koncem.
 - Půlnoc zůstává dobrou dobou obchodování.
+- **Přesnější pořadí mincí znovu nepřineslo peníze.** Pět nových vlastností zlepšilo předpověď ve všech čtyřech letech, zlepšil se ale hlavně medián, ne průměr. Učit model přímo velikost výnosu je ještě horší, velké pohyby jsou příliš náhodné. Totéž ukázaly neuronové sítě v [pokusu 108](POKUS108.md): hranicí jsou denní cenová data, ne model.
+- **Vztah ceny a objemu** sám přidal na Binance 3,6 % ročně ve všech čtyřech letech, na Krakenu ale nic. Podle plánu tím neprošel, protože cílem je bot pro Kraken.
 - **Limitní pokyn nešetří.** Vyplní se 91 % pokynů, ale hlavně tehdy, když jde cena proti nim. Nevyplněné se pak musí dokoupit dráž. Živá část má jen čtyři začátky z jedné noci, zamítnutí proto stojí hlavně na šedesáti nocích historie.
 - **Stromy jsou citlivé na zaokrouhlení.** Pouhé přidání sloupců do tabulky změnilo naučený model tak, že se výsledek pohnul o 0,3 % ročně. Rozdíly několika desetin procenta mezi verzemi proto nic neznamenají.
 - **V roce 2026 prodělaly na Krakenu hlavně náklady.** Bez násobku pozic: ceny −1,3 %, financování +2,3 %, náklady −3,6 %. Ceny na Krakenu se přitom od Binance neliší.

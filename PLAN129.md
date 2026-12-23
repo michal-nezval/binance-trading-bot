@@ -20,3 +20,12 @@ Srovnání: tržní pokyn hned na začátku. Úspora se měří v bazických bod
 Dnešní noční nahrávání Krakenu a Binance, všechny mince z výběru účtu 97EU, začátek každých 15 minut, nákup i prodej. Vývoj do 3:00 UTC, potvrzení 3:00 až 7:00 UTC jednou. Mince, u kterých je krok ceny na Binance větší než 10 bazických bodů, se nezapočítají.
 
 Postoupí při průměrné úspoře aspoň 1,5 bodu, kladné u nákupů i prodejů zvlášť a aspoň ve dvou třetinách začátků. Jedna noc je málo, další krok by proto byl jen souběžné měření v živém botovi.
+
+## Oprava plánu ve 2:39 UTC, před jakýmkoli výpočtem
+
+Stroj se kolem 1:07 UTC sám restartoval. Ceny z Binance proto chybí od 1:03:44 do 2:10 UTC a knihy Krakenu od 1:02:51 do 1:07:52. Žádný začátek před třetí hodinou tak nemá celou hodinu dat. Nové rozdělení:
+
+- **Vývoj:** začátky 2:30 až 3:30 UTC, tedy data do 4:30 UTC.
+- **Potvrzení:** začátky 4:30 až 6:00 UTC, data do 7:00 UTC, jednou.
+
+Čekání 180 minut se kvůli krátkému záznamu nehodnotí. Pravidlo, práh i podmínky zůstávají. Začátků je jen pět a sedm a jejich hodinová okna se překrývají, výsledek je proto jen orientační.
