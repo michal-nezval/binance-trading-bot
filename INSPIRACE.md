@@ -23,7 +23,7 @@ Velká studie všech obchodů na burze Hyperliquid (březen 2025 až červen 202
 
 ## Co si z toho vzít pro našeho bota
 
-1. **Každý den porovnat bota s přehráním téhož dne.** [Dokumentace Freqtrade](https://raw.githubusercontent.com/freqtrade/freqtrade/stable/docs/backtesting.md) výslovně píše, že zpětný výpočet zkoušku nanečisto nenahradí. Ověřeno. Zatím to neděláme.
+1. **Každý den porovnat bota s přehráním téhož dne.** [Dokumentace Freqtrade](https://raw.githubusercontent.com/freqtrade/freqtrade/stable/docs/backtesting.md) výslovně píše, že zpětný výpočet zkoušku nanečisto nenahradí. Ověřeno. Od 23. prosince to boti v počítači dělají sami (`kontrola.py`).
 2. **Propad počítat i s otevřenými pozicemi.** Děláme, přehrání jde po hodinách.
 3. **Hlídat, jestli financování ještě vydělává.** Podle [otevřené studie](https://github.com/OctopusTakopi/funding-rate-alpha) portfolio jen podle sazeb v posledních letech ztrácelo. Ověřeno. Našemu botovi financování v roce 2026 přineslo +6,8 % a ceny +2,0 %, před náklady.
 4. **Méně obchodovat je jistější než chytřeji obchodovat.** Úspora nákladů je jistá, předpověď ne.
@@ -35,7 +35,7 @@ Velká studie všech obchodů na burze Hyperliquid (březen 2025 až červen 202
 |---|---:|---|---|
 | Denní kontrola bota proti přehrání | užitečná odpověď téměř jistá | 14 dní na pozadí | nový zisk ne, odhalí chyby a skutečné náklady |
 | Kdo na Krakenu platí tvůrcům trhu | 7 až 10 % | 2 až 3 dny | při úspěchu malý zisk, jinak definitivní konec tématu |
-| Hlídač oznámení o rušení mincí a o útocích | 40 % | 2 až 3 dny | 0 až 0,5 % ročně a méně velmi špatných dní |
+| Hlídač oznámení o rušení mincí a o útocích | 40 % | 2 až 3 dny | **zamítnuto téhož dne:** bot takové mince skoro nedrží ([pokus 149](POKUS149.md)) |
 | Dvě knihy na OKX Europe (euro a USDC) | 10 % | 8 dní | nejvýš asi 0,25 až 3,70 EUR denně |
 
 U rušení mincí na Binance podle [jedné zkoušky](https://github.com/allengchour-glitch/aban-news-landing/pull/2638) klesla cena během minuty o 4 % a během půl hodiny o 17 %. Prodej nakrátko přesto neprošel, protože některé mince vyletěly na několikanásobek. Ověřeno, jde ale o zpětný výpočet jednoho autora.
