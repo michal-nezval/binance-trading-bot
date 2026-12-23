@@ -43,3 +43,19 @@ Signál neumí mince ani seřadit: přesnost předpovědi na den, tři i sedm dn
 - **Proč neprošel:** zisk stojí na třech mincích, náhoda je 20 % místo nejvýš 15 % a rozdíl těsně pod hranicí 1,5 %. Oba roky vyšly kladně, rok 2025 ale prakticky nulově.
 - Na Krakenu signál ve vývoji ztrácel (−1,7 % ročně), tam by nepomohl.
 - Stejnou mezeru v poplatcích měl i směr F [pokusu 109](POKUS109.md), růst používání. Jeho výsledek +1,9 % proto platí jen pro poplatky aplikací.
+
+## Pokus 141: neshoda modelů jako varování
+
+**Neprošel vývojem, chybělo málo.** Podmínky jsou v [PLAN141.md](PLAN141.md). Třicet modelů se učilo každý na jiné polovině údajů. Mince, na kterých se neshodly, dostaly nižší skóre.
+
+| Rozdíl proti základu při stejném kolísání, ročně | Celkem | Po letech | Náhoda |
+|---|---:|---|---:|
+| Binance 2021 až 2024 | +1,4 % | +2,4 / +1,2 / +0,8 / +1,3 % | 13 % |
+| Binance, horší náklady | +1,1 % | +2,1 / +0,9 / +0,4 / +0,9 % | 19 % |
+| Kontrola: místo neshody jen kolísání mince | +0,7 % | −9,3 / +7,3 / −0,2 / +4,7 % | 36 % |
+| Kraken, duben 2022 až prosinec 2024 | +1,1 % | +2,5 / +0,7 / +0,6 % | 18 % |
+
+- Plán žádal aspoň +1,5 % a náhodu pod 10 %. Nesplnil ani jedno, roky 2025 a 2026 proto zůstaly zavřené.
+- Všechny roky vyšly kladně, zlepšení ale není odlišitelné od náhody. Oponent výsledek potvrdil vlastním přepočtem.
+- Samotné vylosování údajů pro modely pohne výsledkem asi o 0,6 %. Zkoušet jiné losování, dokud některé neprojde, by proto byl podvod na sobě.
+- Modely měly kvůli času 100 stromů místo 150. Signál je na třech ověřených čtvrtletích téměř stejný, shoda pořadí 0,97 až 0,98.
