@@ -19,6 +19,7 @@ Kraken zveřejňuje historii nejlepších cen v knize pokynů. Dosavadní výpo�
 | Pokus | Myšlenka | Výsledek | Závěr |
 |---|---|---|---|
 | 112 | Vybírat mince podle sazeb Krakenu | první pololetí 2026 +9 % ročně jako přísada a +22 % samostatně, druhé pololetí −1,6 % a −10,5 % | neprošel potvrzením |
+| 113 | Limitní pokyny místo tržních | historie −11 bodů na pokyn (po opravě o přísnost metody asi −6), živě −2,7 bodu | neprošel |
 | 114 | Krátká pozice po uvedení na Coinbase | +4,5 % ročně, ale náhoda 20 % | neprošel |
 | 114 | Krátká pozice po zrušení na Coinbase | jen 10 událostí | neprošel |
 | 115 | Stromy se všemi údaji najednou | proti verzi 97 −3,5 % ročně | neprošel |
@@ -32,6 +33,7 @@ Kraken zveřejňuje historii nejlepších cen v knize pokynů. Dosavadní výpo�
 | 123 | Krátká pozice v nových mincích na Krakenu | vývoj +2,5 % ročně, roky 2025 a 2026 jen +0,4 % a bota by nezlepšila | neprošel potvrzením |
 | 124 | Krátká pozice po otevření kontraktu na Krakenu u starší mince | −1,4 % ročně | neprošel |
 | 125 | Rostoucí cena půjčení mince na OKX | +0,3 % ročně, náhoda 41 % | neprošel |
+| 126 | Přeučovat model každý měsíc | Binance +0,7 % ročně, náhoda 24 %, Kraken −0,8 % | neprošel |
 | 127 | Nahradit chybějící mince podobnými | −0,1 % ročně | neprošel |
 | 130 | Levné mince obchodovat rychleji, drahé pomaleji | vývoj +0,5 % ročně, roky 2025 a 2026 −0,3 % | neprošel potvrzením |
 
@@ -53,6 +55,7 @@ Je to menší riziko, ne vyšší zisk. U účtu od 1 000 USD už rozdíl prakti
 - **Prázdná kniha je větší riziko než rozpětí.** V prosinci 2025 několik dní chyběla v knize XPL jedna strana a účet by na tom ztratil 1,4 %. Bot proto od 23. prosince 2026 do knihy s rozpětím nad 2 % neobchoduje a pokyn zkouší znovu.
 - **Kraken kontrakty ruší.** V roce 2026 jich zrušil asi 165. Bot teď pozici zavře tři dny před ohlášeným koncem.
 - Půlnoc zůstává dobrou dobou obchodování.
+- **Limitní pokyn nešetří.** Vyplní se 91 % pokynů, ale hlavně tehdy, když jde cena proti nim. Nevyplněné se pak musí dokoupit dráž. Živá část má jen čtyři začátky z jedné noci, zamítnutí proto stojí hlavně na šedesáti nocích historie.
 - **Stromy jsou citlivé na zaokrouhlení.** Pouhé přidání sloupců do tabulky změnilo naučený model tak, že se výsledek pohnul o 0,3 % ročně. Rozdíly několika desetin procenta mezi verzemi proto nic neznamenají.
 - **V roce 2026 prodělaly na Krakenu hlavně náklady.** Bez násobku pozic: ceny −1,3 %, financování +2,3 %, náklady −3,6 %. Ceny na Krakenu se přitom od Binance neliší.
 
