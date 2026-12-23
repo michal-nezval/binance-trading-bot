@@ -28,3 +28,7 @@ Krátké pozice před uvolněním tokenů ([pokus 137](POKUS137.md)) tu nejsou. 
 ## Do té doby
 
 Na historii se nespouštějí další pokusy s výběrem signálů. Pokračují živé virtuální účty, čtvrtletní učení modelů a opravy chyb.
+
+## Zrušeno 23. prosince 2026
+
+Tři ze čtyř signálů neprošly rychlou zkouškou na letech 2018 až 2020 ([pokus 148](POKUS148.md)). Průměr čtyř signálů tím ztratil smysl a roční zkouška se ruší. Z budoucího období nikdo nic neviděl.
