@@ -19,7 +19,7 @@ Kraken zveřejňuje historii nejlepších cen v knize pokynů. Dosavadní výpo�
 | Pokus | Myšlenka | Výsledek | Závěr |
 |---|---|---|---|
 | 112 | Vybírat mince podle sazeb Krakenu | první pololetí 2026 +9 % ročně jako přísada a +22 % samostatně, druhé pololetí −1,6 % a −10,5 % | neprošel potvrzením |
-| 113 | Limitní pokyny místo tržních | historie −11 bodů na pokyn (po opravě o přísnost metody asi −6), živě −2,7 bodu | neprošel |
+| 113 | Limitní pokyny místo tržních | historie −11 bodů na pokyn (po opravě o přísnost metody asi −6), živě za celou noc +0,5 bodu, plán žádal +2 | neprošel |
 | 114 | Krátká pozice po uvedení na Coinbase | +4,5 % ročně, ale náhoda 20 % | neprošel |
 | 114 | Krátká pozice po zrušení na Coinbase | jen 10 událostí | neprošel |
 | 115 | Stromy se všemi údaji najednou | proti verzi 97 −3,5 % ročně | neprošel |
@@ -63,7 +63,8 @@ Je to menší riziko, ne vyšší zisk. U účtu od 1 000 USD už rozdíl prakti
 - Půlnoc zůstává dobrou dobou obchodování.
 - **Přesnější pořadí mincí znovu nepřineslo peníze.** Pět nových vlastností zlepšilo předpověď ve všech čtyřech letech, zlepšil se ale hlavně medián, ne průměr. Učit model přímo velikost výnosu je ještě horší, velké pohyby jsou příliš náhodné. Totéž ukázaly neuronové sítě v [pokusu 108](POKUS108.md): hranicí jsou denní cenová data, ne model.
 - **Vztah ceny a objemu** sám přidal na Binance 3,6 % ročně ve všech čtyřech letech, na Krakenu ale nic. V letech 2025 a 2026 z toho i na Binance zbyla třetina a od náhody se nedá odlišit ([pokus 135](PLAN135.md)). Žádaných +1,5 % ročně nesplnil, účet proto nedostal.
-- **Limitní pokyn nešetří.** Vyplní se 91 % pokynů, ale hlavně tehdy, když jde cena proti nim. Nevyplněné se pak musí dokoupit dráž. Živá část má jen čtyři začátky z jedné noci, zamítnutí proto stojí hlavně na šedesáti nocích historie.
+- **Limitní pokyn nešetří.** Vyplní se 91 % pokynů, ale hlavně tehdy, když jde cena proti nim. Nevyplněné se pak musí dokoupit dráž. Živá část má devět začátků z jedné noci: úspora +0,5 bodu s chybou 1,7. První čtyři začátky dávaly −2,7, jedna noc tedy kolísá víc, než kolik se dá ušetřit. Zamítnutí stojí hlavně na šedesáti nocích historie.
+- U asi šesti největších mincí (obrat nad 10 milionů USD denně) limitní pokyn prodělečný nebyl: historie −1,0 bodu přísnou metodou, živě +5,5 bodu. Je to pozorování až po výsledku a týká se malé části obchodů. Účtu by přineslo nejvýš desetiny procenta ročně, proto z něj nový pokus není.
 - **Stromy jsou citlivé na zaokrouhlení.** Pouhé přidání sloupců do tabulky změnilo naučený model tak, že se výsledek pohnul o 0,3 % ročně. Rozdíly několika desetin procenta mezi verzemi proto nic neznamenají.
 - **V roce 2026 prodělaly na Krakenu hlavně náklady.** Bez násobku pozic: ceny −1,3 %, financování +2,3 %, náklady −3,6 %. Ceny na Krakenu se přitom od Binance neliší.
 
