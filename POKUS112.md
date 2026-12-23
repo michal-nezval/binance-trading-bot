@@ -1,6 +1,6 @@
-# Pokusy 112 až 131 · Noční hledání, jak zlepšit bota na Krakenu
+# Pokusy 112 až 134 · Noční hledání, jak zlepšit bota na Krakenu
 
-Noc na 23. prosince 2026 · plány zapsané předem v [PLAN112.md](PLAN112.md) až [PLAN131.md](PLAN131.md)
+Noc na 23. prosince 2026 · plány zapsané předem v [PLAN112.md](PLAN112.md) až [PLAN134.md](PLAN134.md)
 
 Každý pokus měl pravidla i podmínky uložené dřív, než se spočítal první výnos. Roky 2025 a 2026 se otevíraly jen u toho, co prošlo vývojem.
 
@@ -37,6 +37,8 @@ Kraken zveřejňuje historii nejlepších cen v knize pokynů. Dosavadní výpo�
 | 127 | Nahradit chybějící mince podobnými | −0,1 % ročně | neprošel |
 | 130 | Levné mince obchodovat rychleji, drahé pomaleji | vývoj +0,5 % ročně, roky 2025 a 2026 −0,3 % | neprošel potvrzením |
 | 131 | Proti davu na Krakenu (poměr nakoupených a prodaných účtů) | +2,2 % ročně, náhoda 33 %, druhá varianta −1,2 % | neprošel |
+| 132 | Osm vlastností z literatury, průměr pěti, které předpovídají | přesnost výborná, peníze ne: Binance +0,7 % ročně, náhoda 29 %, Kraken +0,3 % | neprošel |
+| 133 | Těch pět vlastností přímo do modelu | přesnost z 0,065 na 0,071, Binance +0,1 %, Kraken +0,6 až +1,0 %, náhoda 19 až 33 % | neprošel |
 
 ## Co prošlo: vyrovnané zaokrouhlování (pokus 128)
 
