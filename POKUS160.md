@@ -1,0 +1,26 @@
+# Pokus 160 · Rozdíl financování mezi OKX a Krakenem
+
+23. prosince 2026 · plán zapsaný předem v [PLAN160.md](PLAN160.md) · **podmínky splnil těsně, dostane virtuální účet**
+
+Stejná mince koupená na Krakenu a prodaná nakrátko na OKX X-Perps. Cena se vyruší, zůstává rozdíl financování.
+
+| 5. října až 22. prosince 2026, 79 dní | Podíl kapitálu |
+|---|---:|
+| Inkasované financování | +2,89 % |
+| Kolísání rozdílu cen mezi burzami | +0,10 % |
+| Náklady na vstupy a výstupy | −1,60 % |
+| **Čistý výsledek** | **+1,39 %**, v ročním přepočtu **+6,4 %** |
+| Největší propad | 0,44 % |
+| Kladných celých týdnů | 9 z 11 |
+
+Plán žádal aspoň 6 % ročně, 9 kladných týdnů z 11 a propad do 2 %.
+
+## Co je na tom dobré a co ne
+
+- **Výnos nezávisí na směru trhu.** Denní kolísání účtu bylo 0,1 %, bot 97EU100C kolísá asi pětkrát víc.
+- **Polovinu hrubého výnosu snědly náklady.** Pravidlo každý týden přeskupuje pětici mincí, za 12 týdnů udělalo asi 20 výměn. Hrubě šlo o 13 % ročně.
+- **U největších mincí rozdíl skoro není:** BTC 1 %, ETH 2,4 %, XRP 3 %, SOL 4,4 % ročně. Vynášejí středně velké mince (AVAX, ENA, TAO, ADA, FET), kde Kraken platí držitelům dlouhých pozic.
+- **Je to jen jedenáct týdnů** a pravidlo vzniklo po pohledu na souhrnný rozdíl sazeb za totéž období. Rozdíl může zmizet, jakmile ho začne vybírat víc lidí.
+- **Proti bezpracné alternativě je to málo navíc.** Stablecoin v Auto Earn dává 4,25 až 4,5 % ročně. Tady by šlo o 6,4 % při dvojnásobné páce a s hlídáním zálohy na dvou burzách.
+
+Rozdíl cen mezi burzami kolísá denně asi o 58 bodů u jedné mince, v pětici se z velké části vyruší.
