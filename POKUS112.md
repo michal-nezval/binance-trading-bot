@@ -1,6 +1,6 @@
-# Pokusy 112 až 134 · Noční hledání, jak zlepšit bota na Krakenu
+# Pokusy 112 až 135 · Noční hledání, jak zlepšit bota na Krakenu
 
-Noc na 23. prosince 2026 · plány zapsané předem v [PLAN112.md](PLAN112.md) až [PLAN134.md](PLAN134.md)
+Noc na 23. prosince 2026 · plány zapsané předem v [PLAN112.md](PLAN112.md) až [PLAN135.md](PLAN135.md)
 
 Každý pokus měl pravidla i podmínky uložené dřív, než se spočítal první výnos. Roky 2025 a 2026 se otevíraly jen u toho, co prošlo vývojem.
 
@@ -40,6 +40,7 @@ Kraken zveřejňuje historii nejlepších cen v knize pokynů. Dosavadní výpo�
 | 132 | Osm vlastností z literatury, průměr pěti, které předpovídají | přesnost výborná, peníze ne: Binance +0,7 % ročně, náhoda 29 %, Kraken +0,3 % | neprošel |
 | 133 | Těch pět vlastností přímo do modelu | přesnost z 0,065 na 0,071, Binance +0,1 %, Kraken +0,6 až +1,0 %, náhoda 19 až 33 % | neprošel |
 | 134 | Učit model přímo výnos místo pořadí | Binance −4,5 % ročně, Kraken −0,6 až +0,8 % | neprošel |
+| 135 | Vztah ceny a objemu, jen virtuálně na Binance | vývoj +3,4 % ročně, roky 2025 a 2026 +1,1 % (oba kladné), náhoda 23 % | neprošel potvrzením |
 
 ## Co prošlo: vyrovnané zaokrouhlování (pokus 128)
 
@@ -60,7 +61,7 @@ Je to menší riziko, ne vyšší zisk. U účtu od 1 000 USD už rozdíl prakti
 - **Kraken kontrakty ruší.** V roce 2026 jich zrušil asi 165. Bot teď pozici zavře tři dny před ohlášeným koncem.
 - Půlnoc zůstává dobrou dobou obchodování.
 - **Přesnější pořadí mincí znovu nepřineslo peníze.** Pět nových vlastností zlepšilo předpověď ve všech čtyřech letech, zlepšil se ale hlavně medián, ne průměr. Učit model přímo velikost výnosu je ještě horší, velké pohyby jsou příliš náhodné. Totéž ukázaly neuronové sítě v [pokusu 108](POKUS108.md): hranicí jsou denní cenová data, ne model.
-- **Vztah ceny a objemu** sám přidal na Binance 3,6 % ročně ve všech čtyřech letech, na Krakenu ale nic. Podle plánu tím neprošel, protože cílem je bot pro Kraken.
+- **Vztah ceny a objemu** sám přidal na Binance 3,6 % ročně ve všech čtyřech letech, na Krakenu ale nic. V letech 2025 a 2026 z toho i na Binance zbyla třetina a od náhody se nedá odlišit ([pokus 135](PLAN135.md)). Žádaných +1,5 % ročně nesplnil, účet proto nedostal.
 - **Limitní pokyn nešetří.** Vyplní se 91 % pokynů, ale hlavně tehdy, když jde cena proti nim. Nevyplněné se pak musí dokoupit dráž. Živá část má jen čtyři začátky z jedné noci, zamítnutí proto stojí hlavně na šedesáti nocích historie.
 - **Stromy jsou citlivé na zaokrouhlení.** Pouhé přidání sloupců do tabulky změnilo naučený model tak, že se výsledek pohnul o 0,3 % ročně. Rozdíly několika desetin procenta mezi verzemi proto nic neznamenají.
 - **V roce 2026 prodělaly na Krakenu hlavně náklady.** Bez násobku pozic: ceny −1,3 %, financování +2,3 %, náklady −3,6 %. Ceny na Krakenu se přitom od Binance neliší.
