@@ -1,6 +1,6 @@
 # Plán pokusu 138 · Čekající pokyny v knize Binance
 
-Zapsáno 23. prosince 2026 v 8:40 UTC, před stažením dat i před výpočtem prvního výnosu.
+Zapsáno 23. prosince 2026 v 8:37 UTC, před stažením dat i před výpočtem prvního výnosu.
 
 ## Proč
 
