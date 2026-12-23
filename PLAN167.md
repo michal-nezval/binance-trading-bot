@@ -26,3 +26,13 @@ Stejné jako v pokusu 160, jen se u každé mince vybírá ze všech burz.
 Úspěch znamená další virtuální účet. Neúspěch znamená, že další burzy nepomáhají a tento směr končí.
 
 **Co výpočet nevidí:** se třemi a více burzami musí být záloha na každé z nich a přesuny mezi burzami trvají. Jedenáct týdnů je málo.
+
+## Upřesnění v 17:33 UTC, před výpočtem s novými burzami
+
+Základ jen s Krakenem a OKX už je spočítaný: čistě +4,0 % ročně, 8 z 11 kladných týdnů. Je nižší než v pokusu 160, protože zdejší pravidlo připouští i méně obchodované mince a oba směry. S novými burzami se ještě nic nepočítalo.
+
+- **Poplatky za okamžitý pokyn:** One Trading 20 bodů (veřejný ceník burzy, nejnižší stupeň). Bitstamp 5 bodů: přehledy uvádějí 1,5 až 4 body, původní ceník se nepodařilo otevřít, beru proto raději víc. Gemini 10 bodů.
+- **Prázdné sazby:** Bitstamp vrací před začátkem obchodování samé nuly. Do první nenulové sazby se berou jako chybějící.
+- **Gemini** má dnes rozpětí 6 až 20 bodů a denní obrat nejvýš 64 tisíc USD, podmínkami proto neprojde žádná její mince.
+- Bitstamp má 17 mincí a One Trading 10, všechny velké nebo středně velké.
+- Jestli tyto burzy přijímají drobné klienty z Česka, se nepodařilo ověřit.
