@@ -1,0 +1,22 @@
+Pokus 143, volby zapsané před výpočtem jakéhokoli výnosu (Wed Dec 23 10:49:44 UTC 2026)
+1. Signál = -průměr(ln MVRV) za 7 kalendářních dnů, nejméně 5 dnů s údajem (obvyklé min_periods v nova109). Bez doplňování dírek.
+2. "Aspoň dva dny stará": hodnota dne X je celá známá v řádku X+1, s dvoudenní rezervou platí od řádku X+3 (stejné čtení jako pokus 140, LAG=2).
+3. "Obrat" v očištění = logaritmus 30denního mediánu obratu (lab.p.liquid), stejně jako pokusy 132 a 140, ne růst obratu z nova109.
+4. Očištění = zbytek regrese pořadí signálu na pořadí skóre 97 (koš 100), výnosu za 7 dní, výnosu za 30 dní a obratu, jen mezi mincemi koše 100 s údajem. Stejná funkce jako signal140.clean, navíc výnos za 7 dní.
+5. "Údaj méně než 15 mincí" se počítá v koši 100 z mincí s platným 7denním průměrem. Pak je celý den bez signálu (všechny mince neutrální, zůstává skóre 97).
+6. Koš verze 97 má víc velikostí. Signál se počítá v koši 100 a pořadí se dělá v každém koši zvlášť (open109.mix = lab95.Lab.mix, podíl 0,25).
+7. Přejmenované mince navazují přes burzy109.OTHER a názvy avaxc, shib_eth, lrc_eth, flow_native jako pokus 140. Neplatné hodnoty (nula, záporné) = chybí.
+8. Chybná řada = jiný projekt: tržní hodnota (CapMrktEstUSD, případně CapMrktCurUSD) se nehýbe s cenou Binance (korelace denních změn pod 0,5 při aspoň 20 dnech), nebo je zjevně jiná cena. Taková mince se vyřadí jen na základě dat, bez pohledu na výnosy signálu.
+9. "Bez tří nejlepších mincí": rozdíl po mincích při stejném kolísání, normální náklady, stejně jako m140/vysledek.py. Vypíše se i pro horší náklady.
+10. Náhoda = lab95.compare (blokový výběr), normální náklady. Žádá se pod 5 %.
+11. Kraken: 2022-04-22 až 2024-12-31, účet 97EU100C, skutečné rozpětí (vyber.py, times=1), signál mapovaný z Binance jako v m140.
+
+DODATEK po kontrole dat, před výpočtem prvního výnosu, Wed Dec 23 10:53:49 UTC 2026
+12. Název s podtržítkem se použije, jen když jde o hlavní živý kontrakt mince: AVAX=avaxc, SHIB=shib_eth, MATIC=matic_eth, POL=pol_eth (celá zásoba je na tomto kontraktu, cena sedí). flow_native nemá MVRV.
+13. Vyřazené řady (opuštěný kontrakt nebo vadná řada, poznáno jen z dat):
+    ICX icx_eth, QTUM qtum_eth, VET vet_eth, ZIL zil_eth: staré tokeny na Ethereu po přechodu na vlastní síť, realizovaná hodnota se nehýbe, VET a ZIL mají 1 % skutečné tržní hodnoty.
+    LRC lrc_eth: opuštěný první kontrakt (1395 mil. mincí, 0 až 2 aktivní adresy denně, realizovaná hodnota stojí 61 až 95 % dní). Zadání ho jmenuje, ale řada nepopisuje držitele mince.
+    KNC knc: starý kontrakt, po výměně v dubnu 2021 klesla zásoba z 210 na 12 mil. (8 % až 50 % skutečné hodnoty).
+    GAS gas: realizovaná hodnota skáče mezi dvěma verzemi o 80 až 140 % ze dne na den.
+    EOS, TRX, BNB: Coin Metrics od června 2020 žádné hodnoty nevydává.
+14. NEO zůstává (hodnota se hýbe denně, cena sedí), i když řada nejspíš popisuje jen starou síť. ANT zůstává. DOT končí 3. 6. 2022, XTZ 28. 4. 2022, ANT 7. 11. 2024, potom jsou neutrální.
