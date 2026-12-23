@@ -52,3 +52,13 @@ Je to menší riziko, ne vyšší zisk. U účtu od 1 000 USD už rozdíl prakti
 - **Prázdná kniha je větší riziko než rozpětí.** V prosinci 2025 několik dní chyběla v knize XPL jedna strana a účet by na tom ztratil 1,4 %. Bot proto od 23. prosince 2026 do knihy s rozpětím nad 2 % neobchoduje a pokyn zkouší znovu.
 - **Kraken kontrakty ruší.** V roce 2026 jich zrušil asi 165. Bot teď pozici zavře tři dny před ohlášeným koncem.
 - Půlnoc zůstává dobrou dobou obchodování.
+
+## Mimo signály: peníze ležící jako záloha
+
+Průzkum oficiálních stránek Krakenu k 22. prosinci 2026. Týká se až případných skutečných peněz.
+
+- Záloha v peněžence futures pro klienty z EHP **žádný úrok nenese**.
+- Od 16. prosince 2026 nabízí česká stránka Krakenu program [Auto Earn](https://support.kraken.com/cz/articles/360044886311-overview-of-opt-in-rewards-on-kraken): USDC 4,25 %, USDG 4,50 % ročně. Peníze se tím ale přesunou mimo zálohu a jejich vrácení může trvat až sedm dní.
+- Bot potřebuje jako zálohu jen asi 15 % expozice. Teoreticky by polovina účtu mohla ležet v Auto Earn a vynést kolem 2 % ročně navíc.
+- Proti tomu: jde o půjčku firmě Kraken bez pojištění a [jiná stránka Krakenu](https://support.kraken.com/articles/where-is-kraken-licensed-or-regulated) tvrdí, že v EHP je program jen pro bitcoin. Jestli ho český účet opravdu má, ukáže jen přihlášený uživatel.
+- Zálohu je lepší držet v USD nebo USDC než v eurech. Ztráta nekrytá dolary stojí 0,0025 % za hodinu, tedy asi 22 % ročně z té nekryté části.
