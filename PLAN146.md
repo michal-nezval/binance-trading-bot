@@ -52,3 +52,15 @@ Když neplatí jen bod 5, týká se úspěch jen Binance. Úspěch vede k novým
 ## Co není úplně čisté
 
 V `data/trend91/holdout93` leží od 22. prosince výsledky staré verze 93 jen s naučenou a jen s pevnou polovinou za roky 2025 a 2026. Kvůli tomuto plánu je nikdo neotevřel, tehdy je ale někdo vidět mohl. Celé období 2025 a 2026 už navíc projekt otevíral víc než desetkrát.
+
+## Doplněk před otevřením, zapsáno v 12:15 UTC
+
+**Vývoj složené varianty** proti základu při stejném kolísání: Binance +8,5 % ročně (roky +2,9 / +16,9 / +10,2 / +3,9 %, horší náklady +7,8 %, bez tří nejlepších mincí +6,7 %), Kraken +5,0 % (+7,6 / +4,3 / +3,9 %, rozpětí × 1,5 +4,9 %). Asi 0,4 % na Binance jde na vrub drobného rozdílu v uložených předpovědích, v letech 2025 a 2026 tento rozdíl není.
+
+**Oponent** napsal signály i účet vlastním kódem, výsledky vývoje se shodly na 0,1 %. Zamíchání dat po dni rozhodnutí nezměnilo žádný dřívější signál. Chybu nenašel.
+
+**Upřesnění, která v pravidle chyběla:** hodinové výnosy se ořezávají na ±50 %, mezera do tří hodin se překlene poslední cenou, nápadné dny potřebují dvě třetiny platných dní v každém okně, chybějící signál je neutrální. Účet 97EU100C se měří bez násobku pozic. První podmínka se posuzuje na dvě desetinná místa.
+
+**Další přiznání:** jeden průzkumník si prohlédl podíl amerických hodin na kolísání a objemu i za roky 2025 a 2026, bez výnosů signálu. Další rozdělil po letech příjem staré verze 94.
+
+Otisky zmrazených souborů (SHA-256, prvních 16 znaků): signaly.py `37c34f5d99b180cb`, mereni.py `d3a1d8e8900a5949`, pulky.py `2746607d386cc8e6`, skore-full.pkl `2e5ab39940027f1b`, pulky-full.pkl `df3d27b8f3a8f6d4`, vyber.py `80bc2460a22ee025`, zaklad.pkl `a3f022aa85116e24`.
