@@ -56,7 +56,7 @@ Rozdíl financování mezi burzami není jen náš nález. Podle [zprávy BitMEX
 
 **Co se dá zkoumat dál a co k tomu chybí**
 
-- **Další evropské burzy s kontrakty pro drobné klienty:** Gemini, Bitstamp, One Trading a Coinbase ([přehled](https://www.coinperps.com/learn/best-crypto-futures-platforms-in-europe)). Každá další burza znamená další rozdíly sazeb. Moje prostředí na jejich veřejná data nedosáhne, potřebovalo by povolit jejich adresy.
+- **Další evropské burzy s kontrakty pro drobné klienty** ([přehled](https://www.coinperps.com/learn/best-crypto-futures-platforms-in-europe)): Gemini, Bitstamp a One Trading zkusil [pokus 167](POKUS167.md). Podmínky splnil jen díky jediné pozici, běží proto virtuální účet 167.
 - **Coinbase:** z veřejných dat je vidět 22 kontraktů na kryptoměny s hodinovým financováním. Přehled uvádí pro Evropu jen BTC a ETH. Co nabízí český účet, je vidět jen po přihlášení.
 - **Riziko pravidel:** evropský dohled ESMA v únoru 2026 uvedl, že tyto kontrakty jsou nejspíš rozdílové smlouvy ([zpráva](https://www.financemagnates.com/forex/regulation/esma-tells-firms-perpetual-futures-fall-under-eu-cfd-rules/)). To může páku pro drobné klienty omezit až na dvojnásobek. Bot s jeden a půl násobkem by se vešel, účet 160 je přesně na hraně.
 

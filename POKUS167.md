@@ -23,4 +23,8 @@ Stejné pravidlo jako v [pokusu 160](POKUS160.md), jen si každá mince vybírá
 - **Chyba v plánu:** napsal jsem, že z Gemini neprojde žádná mince. Díval jsem se na dnešní obrat, pravidlo ale počítá s mediánem za 30 dní a BTC prošlo. Pravidlo jsem neměnil.
 - Jestli Bitstamp, Gemini a One Trading přijímají drobné klienty z Česka, se nepodařilo ověřit. Poplatky Bitstampu jsou z druhé ruky.
 
+## Virtuální účet
+
+Od 24. prosince 2026 běží v cloudu účet 167 se 100 virtuálními dolary (`rozdil167.py`), výsledek bude ve větvi `ucet94` v souboru `167/stav.md`. Běží vedle účtu 160, takže je vidět, jestli další burzy opravdu pomáhají. Nezávislý přepočet tímto programem od 5. října dal +2,57 %, výzkumný výpočet +2,48 % včetně závěrečného výstupu.
+
 Co z toho plyne: občas některá malá burza platí mimořádně vysokou sazbu a pravidlo ji samo najde. Jak často, z jedenácti týdnů nevyčtu. Ukáže to jen virtuální účet běžící naživo.

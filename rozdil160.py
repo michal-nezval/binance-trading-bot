@@ -26,7 +26,7 @@ def ask(url, **query):
             r = HTTP.get(url, params=query, timeout=60, headers={"User-Agent": "paper-bot"})
             if r.status_code == 200:
                 x = r.json()
-                if x.get("code", "0") == "0":
+                if not isinstance(x, dict) or x.get("code", "0") == "0":        # kód vrací jen OKX
                     return x
         except (requests.RequestException, ValueError):
             pass
@@ -53,30 +53,56 @@ def pairs():
     return out
 
 
-def history(kraken, okx, first):
-    """Denní tabulka jedné mince od dne `first`: sazby obou burz (součet plateb dne), cena obou burz na začátku dne a obrat Krakenu předchozího dne."""
-    days = pd.date_range(first, pd.Timestamp.now("UTC").tz_localize(None).normalize())
-    stamp = lambda ms: pd.Timestamp(int(ms), unit="ms")
-    paid = lambda rows: pd.Series(dict(rows), dtype=float).pipe(lambda s: s.groupby((s.index - pd.Timedelta(seconds=1)).floor("D")).sum()).reindex(days)      # platby v (D, D+1] patří dni D
-    rates = [(pd.Timestamp(r["timestamp"]).tz_localize(None), r["relativeFundingRate"]) for r in ask(KRAKEN + "derivatives/api/v3/historical-funding-rates", symbol=kraken)["rates"] if r["timestamp"][:10] >= str(first)[:10]]
-    c = ask(f"{KRAKEN}api/charts/v1/trade/{kraken}/1d", **{"from": int(pd.Timestamp(first).timestamp()) - 86400, "to": int(time.time())})["candles"]
-    price = pd.Series({stamp(i["time"]) + pd.Timedelta(days=1): float(i["close"]) for i in c}, dtype=float)       # závěr svíčky dne D−1 je cena v D 0:00
-    usd = pd.Series({stamp(i["time"]) + pd.Timedelta(days=1): float(i["close"]) * float(i["volume"]) for i in c}, dtype=float)
-    other, bars, after = [], [], None
+def stamp(ms):
+    return pd.Timestamp(int(ms), unit="ms")
+
+
+def daily(rates, days):
+    """Součet plateb po dnech. Platby v (D, D+1] patří dni D."""
+    s = pd.Series(dict(rates), dtype=float)
+    return s.groupby((s.index - pd.Timedelta(seconds=1)).floor("D")).sum().reindex(days) if len(s) else pd.Series(np.nan, days)
+
+
+def table(rates, bars, days):
+    """Denní tabulka jedné burzy: sazba dne, cena na začátku dne a obrat předchozího dne. bars = [(začátek dne, závěr, obrat USD)]."""
+    x = pd.DataFrame(bars, columns=["t", "price", "usd"], dtype=object).set_index("t").astype(float)
+    x.index = pd.DatetimeIndex(x.index) + pd.Timedelta(days=1)          # závěr svíčky dne D−1 je cena v D 0:00
+    return x[~x.index.duplicated()].reindex(days).assign(rate=daily(rates, days))
+
+
+def span(first):
+    return pd.date_range(first, pd.Timestamp.now("UTC").tz_localize(None).normalize())
+
+
+def kraken_days(symbol, first):
+    days = span(first)
+    rates = [(pd.Timestamp(r["timestamp"]).tz_localize(None), r["relativeFundingRate"]) for r in ask(KRAKEN + "derivatives/api/v3/historical-funding-rates", symbol=symbol)["rates"] if r["timestamp"][:10] >= str(first)[:10]]
+    c = ask(f"{KRAKEN}api/charts/v1/trade/{symbol}/1d", **{"from": int(pd.Timestamp(first).timestamp()) - 86400, "to": int(time.time())})["candles"]
+    return table(rates, [(stamp(i["time"]), float(i["close"]), float(i["close"]) * float(i["volume"])) for i in c], days)
+
+
+def okx_days(symbol, first):
+    days, rates, bars, after = span(first), [], [], None
     while True:
-        x = ask(OKX + "public/funding-rate-history", instId=okx, limit=100, **({"after": after} if after else {}))["data"]
-        other += [(stamp(r["fundingTime"]), float(r.get("realizedRate") or r["fundingRate"])) for r in x]
+        x = ask(OKX + "public/funding-rate-history", instId=symbol, limit=100, **({"after": after} if after else {}))["data"]
+        rates += [(stamp(r["fundingTime"]), float(r.get("realizedRate") or r["fundingRate"])) for r in x]
         if len(x) < 100 or stamp(x[-1]["fundingTime"]) < days[0]:
             break
         after = x[-1]["fundingTime"]
     after = None
     while True:
-        x = ask(OKX + "market/history-candles", instId=okx, bar="1Dutc", limit=100, **({"after": after} if after else {}))["data"]
-        bars += [(stamp(r[0]) + pd.Timedelta(days=1), float(r[4])) for r in x]
+        x = ask(OKX + "market/history-candles", instId=symbol, bar="1Dutc", limit=100, **({"after": after} if after else {}))["data"]
+        bars += [(stamp(r[0]), float(r[4]), float(r[7])) for r in x]
         if len(x) < 100 or stamp(x[-1][0]) < days[0]:
             break
         after = x[-1][0]
-    return pd.DataFrame(dict(kraken=paid(rates), okx=paid(other), pk=price.reindex(days), po=pd.Series(dict(bars), dtype=float).reindex(days), usd=usd.reindex(days)))
+    return table(rates, bars, days)
+
+
+def history(kraken, okx, first):
+    """Denní tabulka jedné mince od dne `first`: sazby obou burz, cena obou burz na začátku dne a obrat Krakenu předchozího dne."""
+    k, o = kraken_days(kraken, first), okx_days(okx, first)
+    return pd.DataFrame(dict(kraken=k.rate, okx=o.rate, pk=k.price, po=o.price, usd=k.usd))
 
 
 def choose(held, edge, allowed):
@@ -131,7 +157,7 @@ def report(s):
            f"| Inkasované financování | {n(s['funding'])} USD |", f"| Kolísání rozdílu cen mezi burzami | {n(s['basis'])} USD |", f"| Náklady | {n(-s['costs'])} USD |", f"| Výměn pozic | {s['trades']} |", "",
            "## Držené páry", "", "Každý pár je koupený na Krakenu a prodaný nakrátko na OKX, pětina účtu na každé straně.", "", "| Mince | Rozdíl sazeb za 14 dní, ročně |", "|---|---:|"]
     out += [f"| {b} | {n(s['edge'].get(b, 0) * 100, 1)} % |" for b in s["held"]]
-    out += ["", "## Poslední dny", "", "| Den | Hodnota | Financování | Rozdíl cen | Náklady |", "|---|---:|---:|---:|---:|"] + [f"| {d} | {n(e)} | {n(f, 3)} | {n(p, 3)} | {n(-c, 3)} |" for d, e, f, p, c, _ in s["rows"][-14:]]
+    out += ["", "## Poslední dny", "", "| Den | Hodnota | Financování | Rozdíl cen | Náklady |", "|---|---:|---:|---:|---:|"] + [f"| {d} | {n(e)} | {n(f, 3)} | {n(p, 3)} | {n(-c or 0.0, 3)} |" for d, e, f, p, c, _ in s["rows"][-14:]]
     return "\n".join(out) + "\n"
 
 
