@@ -51,7 +51,7 @@ U rušení mincí na Binance podle [jedné zkoušky](https://github.com/allengch
 | Totéž mezi více burzami | neprošlo, bez Gemini +3,8 % ročně ([pokus 167](POKUS167.md)) |
 | Každou pozici bota držet na burze s lepším financováním | neprošlo, +1,0 % ročně ([pokus 159](POKUS159.md)) |
 | Inkaso financování na jedné burze u BTC, ETH a SOL | neprošlo, 3,6 % ročně |
-| Okamžitý výběr cenových rozdílů mezi burzami | nejde, rozdíl je menší než poplatky |
+| Cenové rozdíly mezi burzami | neprošlo: do minuty zmizí a jsou menší než náklady ([pokus 168](POKUS168.md)) |
 
 Rozdíl financování mezi burzami není jen náš nález. Podle [zprávy BitMEX](https://www.cryptowisser.com/news/bitmex-q2-report-reveals-three-structural-drivers-behind-perpetual-futures-funding-rate-opportunities) platily kontrakty na BTC na Hyperliquid v letech 2023 až 2026 v průměru o 7 % ročně víc než na Binance. Velkým hráčům se prý kvůli provozu na více burzách nevyplácí rozdíl vybírat.
 
