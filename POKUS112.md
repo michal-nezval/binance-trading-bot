@@ -28,6 +28,7 @@ Kraken zveřejňuje historii nejlepších cen v knize pokynů. Dosavadní výpo�
 | 119 | Krátká pozice po uvedení na Upbitu | 36 událostí, plán žádal 40 | nespočítáno |
 | 120 | Vybírat mince podle rozpětí místo obratu | 71 mincí místo 45, −5,0 % ročně | neprošel |
 | 121 | Zajištění přes BTC a ETH | −1,1 % ročně, větší propad | neprošel |
+| 122 | Koše až do 160 mincí | Binance +1,3 % ročně, náhoda 16 %, Kraken +0,1 % | neprošel |
 | 123 | Krátká pozice v nových mincích na Krakenu | vývoj +2,5 % ročně, roky 2025 a 2026 jen +0,4 % a bota by nezlepšila | neprošel potvrzením |
 | 124 | Krátká pozice po otevření kontraktu na Krakenu u starší mince | −1,4 % ročně | neprošel |
 | 125 | Rostoucí cena půjčení mince na OKX | +0,3 % ročně, náhoda 41 % | neprošel |
@@ -52,6 +53,8 @@ Je to menší riziko, ne vyšší zisk. U účtu od 1 000 USD už rozdíl prakti
 - **Prázdná kniha je větší riziko než rozpětí.** V prosinci 2025 několik dní chyběla v knize XPL jedna strana a účet by na tom ztratil 1,4 %. Bot proto od 23. prosince 2026 do knihy s rozpětím nad 2 % neobchoduje a pokyn zkouší znovu.
 - **Kraken kontrakty ruší.** V roce 2026 jich zrušil asi 165. Bot teď pozici zavře tři dny před ohlášeným koncem.
 - Půlnoc zůstává dobrou dobou obchodování.
+- **Stromy jsou citlivé na zaokrouhlení.** Pouhé přidání sloupců do tabulky změnilo naučený model tak, že se výsledek pohnul o 0,3 % ročně. Rozdíly několika desetin procenta mezi verzemi proto nic neznamenají.
+- **V roce 2026 prodělaly na Krakenu hlavně náklady.** Bez násobku pozic: ceny −1,3 %, financování +2,3 %, náklady −3,6 %. Ceny na Krakenu se přitom od Binance neliší.
 
 ## Mimo signály: peníze ležící jako záloha
 
