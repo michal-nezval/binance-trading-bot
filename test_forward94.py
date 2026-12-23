@@ -68,11 +68,11 @@ class ForwardTest(unittest.TestCase):
             if version == self.bad:
                 raise ValueError("zkouška")
             done.append(version)
-        with tempfile.TemporaryDirectory() as box, mock.patch.object(f, "Archive", return_value=api), mock.patch.object(f, "Store"), mock.patch.object(f, "follow", follow), mock.patch("eu105.Kraken"), mock.patch("builtins.print"):
+        with tempfile.TemporaryDirectory() as box, mock.patch.object(f, "Archive", return_value=api), mock.patch.object(f, "Store"), mock.patch.object(f, "follow", follow), mock.patch("eu105.Kraken"), mock.patch("eu157.Both"), mock.patch("builtins.print"):
             with mock.patch("sys.argv", ["x", "--box", box]):
                 self.bad = "93"
                 f.main()
-                self.assertEqual(done, ["94", "97", "99", "94x2", "97EU", "97EU100", "94C", "97EU100C"])
+                self.assertEqual(done, ["94", "97", "99", "94x2", "97EU", "97EU100", "94C", "97EU100C", "97EU2C"])
                 self.bad = "94"
                 with self.assertRaises(ValueError):
                     f.main()

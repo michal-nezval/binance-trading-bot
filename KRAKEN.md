@@ -45,6 +45,15 @@ Pozastavení a obnovení: stejný příkaz jako instalace, jen s `pause` nebo `r
 - Každý den porovná své cíle a skluz se stejným účtem v cloudu. Výsledek je na stránce portfolia.
 - Pozice jsou 1,5násobné. Při propadu 20 % se vše zavře. Pravidla jsou v [PLAN105.md](PLAN105.md).
 
+### Druhý bot na dvou burzách
+
+Bot 97EU2C má stejný signál, ale mince, se kterými se na Krakenu skoro neobchoduje, drží na OKX Europe. Vybírá tak asi z 80 mincí místo 60 ([pokus 157](POKUS157.md)). Běží vedle prvního bota, s vlastním virtuálním účtem 100 USD:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\eu2_bot_task.ps1 install
+start .\reports\bot97EU2C\portfolio.html
+```
+
 ### Jak pravděpodobné je zastavení ochranou
 
 Skutečné denní výnosy účtu 97EU100C od dubna 2022 do listopadu 2026 (bez násobku +10 % ročně, propad 10,8 %) se 20 000krát náhodně poskládaly po dvacetidenních úsecích. Otázka zní, jak často účet spadne o 20 % od svého maxima a ochrana vše zavře.

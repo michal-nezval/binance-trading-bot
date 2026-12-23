@@ -31,7 +31,7 @@ jobs:
           else
             git worktree add --orphan -b ucet94 ucet94
           fi
-      - run: python -m unittest test_bot94 test_forward94 test_nove99 test_prehled94 test_eu105
+      - run: python -m unittest test_bot94 test_forward94 test_nove99 test_prehled94 test_eu105 test_eu157
       - name: Spojení s Krakenem
         continue-on-error: true
         run: python -c "from kraken102 import API, ask; print(len(ask(API + 'instruments')['instruments']), 'kontraktů')"

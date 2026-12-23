@@ -39,4 +39,6 @@ powershell -ExecutionPolicy Bypass -File .\eu2_bot_task.ps1 install
 start .\reports\bot97EU2C\portfolio.html
 ```
 
+Stejný účet běží od 23. prosince i v cloudu (`eu157.py`). Ten bere z OKX skutečné hodinové ceny a sazby, rozpětí ale jen jednou změřené. Bot v počítači čte skutečné knihy a denní kontrola oba porovná.
+
 **Než by šlo o skutečné peníze,** musel by mít uživatel účet i na OKX Europe a projít jejím dotazníkem. Záloha by se dělila mezi dvě burzy. U účtu se 100 USD se navíc část mincí z OKX nevejde do nejmenšího pokynu.

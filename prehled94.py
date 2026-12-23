@@ -13,7 +13,8 @@ LINES = {"94": ("hlavní verze", "#257de0", "#338ced"), "94x2": ("94 s dvojnáso
          "97": ("vyzyvatel, učí se z více dat", "#f2a600", "#d28e05"), "99": ("vyzyvatel, navíc nové kontrakty", "#ee7fac", "#e24d8b"),
          "97EU": ("97 na cenách Krakenu, 1,5násobné pozice", "#008a17", "#0aac23"),
          "97EU100": ("totéž se 100 USD", "#6a4ce2", "#9887ef"),
-         "94C": ("94 se signálem z Coinbase", "#257de0", "#338ced"), "97EU100C": ("97EU100 se signálem z Coinbase", "#6a4ce2", "#9887ef")}     # čárkovaně, barva podle původní verze
+         "94C": ("94 se signálem z Coinbase", "#257de0", "#338ced"), "97EU100C": ("97EU100 se signálem z Coinbase", "#6a4ce2", "#9887ef"),
+         "97EU2C": ("97EU100C na Krakenu a OKX zároveň", "#008a17", "#0aac23")}     # čárkovaně, barva podle původní verze
 WATCHED = "97EU100"                                         # účet, jehož portfolio je vidět rovnou na úvodní stránce
 
 
@@ -81,7 +82,7 @@ def chart(data, width=720, height=360):
 def page(data):
     main = data["94"]
     day, days = main[0].index[-1], len(main[0])
-    out = ["# Virtuální účty bota", "", f"Stav na konci dne {date(day)}, {days}. den zkoušky. Účty začaly s 10 000 USDT, účty 97EU100 a 97EU100C se 100 USD. Žádné skutečné obchody.", ""]
+    out = ["# Virtuální účty bota", "", f"Stav na konci dne {date(day)}, {days}. den zkoušky. Účty začaly s 10 000 USDT, účty 97EU100, 97EU100C a 97EU2C se 100 USD. Žádné skutečné obchody.", ""]
     if days > 1:
         out += ["![Vývoj účtů](vyvoj.svg)", ""]
     out += ["| Účet | Hodnota | Výsledek | Největší propad | Obchodů |", "|---|---:|---:|---:|---:|"]

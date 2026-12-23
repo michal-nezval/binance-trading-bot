@@ -247,7 +247,7 @@ def main():
     a.add_argument("--box", default=str(b.ROOT / "data" / "forward94" / "ucet"), help="složka se stavem účtu")
     a.add_argument("--zip", default=str(b.ROOT / "data" / "forward94" / "zip"), help="stažené archivy")
     a.add_argument("--begin", default=str(BEGIN.date()), help="první den nového účtu")
-    a.add_argument("--versions", default="94,93,97,99,94x2,97EU,97EU100,94C,97EU100C")
+    a.add_argument("--versions", default="94,93,97,99,94x2,97EU,97EU100,94C,97EU100C,97EU2C")
     a = a.parse_args()
     # Každá verze pokračuje od svého posledního dne
     boxes = {v: Path(a.box) / v for v in a.versions.split(",")}
@@ -257,10 +257,14 @@ def main():
     if api.end == first:
         print("Archiv zatím nemá nový úplný den po", first.date())
         return
-    kraken = None
+    kraken = both = None
     for version, box in boxes.items():
         try:
-            if version.startswith("97EU"):
+            if version == "97EU2C":
+                from eu157 import Both
+                both = both or Both(api)
+                follow(both, box, version, begin(box))
+            elif version.startswith("97EU"):
                 from eu105 import Kraken
                 kraken = kraken or Kraken(api)      # oba účty sdílejí stažené ceny
                 follow(kraken, box, version, begin(box))
