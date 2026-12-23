@@ -19,6 +19,7 @@ from panel91 import tradable
 DAY, HOUR = b.DAY, b.HOUR
 FUT = "data/futures/um/"
 BEGIN = pd.Timestamp("2026-12-23")            # první rozhodnutí až po uložení pravidel do Gitu
+LATER = {"97EU2C": pd.Timestamp("2026-12-24")}  # verze přidaná později začíná až dnem po uložení svých pravidel
 SLIP = .0005
 ms = lambda d: int(pd.Timestamp(d).tz_localize("UTC").timestamp() * 1000)
 date = lambda key: re.search(r"(\d{4}-\d\d(?:-\d\d)?)\.zip$", key).group(1)
@@ -227,7 +228,9 @@ class Archive:
 def follow(api, box, version, first):
     """Dovede účet jedné verze od dne `first` na konec archivu."""
     bot = b.Bot(api, box, box, version)
-    if bot.s and bot.s["seen"] >= ms(api.end):      # jiná verze má zpoždění, tahle už je hotová
+    if hasattr(api, "bind"):
+        api.bind(bot)
+    if bot.s and bot.s["seen"] >= ms(api.end) or bot.s is None and first >= api.end:      # jiná verze má zpoždění a tahle už je hotová, nebo ještě nezačala
         return
     for day in pd.date_range(first, api.end - pd.Timedelta(days=1)):
         btc = api.cube[api.h(ms(day)):api.h(ms(day)) + 24, api.names.index("BTCUSDT"), 3]
@@ -251,7 +254,8 @@ def main():
     a = a.parse_args()
     # Každá verze pokračuje od svého posledního dne
     boxes = {v: Path(a.box) / v for v in a.versions.split(",")}
-    begin = lambda box: pd.Timestamp(b.stamp(json.loads((box / "state.json").read_text(encoding="utf-8"))["seen"])[:10]) if (box / "state.json").exists() else pd.Timestamp(a.begin)
+    fresh = lambda box: max(BEGIN, LATER.get(box.name, BEGIN)) if pd.Timestamp(a.begin) == BEGIN else pd.Timestamp(a.begin)
+    begin = lambda box: pd.Timestamp(b.stamp(json.loads((box / "state.json").read_text(encoding="utf-8"))["seen"])[:10]) if (box / "state.json").exists() else fresh(box)
     first = min(map(begin, boxes.values()))
     api = Archive(Store(a.zip), first)
     if api.end == first:
@@ -262,7 +266,7 @@ def main():
         try:
             if version == "97EU2C":
                 from eu157 import Both
-                both = both or Both(api)
+                both = both or Both(api, kraken)
                 follow(both, box, version, begin(box))
             elif version.startswith("97EU"):
                 from eu105 import Kraken

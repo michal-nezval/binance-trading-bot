@@ -17,7 +17,7 @@ import portfolio
 
 VERSION = "97EU2C"
 API = "https://eea.okx.com/api/v5/"
-NARROW = .006                   # mince se smí obchodovat jen s polovičním rozpětím do 60 bodů
+NARROW, LOOSE = .006, .009      # nová pozice jen s polovičním rozpětím do 60 bodů, držená se smí obchodovat do 90
 NEW = 3 * b.DAY                 # tak dlouho po uvedení na OKX se počká
 OTHER = .1                      # při větším rozdílu ceny proti Binance jde o jinou minci
 HTTP = requests.Session()
@@ -61,14 +61,13 @@ class Both(u.Live):
         for s in b.Binance.contracts(self):
             plain = b.spot_base(s[:-4], spots) or s[:-4]
             i = live.get(plain)
-            busy = s in self.k.at and self.k.open[-30:, self.k.at[s]].mean() >= .5
-            if s in self.held and s in before:
-                busy = before[s] == "Kraken"
+            mine = s in self.held and s in before               # držená mince zůstává na své burze, dokud tam kontrakt existuje
+            busy = before[s] == "Kraken" if mine else s in self.k.at and self.k.open[-30:, self.k.at[s]].mean() >= .5
             if busy or not i:
                 continue
             f = e.scale(s[:-4], plain)
             bid, ask_ = (float(quotes.get(i["instId"], {}).get(k) or 0) for k in ("bidPx", "askPx"))
-            if self.at - int(i["listTime"]) < NEW or not 0 < bid <= ask_ or not marks.get(s) or abs((bid + ask_) / 2 * f / marks[s] - 1) > OTHER:
+            if not mine and (self.at - int(i["listTime"]) < NEW or not 0 < bid <= ask_ or not marks.get(s) or abs((bid + ask_) / 2 * f / marks[s] - 1) > OTHER):
                 continue
             out[s] = i["instId"], f, float(i["ctVal"]) * float(i["ctMult"]) * float(i["lotSz"]) / f, float(i["ctVal"]) * float(i["ctMult"])
         if self.places:
@@ -79,8 +78,15 @@ class Both(u.Live):
     def marks(self):
         out = super().marks()
         self.oq = {i["instId"]: i for i in ask("market/tickers", instType="FUTURES")}
-        price = {i["instId"]: float(i["markPx"]) for i in ask("public/mark-price", instType="FUTURES")}
-        return out | {s: price[i] * f for s, (i, f, *_) in self.o.items() if price.get(i, 0) > 0}
+        price = {i["instId"]: i.get("markPx") for i in ask("public/mark-price", instType="FUTURES")}
+        for s, (i, f, *_) in self.o.items():                # jen naše kontrakty, cizí s vadným údajem bota nezastaví
+            try:
+                v = float(price.get(i) or 0) * f
+            except ValueError:
+                continue
+            if v > 0:
+                out[s] = v
+        return out
 
     def contracts(self):
         out = super().contracts()
@@ -103,8 +109,8 @@ class Both(u.Live):
     def allow(self, symbols, day, rows=90):
         out = super().allow(symbols, day, rows)
         for j, s in enumerate(symbols):
-            if s in self.o and self.half(s) <= NARROW:
-                out[:, j] = True
+            if s in self.o:                                 # rozhoduje jen rozpětí na OKX, i kdyby Kraken minci zrovna povoloval
+                out[:, j] = self.half(s) <= (LOOSE if s in self.held else NARROW)
         return out
 
     def book(self, s):
@@ -122,6 +128,8 @@ class Both(u.Live):
         if s not in self.o:
             return super().paid(s, start, end)
         i, f, *_ = self.o[s]
+        if i not in self.oq:                                # kontrakt během dne zmizel: další platby nejsou, pozici vypořádá příští obměna
+            return []
         mark = self.middle(i) * f
         return sorted((int(r["fundingTime"]), float(r.get("realizedRate") or r["fundingRate"]), mark)
                       for r in ask("public/funding-rate-history", instId=i, limit=100) if start <= int(r["fundingTime"]) <= end)
@@ -132,6 +140,7 @@ class Bot(b.Bot):
         super().__init__(*a)
         self.store = self.data / "coinbase.json"
         self.api.places = self.data / "burzy.json"
+        self.api.held = set(self.s["units"]) if self.s else set()      # dřív než se bot poprvé zeptá na čas a sestaví seznam burz
 
     def step(self):
         self.api.held = set(self.s["units"]) if self.s else set()

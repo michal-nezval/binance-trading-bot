@@ -36,6 +36,16 @@ Přidané mince jsou drahé: poloviční rozpětí má medián 29 bodů, na Krak
 - **Účet se 100 USD část výhody nevyužije:** 10 z 24 pozic na OKX se nevejde do nejmenšího pokynu.
 - Rozdíl byl kladný ve všech pěti letech, směr je tedy věrohodný. Jistý není: t-statistika je 0,6 až 1,3.
 
+## Opravy kódu po kontrole
+
+Dva další oponenti prošli kód obou botů. Jednotky, znaménka plateb ani ocenění chybu neměly. Opraveno:
+
+- **Cloudový účet bral i hodiny, kdy se na OKX neobchodovalo** (35 % hodin), a plnil pokyny zastaralou cenou. Teď počká na hodinu s obchodem.
+- **Držená mince mohla zdarma přeskočit na druhou burzu**, když se změnilo pravidlo výběru. Teď zůstává, kde byla otevřena.
+- Zrušený kontrakt nebo prázdná odpověď OKX už nezastaví průchod bota.
+- Bot v počítači mohl obchodovat minci s rozpětím nad 60 bodů, když ji zrovna povoloval Kraken.
+- Cloudový účet začíná až 24. prosince, den po uložení pravidel.
+
 ## Virtuální účet 97EU2C
 
 Začíná se 100 virtuálními dolary, 1,5násobnými pozicemi a stejnými pravidly jako 97EU100C, aby se daly přímo porovnat. Obchoduje nanečisto na skutečných knihách obou burz. Mince jde na Kraken, když se tam aspoň v polovině posledních třiceti dní obchodovalo dost, jinak na OKX. Drženou minci bot mezi burzami nepřesouvá.

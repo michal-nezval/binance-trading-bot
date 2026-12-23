@@ -63,10 +63,21 @@ class BothTest(unittest.TestCase):
         self.a.held = {"JUPUSDT"}
         self.a.k.open[:] = True                                 # Kraken mezitím ožil
         self.assertIn("JUPUSDT", self.a.listing())
+        with mock.patch.dict(PRICE, {"JUP": (0.0, .2002)}):     # ani chvilkově prázdná nabídka drženou minci z OKX nevyhodí
+            self.assertIn("JUPUSDT", self.a.listing())
+        with mock.patch(f"{__name__}.LISTED", [i for i in LISTED if "JUP" not in i["instId"]]):
+            self.assertNotIn("JUPUSDT", self.a.listing())       # kontrakt zrušený burzou ano
+        self.a.places.write_text(json.dumps({"JUPUSDT": "OKX"}), encoding="utf-8")
         self.a.held = set()
         self.assertNotIn("JUPUSDT", self.a.listing())
         self.a.places.write_text("{", encoding="utf-8")         # poškozený soubor bota nezastaví
         self.assertIn("1000BONKUSDT", self.a.listing())
+
+    def test_bot_tells_holdings_before_the_first_listing(self):
+        box = Path(self.tmp.name)
+        with mock.patch.object(b.Bot, "__init__", lambda bot, api, data, *a: bot.__dict__.update(api=api, data=data, s=dict(units={"JUPUSDT": 3.0}))):
+            o.Bot(self.a, box, box, "97EU2C")
+        self.assertEqual((self.a.held, self.a.places), ({"JUPUSDT"}, box / "burzy.json"))
 
     def test_units_of_binance(self):
         marks, c = self.a.marks(), self.a.contracts()
@@ -85,6 +96,25 @@ class BothTest(unittest.TestCase):
         x = self.a.allow(["BTCUSDT", "1000BONKUSDT", "THINUSDT", "NIKDEUSDT"], 0, 5)
         self.assertEqual(x.shape, (5, 4))
         self.assertEqual(x[-1].tolist(), [True, True, False, False])
+        self.a.k.allow = lambda s, day, rows=90: np.ones((rows, len(s)), bool)       # ani souhlas Krakenu široký trh na OKX nepovolí
+        self.assertEqual(self.a.allow(["THINUSDT"], 0, 5)[-1].tolist(), [False])
+        with mock.patch.dict(PRICE, {"JUP": (.1986, .2014)}):                         # poloviční rozpětí 70 bodů
+            self.a.marks()
+            self.assertFalse(self.a.allow(["JUPUSDT"], 0, 5).any())
+            self.a.held = {"JUPUSDT"}                                                 # držená pozice se smí upravovat do 90 bodů
+            self.assertTrue(self.a.allow(["JUPUSDT"], 0, 5).all())
+
+    def test_removed_or_broken_contract_does_not_stop_the_bot(self):
+        self.a.marks()
+        real = o.ask
+        def broken(path, **q):
+            if path == "public/mark-price":
+                return real(path, **q) + [dict(instId="CIZI-USD_UM_XPERP-310101", markPx="")] + [dict(instId="JUP-USD_UM_XPERP-310101", markPx="")]
+            return [i for i in real(path, **q) if "BONK" not in i.get("instId", "")] if path == "market/tickers" else real(path, **q)
+        with mock.patch.object(o, "ask", broken):
+            marks = self.a.marks()
+            self.assertEqual(self.a.paid("1000BONKUSDT", 0, NOW), [])               # kontrakt z kotací zmizel
+        self.assertEqual(marks["JUPUSDT"], .2)                                      # bez ceny OKX platí cena z Binance
 
     def test_funding_is_the_settled_rate(self):
         self.a.marks()

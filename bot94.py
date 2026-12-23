@@ -5,7 +5,7 @@
     python bot94.py --status    výpis stavu
     python bot94.py --resume    obnovení po zastavení ochranou účtu (propad se počítá znovu od současné hodnoty)
 """
-import argparse, csv, hashlib, io, json, os, time
+import argparse, csv, hashlib, io, json, os, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
@@ -599,6 +599,8 @@ def main(make=Binance, version="94", kind=None, about=__doc__):
     a.add_argument("--every", type=int, default=300, help="sekundy mezi kontrolami")
     a = a.parse_args()
     if a.status:
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(errors="replace")    # výpis přesměrovaný do souboru ve Windows nezná všechny znaky
         for f in (REPORT / "chyba.txt", REPORT / "stav.md", REPORT / "kontrola.md"):
             if f.exists():
                 print(f.read_text(encoding="utf-8"))

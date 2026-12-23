@@ -10,7 +10,8 @@ import bot94 as b
 import eu105 as e
 
 API = "https://eea.okx.com/api/v5/"
-UNKNOWN, NARROW, NEW, OTHER = 30.0, 60.0, 3 * b.DAY, .1        # body: neznámé rozpětí a nejširší povolené; čekání po uvedení; rozdíl ceny proti Binance, od kterého jde o jinou minci
+NARROW, NEW, OTHER = 60.0, 3 * b.DAY, .1        # nejširší povolené rozpětí v bodech (mince bez změřeného rozpětí se neobchoduje), čekání po uvedení a rozdíl ceny proti Binance, od kterého jde o jinou minci
+QUIET = 72 * b.HOUR                             # tak dlouho bez obchodu znamená vypořádání poslední cenou se srážkou 2 %
 HTTP = requests.Session()
 
 
@@ -27,33 +28,53 @@ def ask(path, **query):
     raise OSError(f"OKX neodpovídá: {path}")
 
 
+def coin(bars, rates, lot, half, since):
+    """Údaje jedné mince z OKX. bars = {začátek hodiny, ve které se obchodovalo: (střed, závěr)}."""
+    return dict(bars=bars, times=np.array(sorted(bars), dtype=np.int64), rates=rates, lot=lot, half=half, since=since)
+
+
 class Both(e.Kraken):
-    def __init__(self, archive):
-        super().__init__(archive)
+    def __init__(self, archive, base=None):
+        if base is None:
+            super().__init__(archive)
+        else:
+            self.__dict__.update(base.__dict__)             # ceny Krakenu už stáhl účet 97EU
         self.wide = json.loads((Path(__file__).resolve().parent / "okx-rozpeti.json").read_text(encoding="utf-8"))["body"]
-        spots, self.okx = set(archive.spot), {}
+        spots, self.okx, self.bot, self.where, self.file, self.seen = set(archive.spot), {}, None, {}, None, {}
         live = {i["instFamily"].split("-")[0]: i for i in ask("public/instruments", instType="FUTURES")
                 if i.get("ruleType") == "xperp" and i.get("instCategory") == "1" and i["state"] == "live" and i["settleCcy"] == "USD"}
+        if len(live) < 40:
+            raise ValueError("OKX nevrátila dost kontraktů")
         self.from_ = e.b_ms(archive.first) - 4 * b.DAY
         jobs = {}
         for s in archive.rates:
             plain = b.spot_base(s[:-4], spots) or s[:-4]
             i = live.get(plain)
-            if i and self.wide.get(plain, UNKNOWN) <= NARROW and not (s in self.at and self.open[:, self.at[s]][-40:].all()):
+            if i and self.wide.get(plain, 1e9) <= NARROW and not (s in self.at and self.open[:, self.at[s]][-40:].all()):
                 jobs[s] = i, e.scale(s[:-4], plain), plain
-        with cf.ThreadPoolExecutor(3) as ex:
+        with cf.ThreadPoolExecutor(2) as ex:
             for s, got in zip(jobs, ex.map(lambda v: self.fetch(v[0]["instId"]), jobs.values())):
                 i, f, plain = jobs[s]
                 bars, rates = got
                 size = float(i["ctVal"]) * float(i["ctMult"])
-                self.okx[s] = dict(bars={t: (m * f, c * f) for t, m, c in bars}, rates=rates, lot=size * float(i["lotSz"]) / f, half=self.wide.get(plain, UNKNOWN) / 1e4, since=int(i["listTime"]) + NEW)
+                self.okx[s] = coin({t: (m * f, c * f) for t, m, c in bars}, rates, size * float(i["lotSz"]) / f, self.wide[plain] / 1e4, int(i["listTime"]) + NEW)
+        if jobs and sum(bool(x["bars"]) for x in self.okx.values()) < len(jobs) / 2:
+            raise ValueError("OKX nevrátila ceny")
+
+    def bind(self, bot):
+        """Účet řekne, co drží. Držená mince zůstává na burze, kde byla otevřena, jinak by přechod nic nestál."""
+        self.bot, self.file = bot, bot.data / "burzy.json"
+        try:
+            self.where = json.loads(self.file.read_text(encoding="utf-8")) if self.file.exists() else {}
+        except ValueError:
+            self.where = {}
 
     def fetch(self, name):
         """Hodinové svíčky [(čas, střed, závěr)] a sazby [(čas, sazba)] od začátku potřebného období."""
         bars, after = [], None
         while True:
             x = ask("market/history-candles", instId=name, bar="1H", limit=100, **({"after": after} if after else {}))
-            bars += [(int(r[0]), sum(map(float, r[1:5])) / 4, float(r[4])) for r in x]
+            bars += [(int(r[0]), sum(map(float, r[1:5])) / 4, float(r[4])) for r in x if float(r[5]) > 0]     # hodinu bez obchodu OKX posílá s poslední cenou
             if len(x) < 100 or int(x[-1][0]) <= self.from_:
                 break
             after = x[-1][0]
@@ -67,12 +88,26 @@ class Both(e.Kraken):
         return bars, sorted(rates)
 
     def close(self, s, at=None):
-        """Závěr poslední hodiny, která do času `at` skončila, nejvýš tři hodiny starý."""
-        at = ((self.clock if at is None else at) // b.HOUR) * b.HOUR
-        return next((v[1] for k in (1, 2, 3) if (v := self.okx[s]["bars"].get(at - k * b.HOUR))), 0.0)
+        """Závěr poslední hodiny s obchodem, která do času `at` skončila. Starší než tři dny se nepočítá."""
+        hour, x = ((self.clock if at is None else at) // b.HOUR) * b.HOUR, self.okx[s]
+        k = int(np.searchsorted(x["times"], hour)) - 1
+        return x["bars"][int(x["times"][k])][1] if k >= 0 and x["times"][k] >= hour - QUIET else 0.0
 
     def there(self, s):
-        """Obchoduje se teď mince na OKX? Přednost má Kraken, když tam měla aspoň polovinu z třiceti dní dost obratu."""
+        """Je mince dnes na OKX? Rozhoduje se jednou denně a držená mince burzu nemění."""
+        day = self.clock // b.DAY
+        if self.seen.get(s, (None,))[0] != day:
+            held = bool(self.bot and self.bot.s and s in self.bot.s["units"])
+            now = self.where[s] == "OKX" and s in self.okx if held and s in self.where else self.rule(s)
+            self.seen[s] = day, now
+            if self.where.get(s) != ("OKX" if now else "Kraken"):
+                self.where[s] = "OKX" if now else "Kraken"
+                if self.file:
+                    self.file.write_text(json.dumps(self.where, sort_keys=True), encoding="utf-8")
+        return self.seen[s][1]
+
+    def rule(self, s):
+        """Přednost má Kraken, když tam mince měla aspoň polovinu z třiceti dní dost obratu."""
         if s not in self.okx or self.clock < self.okx[s]["since"]:
             return False
         d = (self.clock - self.t0) // b.DAY
@@ -86,7 +121,7 @@ class Both(e.Kraken):
         return out | {s: dict(out[s], step=x["lot"], minimum=x["lot"] * self.close(s)) for s, x in self.okx.items() if s in out and self.there(s)}
 
     def marks(self):
-        return super().marks() | {s: self.close(s) for s in self.okx if self.there(s)}
+        return super().marks() | {s: v for s in self.okx if self.there(s) and (v := self.close(s)) > 0}
 
     def allow(self, symbols, day, rows=90):
         out = super().allow(symbols, day, rows)
@@ -106,7 +141,13 @@ class Both(e.Kraken):
     def book(self, s):
         if not self.there(s):
             return super().book(s)
-        x = self.okx[s]["bars"].get(self.clock // b.HOUR * b.HOUR)
+        hour, bars = self.clock // b.HOUR * b.HOUR, self.okx[s]["bars"]
+        x, slip = bars.get(hour), self.okx[s]["half"]
         if not x:
-            raise OSError("v této hodině se na OKX neobchodovalo")
-        return [(x[0] * (1 - self.okx[s]["half"]), 1e18)], [(x[0] * (1 + self.okx[s]["half"]), 1e18)]
+            if self.close(s) > 0:
+                raise OSError("v této hodině se na OKX neobchodovalo")      # bot to zkusí v dalším průchodu
+            times = self.okx[s]["times"][self.okx[s]["times"] < hour]
+            if not len(times):
+                raise OSError("OKX nemá pro minci žádnou cenu")
+            x, slip = (bars[int(times[-1])][1],) * 2, .02
+        return [(x[0] * (1 - slip), 1e18)], [(x[0] * (1 + slip), 1e18)]

@@ -36,3 +36,7 @@ Rozdíl cen mezi burzami kolísá denně asi o 58 bodů u jedné mince, v pětic
 - Stablecoin v Auto Earn dává bez práce 4,25 až 4,5 %, inkaso u velkých mincí tedy nemá smysl.
 - Sazba velkých mincí na OKX není stálá: u BTC se po týdnech pohybovala od −13 do +17 % ročně.
 - Rozdíl z pokusu 160 tedy nevzniká na OKX samotné. Vzniká hlavně tím, že Kraken u středně velkých mincí platí držitelům dlouhých pozic.
+
+## Sonda: dá se rozdíl cen mezi burzami vybrat hned?
+
+**Ne.** Šest snímků nabídek 90 společných mincí 23. prosince: kontrakt na OKX je soustavně levnější než na Krakenu, v mediánu o 13 bodů. Je to stálý posun, ne příležitost. Po odečtení rozpětí zbývá nejvýš 21 bodů u jediné mince, čtyři poplatky stojí 20. Krátká strana na OKX dostává financování, proto tam tvůrci trhu nabízejí níž.

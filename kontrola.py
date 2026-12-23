@@ -34,7 +34,7 @@ def compare(day, own, cloud, trades, others, equity, value):
         out[key] = round(float((t.slip_bp * t.value).sum() / t.value.sum()), 2) if len(t) and t.value.sum() > 0 else None
         out[key.replace("skluz", "obchodu")] = len(t)
     for key, e in (("vynos", equity), ("vynos_cloud", value)):
-        edge = [e[e.time <= start + d + 300_000] for d in (0, DAY)]             # těsně po půlnoci, poslední známá hodnota
+        edge = [e[e.time <= start + d + 90_000] for d in (0, DAY)]              # poslední hodnota před obměnou: cloud oceňuje v 0:01, obchoduje ve 0:03
         whole = all(len(q) for q in edge) and edge[0].time.iloc[-1] >= start - 3_600_000 and edge[1].time.iloc[-1] >= start + DAY - 3 * 3_600_000
         out[key] = round(float(edge[1].equity.iloc[-1] / edge[0].equity.iloc[-1] - 1), 5) if whole else None
     return out
@@ -50,7 +50,7 @@ def text(day, r):
 
 
 def table(done):
-    n = lambda v, k, m=1: "–" if v is None else f"{v * m:.{k}f}".replace(".", ",").replace("-", "−")
+    n = lambda v, k, m=1: "-" if v is None else f"{v * m:.{k}f}".replace(".", ",")       # jen znaky, které zná každá konzole Windows
     rows = [f"| {d} | {n(r['rozdil'], 1, 100)} % | {'ano' if r['v_poradku'] else 'NE: ' + ', '.join(a for a, _ in r['nejvic'])} | {n(r['skluz'], 1)} | {n(r['skluz_cloud'], 1)} | {n(r['vynos'], 2, 100)} % | {n(r['vynos_cloud'], 2, 100)} % |" for d, r in sorted(done.items())[-BACK:]]
     return "\n".join(["## Kontrola s cloudem", "", "| Den | Rozdíl cílů | V pořádku | Skluz tady | Skluz v cloudu | Výnos dne tady | Výnos dne v cloudu |", "|---|---:|---|---:|---:|---:|---:|"] + rows) + "\n"
 
