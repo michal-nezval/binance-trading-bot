@@ -21,3 +21,14 @@ Model zná výnos, sílu, kolísání, nejvyšší denní výnos, betu, financov
 2. Kdo projde, dostane čtvrtinu skóre verze 97. Musí být při stejném kolísání lepší na Binance i na Krakenu při běžných i horších nákladech, s náhodou pod 10 %.
 
 Potom oponent, zmrazení a jediný výpočet let 2025 a 2026. Když sítem 1 neprojde nic, pokus končí.
+
+## Doplněk po prvním sítu, před výpočtem jakéhokoli výnosu portfolia (2:22 UTC)
+
+Prvním sítem prošlo pět vlastností: šikmost (t 6,3), den v týdnu (4,0), plynulost (6,7), cena a objem (10,7) a vlastní síla (3,5). Čísla jsou podezřele vysoká, proto proběhla kontrola: zarovnání času sedí na nulu, nezávislý přepočet souhlasí a signál po posunu o den slábne pozvolna.
+
+Aby se nevybíral nejhezčí z pěti:
+
+- **Hlavní varianta K:** průměr pořadí všech pěti vlastností (stejné váhy), čtvrtina skóre verze 97. Podmínky síta 2 platí pro ni, náhoda pod 10 %.
+- Jednotlivé vlastnosti jsou přehled. Samostatně by některá mohla postoupit jen s náhodou krát pět pod 10 %.
+- Podíly 15 % a 50 % slouží jen ke kontrole stability.
+- Na Krakenu se měří i proti 97EU100C se skutečnými rozpětími × 1 a × 1,5, duben 2022 až prosinec 2024.
