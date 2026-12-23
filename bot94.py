@@ -23,13 +23,14 @@ VERSIONS = {"94": ("plan94.json", MODELS), "93": ("plan93.json", MODELS), "97": 
             "97EU": ("plan97-nova.json", ROOT / "models97"),    # 97 na cenách a výběru Krakenu (eu105.py)
             "97EU100": ("plan97-nova.json", ROOT / "models97"), # totéž se 100 USD
             "94C": ("plan94.json", MODELS),     # 94 a čtvrtina skóre z podílu Coinbase na obratu (coinbase109.py)
-            "97EU100C": ("plan97-nova.json", ROOT / "models97")}    # 97EU100 se stejným signálem
+            "97EU100C": ("plan97-nova.json", ROOT / "models97"),     # 97EU100 se stejným signálem
+            "97EU2C": ("plan97-nova.json", ROOT / "models97")}      # totéž na Krakenu a OKX zároveň
 DAY, HOUR = 86_400_000, 3_600_000
 CAPITAL, FEE = 10_000.0, .0005
 BAND, MINIMUM = .001, 10.0      # změna aspoň 0,1 % účtu a 10 USDT
 STOP = .20                      # propad účtu, při kterém bot vše uzavře a čeká na člověka
-RISK = {"94x2": (2.0, 2 * STOP), "97EU": (1.5, STOP), "97EU100": (1.5, STOP), "97EU100C": (1.5, STOP)}      # násobek pozic a propad, při kterém se vše zavře
-SMALL = {"97EU100": 100.0, "97EU100C": 100.0}      # počáteční kapitál, pokud není CAPITAL
+RISK = {"94x2": (2.0, 2 * STOP), "97EU": (1.5, STOP), "97EU100": (1.5, STOP), "97EU100C": (1.5, STOP), "97EU2C": (1.5, STOP)}      # násobek pozic a propad, při kterém se vše zavře
+SMALL = {"97EU100": 100.0, "97EU100C": 100.0, "97EU2C": 100.0}      # počáteční kapitál, pokud není CAPITAL
 CANDIDATES, HISTORY = 260, 200
 SETTLE = 120_000                # první dvě minuty hodiny počkat na zveřejnění sazby financování
 SCALES = ("1000000", "1000", "1M")
