@@ -1,6 +1,6 @@
 # Plán pokusu 137 · Krátká pozice před velkým uvolněním tokenů
 
-Zapsáno 23. prosince 2026 v 8:32 UTC, před výpočtem prvního výnosu z tohoto kalendáře.
+Zapsáno 23. prosince 2026 v 8:31 UTC, před výpočtem prvního výnosu z tohoto kalendáře.
 
 ## Odkud nápad je
 
@@ -50,3 +50,7 @@ Oba účty. Žádá se aspoň +1,5 % ročně při stejném kolísání za celé 
 ## Co potom
 
 Úspěch vede jen k novému virtuálnímu účtu. Plán uvolnění se dá dodatečně opravovat, proto by se u živého účtu kalendář ukládal aspoň 14 dní předem. O skutečném přínosu by rozhodlo až dvacet živých událostí.
+
+## Oprava po prvním výpočtu
+
+Kód nejdřív obchodoval o den dřív, než žádá tento plán. Pravidla se nezměnila, opravil se jen výpočet. Oba výsledky jsou v [POKUS137.md](POKUS137.md).
