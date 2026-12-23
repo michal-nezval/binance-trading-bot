@@ -42,6 +42,7 @@ Kraken zveřejňuje historii nejlepších cen v knize pokynů. Dosavadní výpo�
 | 133 | Těch pět vlastností přímo do modelu | přesnost z 0,065 na 0,071, Binance +0,1 %, Kraken +0,6 až +1,0 %, náhoda 19 až 33 % | neprošel |
 | 134 | Učit model přímo výnos místo pořadí | Binance −4,5 % ročně, Kraken −0,6 až +0,8 % | neprošel |
 | 135 | Vztah ceny a objemu, jen virtuálně na Binance | vývoj +3,4 % ročně, roky 2025 a 2026 +1,1 % (oba kladné), náhoda 23 % | neprošel potvrzením |
+| 136 | Totéž jen u mincí s úzkým rozpětím | nová dopolední data, 496 pokynů: místo úspory ztráta 1,3 bodu; u všech mincí úspora jen 0,1 bodu | neprošel |
 
 ## Co prošlo: vyrovnané zaokrouhlování (pokus 128)
 

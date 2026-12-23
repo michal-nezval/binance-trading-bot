@@ -1,4 +1,4 @@
-# Pokusy 138 až 141 · Další nápady z průzkumu internetu
+# Pokusy 138 až 145 · Další nápady z průzkumu internetu
 
 23. prosince 2026 · navazuje na [pokus 137](POKUS137.md) · plány zapsané předem
 
@@ -59,3 +59,19 @@ Signál neumí mince ani seřadit: přesnost předpovědi na den, tři i sedm dn
 - Všechny roky vyšly kladně, zlepšení ale není odlišitelné od náhody. Oponent výsledek potvrdil vlastním přepočtem.
 - Samotné vylosování údajů pro modely pohne výsledkem asi o 0,6 %. Zkoušet jiné losování, dokud některé neprojde, by proto byl podvod na sobě.
 - Modely měly kvůli času 100 stromů místo 150. Signál je na třech ověřených čtvrtletích téměř stejný, shoda pořadí 0,97 až 0,98.
+
+## Pokusy 142 až 145
+
+**Vývojem neprošel žádný**, roky 2025 a 2026 zůstaly zavřené. Hranice byla přísnější, náhoda pod 5 %. Pokusy 142 až 144 přepočítal nezávislý oponent.
+
+| Pokus | Binance 2021 až 2024, rozdíl ročně | Po letech | Náhoda | Bez tří nejlepších mincí | Kraken od dubna 2022 |
+|---|---:|---|---:|---:|---:|
+| [142](PLAN142.md): 24 slabých signálů dohromady | +1,0 % | +3,4 / +1,3 / +0,3 / −1,0 % | 24 % | −0,3 % | +2,6 % |
+| [143](PLAN143.md): zisk nebo ztráta držitelů | +2,3 % | všechny kladné, 2023 jen +0,6 % | 4 % | −0,4 % | +2,0 % |
+| [144](PLAN144.md): celosvětový spotový obrat | +1,8 % | +3,3 / −1,5 / +3,0 / +2,3 % | 13 % | +0,6 % | −0,2 % |
+| [145](PLAN145.md): zájem na Wikipedii | nezměřeno | | | | |
+
+- **142:** signály jsou skutečně málo příbuzné, průměrná souvislost pořadí je jen 0,06. Dohromady řadí mince správně (t 5,2), peněz z toho ale moc není a přínos rok od roku slábne.
+- **143:** nejblíž úspěchu. Celý zisk ale stojí na třech mincích (SHIB, XRP a ETC) a údaj má jen 22 až 35 mincí denně.
+- **144:** signál je jen zčásti kopií podílu Coinbase (souvislost 0,35), na Krakenu ale nepomáhá.
+- **145:** Wikipedie automatické čtení po několika dotazech opět odmítla.
