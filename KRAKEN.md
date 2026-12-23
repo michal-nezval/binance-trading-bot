@@ -43,6 +43,18 @@ Pozastavení a obnovení: stejný příkaz jako instalace, jen s `pause` nebo `r
 - Kontrakt, jehož konec Kraken ohlásil, bot tři dny předem zavře a znovu neotevře. Seznam je v `kraken-konce.json` a doplňuje se ručně z [jeho stránky](https://support.kraken.com/articles/7526425887508-derivatives-contracts-trading-suspensions-delistings).
 - Denní změna portfolia proběhne po 1:13 našeho času, v létě po 2:13. Když je počítač vypnutý, udělá se po zapnutí.
 - Pozice jsou 1,5násobné. Při propadu 20 % se vše zavře. Pravidla jsou v [PLAN105.md](PLAN105.md).
+
+### Jak pravděpodobné je zastavení ochranou
+
+Skutečné denní výnosy účtu 97EU100C od dubna 2022 do listopadu 2026 (bez násobku +10 % ročně, propad 10,8 %) se 20 000krát náhodně poskládaly po dvacetidenních úsecích. Otázka zní, jak často účet spadne o 20 % od svého maxima a ochrana vše zavře.
+
+| Kolik z historického výnosu se zopakuje | Pozice 1násobné, za 1 rok / 2 roky | Pozice 1,5násobné, za 1 rok / 2 roky |
+|---|---:|---:|
+| Celý | 0 % / 1 % | 4 % / 11 % |
+| Polovina | 1 % / 5 % | 9 % / 26 % |
+| Nic | 3 % / 17 % | 20 % / 50 % |
+
+Výsledky z historie bývají lepší než budoucnost ([pokus 146](POKUS146.md)), střízlivý odhad je proto spíš prostřední nebo spodní řádek. **Pro skutečné peníze se doporučují pozice bez násobku.** Virtuální bot zůstává na 1,5násobku, aby se jeho pravidla uprostřed měření neměnila. Počítá se s denními závěry, pohyb během dne může být horší.
 - Stejný účet běží i v cloudu podle archivních cen. Rozdíl mezi nimi ukáže, kolik stojí skutečné provedení.
 
 ## Cesta ke skutečným 100 dolarům
