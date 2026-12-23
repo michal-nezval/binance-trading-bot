@@ -1,6 +1,6 @@
 # Plán pokusu 136 · Trpělivý pokyn jen u mincí s úzkým rozpětím
 
-Zapsáno 23. prosince 2026 v 6:20 UTC. Potvrzovací data pokusu 129 (začátky od 6:15 UTC) zatím nikdo nevyhodnotil.
+Zapsáno 23. prosince 2026 v 6:18 UTC. Potvrzovací data pokusu 129 (začátky od 6:15 UTC) zatím nikdo nevyhodnotil.
 
 ## Odkud nápad je
 
