@@ -1,6 +1,16 @@
 # Pokus 160 · Rozdíl financování mezi OKX a Krakenem
 
-23. prosince 2026 · plán zapsaný předem v [PLAN160.md](PLAN160.md) · **podmínky splnil těsně, dostane virtuální účet**
+23. prosince 2026 · plán zapsaný předem v [PLAN160.md](PLAN160.md) · **podmínky nejdřív splnil těsně, po opravě výpočtu neprošel**
+
+> **Oprava téhož dne.** Nezávislý oponent výpočet přepočítal a našel, že je příliš příznivý:
+>
+> - **Po opravě vychází +5,3 % ročně, plán žádal 6 %.** Výpočet držel pozice každý den přesně na pětině kapitálu, ale doladění nic nestálo.
+> - **Chyběla v něm záloha.** Zisk jedné strany leží na jiné burze než ztráta druhé. Bez převodů peněz by strana na Krakenu 20. listopadu přišla o všechno.
+> - Můj výpočet na 155 týdnech od roku 2024: týden, kdy jedna strana s dvojnásobnou pákou ztratí přes 40 % kapitálu (skoro celou zálohu), má roční šanci 66 % u krátké a 36 % u dlouhé strany. S poloviční pozicí by byl klid, ale i poloviční výnos.
+> - **Rozdíl sazeb slábne:** u vhodných mincí klesl medián z 12,8 % ročně na začátku listopadu na 2,6 % v polovině prosince. Stojí na jediném čísle ve vzorci OKX.
+> - Střízlivý odhad je 3 až 6 % ročně. Stablecoin v Auto Earn dává 4,25 až 4,5 % bez práce a bez tohoto rizika.
+>
+> Virtuální účet 160 byl proto zrušen dřív, než začal.
 
 Stejná mince koupená na Krakenu a prodaná nakrátko na OKX X-Perps. Cena se vyruší, zůstává rozdíl financování.
 
@@ -22,10 +32,6 @@ Plán žádal aspoň 6 % ročně, 9 kladných týdnů z 11 a propad do 2 %.
 - **U největších mincí rozdíl skoro není:** BTC 1 %, ETH 2,4 %, XRP 3 %, SOL 4,4 % ročně. Vynášejí středně velké mince (AVAX, ENA, TAO, ADA, FET), kde Kraken platí držitelům dlouhých pozic.
 - **Je to jen jedenáct týdnů** a pravidlo vzniklo po pohledu na souhrnný rozdíl sazeb za totéž období. Rozdíl může zmizet, jakmile ho začne vybírat víc lidí.
 - **Proti bezpracné alternativě je to málo navíc.** Stablecoin v Auto Earn dává 4,25 až 4,5 % ročně. Tady by šlo o 6,4 % při dvojnásobné páce a s hlídáním zálohy na dvou burzách.
-
-## Virtuální účet
-
-Od 23. prosince 2026 běží v cloudu účet 160 se 100 virtuálními dolary (`rozdil160.py`). Dvakrát denně doplní ukončené dny podle skutečných sazeb a cen obou burz. Výsledek je ve větvi `ucet94` v souboru `160/stav.md`. Nezávislý přepočet tímto programem od 5. října dal +1,7 %, výzkumný výpočet +1,4 % včetně závěrečného výstupu.
 
 Rozdíl cen mezi burzami kolísá denně asi o 58 bodů u jedné mince, v pětici se z velké části vyruší.
 

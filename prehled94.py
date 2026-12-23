@@ -133,11 +133,6 @@ def main():
     text = page(data)
     if WATCHED in data:
         text += "\n" + portfolio(box / WATCHED)
-    for name, title, where in (("160", "dvou burz", "koupených na Krakenu a prodaných nakrátko na OKX"), ("167", "pěti burz", "koupených na jedné burze a prodaných nakrátko na jiné")):
-        other = box / name / "state.json"
-        if other.exists():                                  # účet jiného druhu, do grafu nepatří
-            s = json.loads(other.read_text(encoding="utf-8"))
-            text += f"\n## Účet {name}: rozdíl financování {title}\n\nHodnota {number(s['equity'])} USD, výsledek {percent(s['equity'] / 100 - 1)} od {date(pd.Timestamp(s['start']))}. Drží {len(s['held'])} párů {where}. [Podrobnosti]({name}/stav.md)\n"
     (box / "README.md").write_text(text, encoding="utf-8")
     print("přehled", ", ".join(data))
 

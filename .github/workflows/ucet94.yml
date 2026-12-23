@@ -31,28 +31,11 @@ jobs:
           else
             git worktree add --orphan -b ucet94 ucet94
           fi
-      - run: python -m unittest test_bot94 test_forward94 test_nove99 test_prehled94 test_eu105 test_eu157 test_rozdil160 test_rozdil167
+      - run: python -m unittest test_bot94 test_forward94 test_nove99 test_prehled94 test_eu105 test_eu157
       - name: Spojení s Krakenem
         continue-on-error: true
         run: python -c "from kraken102 import API, ask; print(len(ask(API + 'instruments')['instruments']), 'kontraktů')"
-      - name: Spojení s dalšími burzami
-        continue-on-error: true
-        run: |
-          python - <<'KONEC'
-          from rozdil167 import VENUES
-          for name, (listing, _) in VENUES.items():
-              try:
-                  print(name, len(listing()), "kontraktů")
-              except Exception as e:
-                  print(name, "nedostupná:", type(e).__name__, e)
-          KONEC
       - run: python forward94.py --box ucet94
-      - name: Účet 160, rozdíl financování dvou burz
-        continue-on-error: true                             # vedlejší účet nesmí zastavit uložení ostatních
-        run: python rozdil160.py --box ucet94/160
-      - name: Účet 167, rozdíl financování pěti burz
-        continue-on-error: true
-        run: python rozdil167.py --box ucet94/167
       - name: Přehled účtů
         continue-on-error: true                             # chyba přehledu nesmí zastavit uložení účtů
         run: python prehled94.py ucet94

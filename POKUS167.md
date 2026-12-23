@@ -1,6 +1,10 @@
 # Pokus 167 · Rozdíl financování mezi více evropskými burzami
 
-23. prosince 2026 · plán zapsaný předem v [PLAN167.md](PLAN167.md) · **podmínky splnil, ale jen díky jediné pozici**
+23. prosince 2026 · plán zapsaný předem v [PLAN167.md](PLAN167.md) · **neprošel: zisk dělala burza, která v EU skončila**
+
+> **Oprava téhož dne.** Plán počítal s Gemini podle přehledu evropských burz. Ten byl zastaralý: Gemini [účty v EU uzavřela 6. dubna 2026](https://support.gemini.com/hc/en-us/articles/46255474469275). Polovina zisku tak byla nedosažitelná.
+>
+> Bez Gemini vychází +6,0 % ročně a po opravě výpočtu jen **+3,8 %**. Navíc jedna z pozic měla falešný zisk 0,37 % ze zastaralé ceny na Gemini. Virtuální účet 167 byl zrušen dřív, než začal.
 
 Stejné pravidlo jako v [pokusu 160](POKUS160.md), jen si každá mince vybírá ze všech burz: dlouhá pozice tam, kde je sazba nejnižší, krátká tam, kde je nejvyšší.
 
@@ -22,9 +26,3 @@ Stejné pravidlo jako v [pokusu 160](POKUS160.md), jen si každá mince vybírá
 - Samotné přidání Bitstampu dalo +8,7 % a 8 týdnů, samotné přidání One Trading +2,0 % (jeho základní poplatek 0,20 % výhodu sní).
 - **Chyba v plánu:** napsal jsem, že z Gemini neprojde žádná mince. Díval jsem se na dnešní obrat, pravidlo ale počítá s mediánem za 30 dní a BTC prošlo. Pravidlo jsem neměnil.
 - Jestli Bitstamp, Gemini a One Trading přijímají drobné klienty z Česka, se nepodařilo ověřit. Poplatky Bitstampu jsou z druhé ruky.
-
-## Virtuální účet
-
-Od 24. prosince 2026 běží v cloudu účet 167 se 100 virtuálními dolary (`rozdil167.py`), výsledek bude ve větvi `ucet94` v souboru `167/stav.md`. Běží vedle účtu 160, takže je vidět, jestli další burzy opravdu pomáhají. Nezávislý přepočet tímto programem od 5. října dal +2,57 %, výzkumný výpočet +2,48 % včetně závěrečného výstupu.
-
-Co z toho plyne: občas některá malá burza platí mimořádně vysokou sazbu a pravidlo ji samo najde. Jak často, z jedenácti týdnů nevyčtu. Ukáže to jen virtuální účet běžící naživo.

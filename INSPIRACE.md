@@ -47,7 +47,8 @@ U rušení mincí na Binance podle [jedné zkoušky](https://github.com/allengch
 | Co | Stav |
 |---|---|
 | Druhá burza rozšíří výběr mincí ze 60 na 80 | prošlo slabě, asi +1 % ročně, běží účet 97EU2C ([pokus 157](POKUS157.md)) |
-| Rozdíl financování mezi OKX a Krakenem | prošlo těsně, čistě 6,4 % ročně s propadem 0,4 %, běží účet 160 ([pokus 160](POKUS160.md)) |
+| Rozdíl financování mezi OKX a Krakenem | po opravě neprošlo: asi 3 až 6 % ročně, stejně jako stablecoin, a s rizikem ztráty zálohy ([pokus 160](POKUS160.md)) |
+| Totéž mezi více burzami | neprošlo, bez Gemini +3,8 % ročně ([pokus 167](POKUS167.md)) |
 | Každou pozici bota držet na burze s lepším financováním | neprošlo, +1,0 % ročně ([pokus 159](POKUS159.md)) |
 | Inkaso financování na jedné burze u BTC, ETH a SOL | neprošlo, 3,6 % ročně |
 | Okamžitý výběr cenových rozdílů mezi burzami | nejde, rozdíl je menší než poplatky |
@@ -56,9 +57,8 @@ Rozdíl financování mezi burzami není jen náš nález. Podle [zprávy BitMEX
 
 **Co se dá zkoumat dál a co k tomu chybí**
 
-- **Další evropské burzy s kontrakty pro drobné klienty** ([přehled](https://www.coinperps.com/learn/best-crypto-futures-platforms-in-europe)): Gemini, Bitstamp a One Trading zkusil [pokus 167](POKUS167.md). Podmínky splnil jen díky jediné pozici, běží proto virtuální účet 167.
 - **Coinbase:** z veřejných dat je vidět 22 kontraktů na kryptoměny s hodinovým financováním. Přehled uvádí pro Evropu jen BTC a ETH. Co nabízí český účet, je vidět jen po přihlášení.
-- **Riziko pravidel:** evropský dohled ESMA v únoru 2026 uvedl, že tyto kontrakty jsou nejspíš rozdílové smlouvy ([zpráva](https://www.financemagnates.com/forex/regulation/esma-tells-firms-perpetual-futures-fall-under-eu-cfd-rules/)). To může páku pro drobné klienty omezit až na dvojnásobek. Bot s jeden a půl násobkem by se vešel, účet 160 je přesně na hraně.
+- **Riziko pravidel:** evropský dohled ESMA v únoru 2026 uvedl, že tyto kontrakty jsou nejspíš rozdílové smlouvy ([zpráva](https://www.financemagnates.com/forex/regulation/esma-tells-firms-perpetual-futures-fall-under-eu-cfd-rules/)). To může páku pro drobné klienty omezit až na dvojnásobek. Bot s jeden a půl násobkem by se vešel.
 
 ## Čemu se vyhnout
 
