@@ -202,7 +202,8 @@ def collect(held, first):
             print("POZOR burza", v, "vynechána:", type(e).__name__, e)
     spread = {(v, c): x[1] for v, l in lists.items() for c, x in l.items()}
     fine = lambda v, c: c in held and v in held[c] or lists[v][c][2] >= TURNOVER / 3 and spread[v, c] <= NARROW * 1.5
-    coins = {c for l in lists.values() for c in l}
+    crypto = {c for v in ("okx", "bitstamp", "gemini") for c in lists.get(v, ())}       # Kraken a One Trading mají v seznamu i akcie, tyhle tři ne
+    coins = {c for l in lists.values() for c in l if c in crypto or c in held}
     want = [(v, c) for c in sorted(coins) for v in lists if c in lists[v] and fine(v, c)]
     many = {c for c in coins if sum(k == c for _, k in want) >= 2}
     want = [(v, c) for v, c in want if c in many or c in held]

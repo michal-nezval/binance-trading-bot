@@ -86,6 +86,12 @@ class DataTest(unittest.TestCase):
             with self.assertRaises(OSError):
                 r.collect({"A": ["okx", "gemini"]}, None)
 
+    def test_stocks_are_left_out(self):
+        both = lambda v: (lambda: {"BTC": (v, .0001, np.inf), "TSLA": (v, .0001, np.inf)}, lambda s, first: s)
+        only = (lambda: {"BTC": ("o", .0001, np.inf)}, lambda s, first: s)
+        with mock.patch.object(r, "VENUES", dict(kraken=both("k"), onetrading=both("t"), okx=only)):
+            self.assertEqual({c for _, c in r.collect({}, None)[0]}, {"BTC"})
+
 
 if __name__ == "__main__":
     unittest.main()
