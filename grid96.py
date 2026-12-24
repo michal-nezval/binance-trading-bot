@@ -6,7 +6,8 @@
 
 Řádek k sítě je rozhodnutí v čase g.at(step)[k]. Zná jen hodiny ukončené do tohoto okamžiku.
 """
-import fcntl, json, time
+import json, time
+from research_lock import acquire
 import numpy as np
 import pandas as pd
 import cross93 as x
@@ -102,15 +103,14 @@ class Grid:
 
     def trial(self, track, name, w, note="", step=6, heavy=None):
         """Změří a zapíše variantu do stejného registru jako lab95."""
-        with open(l.LAB / "registry.lock", "w") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+        with acquire(l.LAB / "registry.lock"):
             log = l.LAB / "registry.jsonl"
-            seen = {r["name"] for r in map(json.loads, log.read_text().splitlines()) if r["track"] == track}
+            seen = {r["name"] for r in map(json.loads, log.read_text(encoding="utf-8").splitlines()) if r["track"] == track}
             if len(seen | {name}) > LIMITS[track]:
                 raise SystemExit(f"Směr {track} vyčerpal {LIMITS[track]} variant.")
             y = self.measure(w, step, heavy=heavy)
-            with open(log, "a") as f:
-                f.write(json.dumps(dict(track=track, name=name, note=note, step=step, at=time.strftime("%F %T"), rows=y.round(5).to_dict("records")), ensure_ascii=False) + "\n")
+            with open(log, "a", encoding="utf-8") as f:
+                f.write(json.dumps(dict(track=track, name=name, note=note, step=step, at=time.strftime("%Y-%m-%d %H:%M:%S"), rows=y.round(5).to_dict("records")), ensure_ascii=False) + "\n")
         np.savez_compressed(l.LAB / f"trial-{track}-{name}.npz", w=w.astype("f4"), step=step)
         with pd.option_context("display.width", 250, "display.max_columns", 40):
             print(track, name, "|", note)

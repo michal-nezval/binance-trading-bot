@@ -4,7 +4,8 @@
     e = m.run(w)                   # w: cílové váhy po hodinách, řádek NaN = držet kusy
     m.trial("W", "hlavni", w, "co se zkouší")
 """
-import fcntl, json, time
+import json, time
+from research_lock import acquire
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -108,14 +109,13 @@ class Eu:
         return self.log(track, name, rows, note, limit)
 
     def log(self, track, name, rows, note="", limit=3):
-        with open(LAB / "registry.lock", "w") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+        with acquire(LAB / "registry.lock"):
             f = LAB / "registry.jsonl"
-            seen = {r["name"] for r in map(json.loads, f.read_text().splitlines()) if r["track"] == track}
+            seen = {r["name"] for r in map(json.loads, f.read_text(encoding="utf-8").splitlines()) if r["track"] == track}
             if len(seen | {name}) > limit:
                 raise SystemExit(f"Směr {track} vyčerpal {limit} variant.")
-            with open(f, "a") as out:
-                out.write(json.dumps(dict(track=track, name=name, note=note, at=time.strftime("%F %T"), rows=rows), ensure_ascii=False) + "\n")
+            with open(f, "a", encoding="utf-8") as out:
+                out.write(json.dumps(dict(track=track, name=name, note=note, at=time.strftime("%Y-%m-%d %H:%M:%S"), rows=rows), ensure_ascii=False) + "\n")
         y = pd.DataFrame(rows)
         print(track, name, "|", note)
         print(y.round(3).to_string(index=False), flush=True)

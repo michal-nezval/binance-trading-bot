@@ -5,7 +5,8 @@
     s = lab.mix({"x": skore}, .25)               # skóre 94 doplněné o nový příznak
     lab.trial("A", "nazev", lab.weights(s), "co se zkouší")
 """
-import contextlib, fcntl, json, pickle, time
+import json, pickle, time
+from research_lock import acquire
 import numpy as np
 import pandas as pd
 import cross93 as x
@@ -19,22 +20,9 @@ LIMIT = 12
 FIRST = {"A": "2022-01-02"}
 
 
-@contextlib.contextmanager
 def slot(count=2):
     """Těžký výpočet (učení stromů) smí běžet nejvýš `count`krát současně."""
-    files = [open(LAB / f"slot{i}.lock", "w") for i in range(count)]
-    while True:
-        for f in files:
-            try:
-                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                continue
-            try:
-                yield
-            finally:
-                fcntl.flock(f, fcntl.LOCK_UN)
-            return
-        time.sleep(1)
+    return acquire(*(LAB / f"slot{i}.lock" for i in range(count)))
 
 
 def chance(diff, draws=10_000, block=20, seed=95):
@@ -136,15 +124,14 @@ class Lab:
     def trial(self, track, name, w, note="", base=None):
         """Změří variantu a zapíše ji do registru. Každý směr má nejvýše 12 variant, stejný název se počítá jen jednou."""
         assert self.label == "dev", "výběr jen na vývojovém období"
-        with open(LAB / "registry.lock", "w") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+        with acquire(LAB / "registry.lock"):
             log = LAB / "registry.jsonl"
-            seen = {r["name"] for r in map(json.loads, log.read_text().splitlines()) if r["track"] == track} if log.exists() else set()
+            seen = {r["name"] for r in map(json.loads, log.read_text(encoding="utf-8").splitlines()) if r["track"] == track} if log.exists() else set()
             if len(seen | {name}) > LIMIT:
                 raise SystemExit(f"Směr {track} vyčerpal {LIMIT} variant.")
             y = self.measure(w, base, FIRST.get(track, "2021-01-02"))
-            with open(log, "a") as f:
-                f.write(json.dumps(dict(track=track, name=name, note=note, at=time.strftime("%F %T"), rows=y.round(5).to_dict("records")), ensure_ascii=False) + "\n")
+            with open(log, "a", encoding="utf-8") as f:
+                f.write(json.dumps(dict(track=track, name=name, note=note, at=time.strftime("%Y-%m-%d %H:%M:%S"), rows=y.round(5).to_dict("records")), ensure_ascii=False) + "\n")
         np.savez_compressed(LAB / f"trial-{track}-{name}.npz", w=w.astype("f4"))
         with pd.option_context("display.width", 250, "display.max_columns", 40):
             print(track, name, "|", note)

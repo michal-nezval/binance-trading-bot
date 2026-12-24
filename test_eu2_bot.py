@@ -1,4 +1,5 @@
-import json, tempfile, unittest
+import json, tempfile, threading, unittest
+from concurrent.futures import ThreadPoolExecutor
 from importlib.util import find_spec
 from pathlib import Path
 from types import SimpleNamespace
@@ -35,6 +36,71 @@ def answer(path, **q):
         x, y = PRICE[q["instId"].split("-")[0]]
         return [dict(bids=[[str(x * .99), "9", "0", "1"], [str(x), "3", "0", "1"]], asks=[[str(y), "4", "0", "1"], [str(y * 1.01), "9", "0", "1"]])]
     return [dict(fundingTime=str(NOW - k * 4 * b.HOUR), fundingRate="0.1", realizedRate=str(.0001 * k)) for k in range(5)]
+
+
+class PublicDataTest(unittest.TestCase):
+    def setUp(self):
+        sessions = mock.patch.object(o.requests, "Session")
+        self.addCleanup(sessions.stop)
+        self.session = sessions.start()
+        local = mock.patch.object(o, "HTTP", threading.local())
+        self.addCleanup(local.stop)
+        local.start()
+        wait = mock.patch.object(o.time, "sleep")
+        self.addCleanup(wait.stop)
+        self.wait = wait.start()
+
+    def test_isolated_connections(self):
+        gate = threading.Barrier(2)
+        def worker(n):
+            gate.wait(timeout=5)
+            for _ in range(2):
+                o.ask("public/funding-rate-history", instId=str(n))
+            return o.HTTP.session
+        def make():
+            conn = mock.Mock()
+            conn.get.return_value.json.return_value = {"code": "0", "data": []}
+            return conn
+        self.session.side_effect = make
+        with ThreadPoolExecutor(2) as pool:
+            a, c = pool.map(worker, (1, 2))
+        self.assertIsNot(a, c)
+        self.assertEqual((a.get.call_count, c.get.call_count), (2, 2))
+
+    def test_disconnect_then_recovery_credits_only_once(self):
+        stale, fresh = mock.Mock(), mock.Mock()
+        self.session.side_effect = [stale, fresh]
+        stale.get.side_effect = o.requests.ConnectionError("RemoteDisconnected")
+        fresh.get.return_value.json.return_value = dict(code="0", data=[
+            dict(fundingTime=str(NOW), realizedRate=".001")])
+        api = o.Both.__new__(o.Both)
+        api.o, api.oq = {"ABC": ("ABC-USD", 1, 1, 1)}, {"ABC-USD": dict(bidPx="9", askPx="11")}
+        bot = b.Bot.__new__(b.Bot)
+        bot.api = api
+        bot.s = dict(units={"ABC": 2}, cash=100., funding=0., funded=NOW - b.HOUR)
+        bot.collect(NOW)
+        bot.collect(NOW + 1000)
+        stale.close.assert_called_once()
+        self.assertEqual(stale.get.call_args, fresh.get.call_args)
+        self.assertEqual(fresh.get.call_count, 1)
+        self.assertEqual(len(bot.s["pending"]), 1)
+        self.assertAlmostEqual(bot.s["cash"], 99.98)
+        self.assertEqual(bot.s["funded"], NOW)
+
+    def test_persistent_failure_is_reported_after_three_attempts(self):
+        self.session.return_value.get.side_effect = o.requests.Timeout("timeout")
+        with self.assertRaisesRegex(OSError, "OKX public/funding-rate-history ABC"):
+            o.ask("public/funding-rate-history", instId="ABC")
+        self.assertEqual(self.session.return_value.get.call_count, 3)
+        self.assertEqual(self.wait.call_count, 2)
+
+    def test_respect_rate_limit(self):
+        reply = o.requests.Response()
+        reply.status_code = 429
+        self.session.return_value.get.return_value = reply
+        with self.assertRaisesRegex(OSError, "429"):
+            o.ask("market/tickers")
+        self.wait.assert_not_called()
 
 
 class BothTest(unittest.TestCase):

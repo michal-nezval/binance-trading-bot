@@ -8,6 +8,8 @@
 Obchody jsou jen nanečisto na skutečných knihách obou burz. Portfolio je v reports/bot97EU2C/portfolio.html.
 """
 import json
+import threading
+import time
 import requests
 import bot94 as b
 import eu105 as e
@@ -20,12 +22,31 @@ API = "https://eea.okx.com/api/v5/"
 NARROW, LOOSE = .006, .009      # nová pozice jen s polovičním rozpětím do 60 bodů, držená se smí obchodovat do 90
 NEW = 3 * b.DAY                 # tak dlouho po uvedení na OKX se počká
 OTHER = .1                      # při větším rozdílu ceny proti Binance jde o jinou minci
-HTTP = requests.Session()
+HTTP = threading.local()
 
 
 def ask(path, **query):
-    r = HTTP.get(API + path, params=query, timeout=15, headers={"User-Agent": "paper-bot"})
-    r.raise_for_status()
+    """Každé vlákno má vlastní spojení. Opakujeme pouze veřejné čtení."""
+    for attempt in range(3):
+        if not hasattr(HTTP, "session"):
+            HTTP.session = requests.Session()
+        try:
+            r = HTTP.session.get(API + path, params=query, timeout=15, headers={"User-Agent": "paper-bot"})
+            r.raise_for_status()
+        except requests.RequestException as exc:
+            transient = isinstance(exc, (requests.ConnectionError, requests.Timeout,
+                                          requests.exceptions.ChunkedEncodingError))
+            if isinstance(exc, requests.exceptions.SSLError):
+                transient = False
+            if exc.response is not None:
+                transient = exc.response.status_code in (502, 503, 504) and "Retry-After" not in exc.response.headers
+            if not transient or attempt == 2:
+                raise OSError(f"OKX {path} {query.get('instId', '')} ({attempt + 1}): {exc}") from exc
+            HTTP.session.close()
+            del HTTP.session
+            time.sleep(.5 * 2 ** attempt)
+        else:
+            break
     x = r.json()
     if x.get("code") != "0":
         raise OSError(f"OKX odmítla {path}: {x.get('msg')}")

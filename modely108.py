@@ -6,7 +6,8 @@
     for start, stop in cuts(): ...   učit na past(r, start, hold), předpovídat today(r, start, stop)
     keep("neuron", {40: a, ...})     předpověď: dny × mince pro každý koš (nebo jen {100: a}), vyšší = lepší
 """
-import fcntl, json, pickle, time
+import json, pickle, time
+from research_lock import acquire
 import numpy as np
 import pandas as pd
 import cross93 as x
@@ -160,10 +161,9 @@ def trial(lab, eu, name, learned, note=""):
         rows_.append(dict(market=label, **{k: q[k] for k in ("rocne", "sharpe", "dd", "obrat")}, **{"cisty" + k[1:]: z for k, z in q.items() if k.startswith("r2")}, sharpe97=eu.report(f)["sharpe"], **l.compare(e.net, f.net), korelace=float(np.corrcoef(e.net, f.net)[0, 1])))
     ic = accuracy(lab, learned)["2021":"2024-12-29"]
     out = y + rows_
-    with open(l.LAB / "registry.lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        with open(l.LAB / "registry.jsonl", "a") as f:
-            f.write(json.dumps(dict(track="108", name=name, note=note, at=time.strftime("%F %T"), ic=float(ic.mean()), rows=json.loads(pd.DataFrame(out).round(5).to_json(orient="records"))), ensure_ascii=False) + "\n")
+    with acquire(l.LAB / "registry.lock"):
+        with open(l.LAB / "registry.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps(dict(track="108", name=name, note=note, at=time.strftime("%Y-%m-%d %H:%M:%S"), ic=float(ic.mean()), rows=json.loads(pd.DataFrame(out).round(5).to_json(orient="records"))), ensure_ascii=False) + "\n")
     with pd.option_context("display.width", 260, "display.max_columns", 40):
         print("108", name, "|", note, "| přesnost", round(ic.mean(), 4), ic.groupby(ic.index.year).mean().round(4).to_dict())
         print(pd.DataFrame(y)[["market", "rocne", "sharpe", "sharpe94", "dd", "obrat", "beta", "rozdil", "nahoda", "r2021", "r2022", "r2023", "r2024", "korelace"]].rename(columns={"sharpe94": "sharpe97"}).round(3).to_string(index=False))

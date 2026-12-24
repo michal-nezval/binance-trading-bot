@@ -116,12 +116,12 @@ class PageTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as box:
             bot = u.Bot.__new__(u.Bot)
             bot.version, bot.data, bot.report, bot.s, bot.stop, bot.meta, bot.api = u.VERSION, Path(box), Path(box), self.state(), .2, dict(quarter="2022-01-01"), live()
-            (Path(box) / "equity.csv").write_text(f"time,equity\n{NOW - 600_000},101.0\n{NOW - 300_000}\n{NOW},103.0\n")
-            (Path(box) / "trades.csv").write_text(f"time,side,symbol,value\n{NOW},nák\n")
+            (Path(box) / "equity.csv").write_text(f"time,equity\n{NOW - 600_000},101.0\n{NOW - 300_000}\n{NOW},103.0\n", encoding="utf-8")
+            (Path(box) / "trades.csv").write_text(f"time,side,symbol,value\n{NOW},nák\n", encoding="utf-8")
             with mock.patch.object(b.Bot, "write"):
                 bot.write()
             text = (Path(box) / "portfolio.html").read_text(encoding="utf-8")
-            self.assertEqual(json.loads((Path(box) / "kontrakty.json").read_text())["1000PEPEUSDT"], "PF_PEPEUSD")
+            self.assertEqual(json.loads((Path(box) / "kontrakty.json").read_text(encoding="utf-8"))["1000PEPEUSDT"], "PF_PEPEUSD")
         self.assertIn("103,00 USD", text)
         self.assertIn("Model je starší než čtvrtletí", text)
         self.assertNotRegex(text, r"\bnan\b")
