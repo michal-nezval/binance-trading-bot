@@ -1,17 +1,17 @@
 # Virtuální bot 97EU100C
 
-Stav k 2026-12-26 00:01 UTC. Běží od 2026-12-23 00:03 UTC. Žádné skutečné pokyny ani klíče.
+Stav k 2026-12-27 00:01 UTC. Běží od 2026-12-23 00:03 UTC. Žádné skutečné pokyny ani klíče.
 
 | | |
 |---|---:|
-| Hodnota účtu | 98,98 USDT |
-| Výsledek od začátku | -1,02 % |
-| Největší propad | 1,21 % |
-| Držení BTC za stejnou dobu | 3,96 % |
-| Obchodů | 115 |
-| Poplatky | -0,06 USDT |
-| Skluz proti středu knihy | -0,08 USDT, průměr 5,85 bp |
-| Financování | 0,04 USDT |
+| Hodnota účtu | 98,49 USDT |
+| Výsledek od začátku | -1,51 % |
+| Největší propad | 1,70 % |
+| Držení BTC za stejnou dobu | 2,77 % |
+| Obchodů | 146 |
+| Poplatky | -0,07 USDT |
+| Skluz proti středu knihy | -0,08 USDT, průměr 5,88 bp |
+| Financování | 0,05 USDT |
 | Model | čtvrtletí od 2026-10-01 |
 
 Test na nových datech začal spuštěním. Do nasbírání několika měsíců výsledků jde o pozorování, nikoli o důkaz výnosnosti.
@@ -23,61 +23,63 @@ Test na nových datech začal spuštěním. Do nasbírání několika měsíců 
 | 2026-12-23 | 99,41 | -0,59 % |
 | 2026-12-24 | 99,60 | 0,20 % |
 | 2026-12-25 | 99,11 | -0,50 % |
-| 2026-12-26 | 98,98 | -0,13 % |
+| 2026-12-26 | 98,62 | -0,49 % |
+| 2026-12-27 | 98,49 | -0,13 % |
 
 ## Pozice
 
 | Kontrakt | Hodnota USDT | Otevřený výsledek |
 |---|---:|---:|
-| ADAUSDT | 6,01 | 0,07 |
-| DOTUSDT | 4,54 | 0,04 |
-| AAVEUSDT | 3,83 | 0,13 |
-| BCHUSDT | 3,75 | 0,07 |
-| 1000PEPEUSDT | 3,64 | -0,04 |
-| WLDUSDT | 3,39 | 0,16 |
-| ETHUSDT | 3,18 | 0,10 |
-| AVAXUSDT | 2,91 | 0,07 |
-| 1000SHIBUSDT | 2,82 | -0,03 |
-| APTUSDT | 2,22 | 0,01 |
-| ATOMUSDT | 2,20 | -0,01 |
-| TRUMPUSDT | 2,01 | 0,04 |
-| WLFIUSDT | 1,95 | 0,07 |
-| CRVUSDT | 1,66 | 0,05 |
-| HBARUSDT | 1,66 | 0,04 |
-| ARBUSDT | 1,62 | 0,01 |
-| OPUSDT | 1,05 | 0,01 |
-| ALGOUSDT | 0,98 | -0,01 |
-| XLMUSDT | 0,95 | 0,03 |
-| STRKUSDT | 0,94 | 0,11 |
-| SEIUSDT | 0,84 | 0,00 |
-| PORTALUSDT | 0,83 | 0,06 |
-| TIAUSDT | 0,78 | 0,04 |
-| FETUSDT | 0,74 | 0,01 |
-| ICPUSDT | 0,59 | 0,00 |
-| TRXUSDT | 0,57 | 0,00 |
-| INJUSDT | 0,53 | 0,02 |
-| UNIUSDT | 0,45 | 0,00 |
-| XPLUSDT | 0,08 | 0,00 |
+| ADAUSDT | 5,84 | -0,10 |
+| DOTUSDT | 4,00 | -0,11 |
+| 1000PEPEUSDT | 3,91 | -0,11 |
+| AAVEUSDT | 3,79 | 0,10 |
+| BCHUSDT | 3,71 | 0,03 |
+| WLDUSDT | 3,32 | 0,09 |
+| ETHUSDT | 3,16 | 0,08 |
+| APTUSDT | 2,65 | -0,05 |
+| ARBUSDT | 2,21 | -0,05 |
+| 1000SHIBUSDT | 2,15 | -0,05 |
+| WLFIUSDT | 2,04 | 0,02 |
+| TRUMPUSDT | 2,02 | -0,02 |
+| AVAXUSDT | 2,01 | -0,01 |
+| ATOMUSDT | 1,97 | -0,05 |
+| HBARUSDT | 1,63 | 0,01 |
+| CRVUSDT | 1,39 | 0,04 |
+| TRXUSDT | 1,14 | 0,00 |
+| OPUSDT | 1,02 | -0,02 |
+| STRKUSDT | 0,92 | 0,08 |
+| UNIUSDT | 0,91 | 0,02 |
+| PORTALUSDT | 0,90 | 0,02 |
+| ALGOUSDT | 0,85 | -0,03 |
+| SEIUSDT | 0,82 | -0,01 |
+| FETUSDT | 0,63 | -0,02 |
+| XLMUSDT | 0,58 | 0,00 |
+| INJUSDT | 0,52 | 0,02 |
+| ICPUSDT | 0,28 | -0,01 |
+| TIAUSDT | -0,02 | 0,00 |
+| XPLUSDT | -0,12 | 0,01 |
 | LDOUSDT | -0,22 | -0,02 |
-| RENDERUSDT | -0,53 | -0,01 |
-| FILUSDT | -0,76 | 0,01 |
-| ONDOUSDT | -1,12 | 0,01 |
-| SOLUSDT | -1,23 | -0,03 |
-| ENAUSDT | -1,43 | -0,10 |
-| PENGUUSDT | -1,47 | -0,04 |
-| LTCUSDT | -1,69 | -0,00 |
-| TAOUSDT | -1,74 | -0,08 |
-| MONUSDT | -1,80 | -0,20 |
-| ZROUSDT | -1,90 | 0,06 |
-| VIRTUALUSDT | -1,96 | -0,19 |
-| WIFUSDT | -2,11 | -0,14 |
-| NEARUSDT | -2,26 | -0,04 |
-| SUIUSDT | -2,35 | -0,06 |
-| XRPUSDT | -2,46 | -0,10 |
-| DASHUSDT | -3,04 | -0,07 |
-| NIGHTUSDT | -3,06 | 0,08 |
-| QNTUSDT | -3,65 | 0,03 |
-| DOGEUSDT | -3,82 | 0,03 |
-| PUMPUSDT | -4,13 | -0,76 |
-| LINKUSDT | -5,56 | -0,09 |
-| HYPEUSDT | -6,99 | -0,20 |
+| POLUSDT | -0,28 | 0,00 |
+| RENDERUSDT | -0,51 | 0,01 |
+| LTCUSDT | -0,84 | 0,00 |
+| ENAUSDT | -0,91 | -0,07 |
+| FILUSDT | -0,97 | 0,03 |
+| SOLUSDT | -1,20 | -0,00 |
+| ONDOUSDT | -1,23 | 0,06 |
+| PENGUUSDT | -1,71 | -0,01 |
+| SUIUSDT | -1,71 | 0,01 |
+| MONUSDT | -1,81 | -0,21 |
+| TAOUSDT | -1,86 | -0,20 |
+| ZROUSDT | -1,86 | 0,10 |
+| VIRTUALUSDT | -1,95 | -0,18 |
+| WIFUSDT | -2,03 | -0,06 |
+| NEARUSDT | -2,25 | -0,03 |
+| DASHUSDT | -2,99 | -0,03 |
+| XRPUSDT | -3,22 | -0,04 |
+| NIGHTUSDT | -3,22 | 0,03 |
+| DOGEUSDT | -3,52 | 0,13 |
+| QNTUSDT | -3,57 | 0,12 |
+| PUMPUSDT | -3,76 | -0,65 |
+| LINKUSDT | -4,69 | 0,00 |
+| HYPEUSDT | -6,96 | -0,17 |
