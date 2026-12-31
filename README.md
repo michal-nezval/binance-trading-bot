@@ -1,22 +1,22 @@
 # Virtuální účty bota
 
-Stav na konci dne 29. 12. 2026, 7. den zkoušky. Účty začaly s 10 000 USDT, účty 97EU100, 97EU100C a 97EU2C se 100 USD. Žádné skutečné obchody.
+Stav na konci dne 30. 12. 2026, 8. den zkoušky. Účty začaly s 10 000 USDT, účty 97EU100, 97EU100C a 97EU2C se 100 USD. Žádné skutečné obchody.
 
 ![Vývoj účtů](vyvoj.svg)
 
 | Účet | Hodnota | Výsledek | Největší propad | Obchodů |
 |---|---:|---:|---:|---:|
-| **[94](94/stav.md)**, hlavní verze | 9 953,97 | −0,46 % | 1,56 % | 339 |
-| [94x2](94x2/stav.md), 94 s dvojnásobnými pozicemi | 9 902,12 | −0,98 % | 3,08 % | 466 |
-| [93](93/stav.md), kontrolní, bez zajištění trhu | 9 950,40 | −0,50 % | 1,52 % | 288 |
-| [97](97/stav.md), vyzyvatel, učí se z více dat | 9 931,23 | −0,69 % | 1,58 % | 349 |
-| [99](99/stav.md), vyzyvatel, navíc nové kontrakty | 9 953,97 | −0,46 % | 1,56 % | 339 |
-| [97EU](97EU/stav.md), 97 na cenách Krakenu, 1,5násobné pozice | 9 699,11 | −3,01 % | 3,42 % | 321 |
-| [97EU100](97EU100/stav.md), totéž se 100 USD | 97,49 | −2,51 % | 2,89 % | 245 |
-| [94C](94C/stav.md), 94 se signálem z Coinbase | 9 966,87 | −0,33 % | 1,37 % | 347 |
-| [97EU100C](97EU100C/stav.md), 97EU100 se signálem z Coinbase | 97,72 | −2,28 % | 2,56 % | 244 |
-| [97EU2C](97EU2C/stav.md), 97EU100C na Krakenu a OKX zároveň | 98,47 | −1,53 % | 2,06 % | 239 |
-| Držení BTC pro srovnání | 10 006,71 | +0,07 % | | |
+| **[94](94/stav.md)**, hlavní verze | 9 963,91 | −0,36 % | 1,56 % | 378 |
+| [94x2](94x2/stav.md), 94 s dvojnásobnými pozicemi | 9 918,85 | −0,81 % | 3,08 % | 523 |
+| [93](93/stav.md), kontrolní, bez zajištění trhu | 9 912,88 | −0,87 % | 1,52 % | 325 |
+| [97](97/stav.md), vyzyvatel, učí se z více dat | 9 947,02 | −0,53 % | 1,58 % | 393 |
+| [99](99/stav.md), vyzyvatel, navíc nové kontrakty | 9 963,91 | −0,36 % | 1,56 % | 378 |
+| [97EU](97EU/stav.md), 97 na cenách Krakenu, 1,5násobné pozice | 9 696,81 | −3,03 % | 3,88 % | 361 |
+| [97EU100](97EU100/stav.md), totéž se 100 USD | 97,67 | −2,33 % | 3,01 % | 276 |
+| [94C](94C/stav.md), 94 se signálem z Coinbase | 9 985,16 | −0,15 % | 1,37 % | 397 |
+| [97EU100C](97EU100C/stav.md), 97EU100 se signálem z Coinbase | 97,94 | −2,06 % | 2,86 % | 275 |
+| [97EU2C](97EU2C/stav.md), 97EU100C na Krakenu a OKX zároveň | 98,71 | −1,29 % | 2,06 % | 273 |
+| Držení BTC pro srovnání | 10 408,06 | +4,08 % | | |
 
 Účet 99 je zatím shodný s 94, jeho čára se v grafu kryje s hlavní verzí.
 
@@ -24,16 +24,16 @@ První měsíce ukazují hlavně náhodu. Hodnotí se 23. června a 23. prosince
 
 ## Portfolio účtu 97EU100
 
-Drží 26 mincí koupených za 54,60 USD a 26 prodaných nakrátko za 56,29 USD. Otevřené pozice jsou teď ve ztrátě 2,06 USD.
+Drží 27 mincí koupených za 57,60 USD a 25 prodaných nakrátko za 58,60 USD. Otevřené pozice jsou teď ve ztrátě 1,67 USD.
 
 | Největší nákupy | USD | Zisk | Největší prodeje nakrátko | USD | Zisk |
 |---|---:|---:|---|---:|---:|
-| ADA | 5,28 | −0,26 | HYPE | 6,48 | 0,31 |
-| ETH | 4,61 | −0,04 | BNB | 4,57 | 0,10 |
-| 1000PEPE | 4,36 | −0,20 | QNT | 4,55 | 0,37 |
-| DOT | 4,20 | −0,31 | XRP | 3,75 | 0,18 |
-| BCH | 3,58 | −0,09 | TAO | 3,55 | −0,24 |
+| ADA | 5,57 | −0,09 | HYPE | 6,62 | 0,17 |
+| ETH | 4,78 | 0,13 | NEAR | 5,11 | −0,58 |
+| 1000PEPE | 4,60 | 0,03 | BNB | 4,63 | 0,04 |
+| DOT | 4,37 | −0,14 | QNT | 4,54 | 0,38 |
+| WLD | 4,14 | 0,18 | XRP | 3,78 | 0,15 |
 
-Poslední obchody 29. 12. 2026: 31, dohromady za 9,46 USD. Největší: prodej TRUMP za 0,85, prodej LTC za 0,79, nákup SOL za 0,60, nákup TRX za 0,57, prodej ZRO za 0,56.
+Poslední obchody 30. 12. 2026: 31, dohromady za 11,92 USD. Největší: prodej NEAR za 2,31, nákup TAO za 1,79, prodej FIL za 0,60, nákup SOL za 0,59, prodej ALGO za 0,57.
 
 [Všechny pozice a poslední dny](97EU100/stav.md) · [všechny obchody](97EU100/trades.csv)
